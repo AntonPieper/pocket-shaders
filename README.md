@@ -6,7 +6,9 @@ Shaders made for a phone: touch, tilt and the home screen. They run in [ShaderEd
 
 ## How to run them
 
-In ShaderEditor on Android, open one from the app's drawer, or copy a folder from here onto the phone. In the browser, the [community gallery](https://antonpieper.github.io/shadereditor-community/) runs them too, without an app.
+The [ShaderEditor in the stores](https://github.com/markusfisch/ShaderEditor) has no folders and no several passes, so these do not run in it. They run in the version with projects, which for now exists only as builds of a fork: the pre-release "Latest debug build" at [AntonPieper/ShaderEditor](https://github.com/AntonPieper/ShaderEditor/releases). Copy a shader's folder together with `lib` and `textures` into one folder on the phone, then choose Open folder in that app and pick it.
+
+In the browser, the [community gallery](https://antonpieper.github.io/shadereditor-community/) runs them without an app.
 
 ## Wallpapers
 - [Aurora](Aurora/) Northern lights sway over a still lake
