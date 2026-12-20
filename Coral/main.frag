@@ -4,10 +4,10 @@ precision highp float;
 precision mediump float;
 #endif
 
-// Coral that grows from seeds into branches. Touch to plant. grow1.frag
-// to grow6.frag let it grow; this file takes how much coral there is for
-// a height and lights it. Change the two colours first.
-#pragma se input "grow6.frag" filter=linear
+// Coral that grows from seeds into branches. Touch to plant. grow.frag
+// lets it grow, six steps a frame; this file takes how much coral there
+// is for a height and lights it. Change the two colours first.
+#pragma se input "grow.frag" filter=linear
 uniform sampler2D reef;
 #pragma se input "rocks.frag" filter=linear
 uniform sampler2D rocks;

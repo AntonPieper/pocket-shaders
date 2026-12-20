@@ -10,7 +10,7 @@ precision mediump float;
 #pragma se target scale=0.125 fps=60 initial="still.frag"
 #pragma se input "push.frag"
 uniform sampler2D push;
-#pragma se input "pressure4.frag"
+#pragma se input "pressure.frag"
 uniform sampler2D pressed;
 
 #include "fluid.glsl"
