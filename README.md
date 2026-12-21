@@ -28,6 +28,9 @@ In the browser, the [community gallery](https://antonpieper.github.io/shaderedit
 ## Patterns
 - [Kaleidoscope](Kaleidoscope/) Turn it with a finger; the broken glass tumbles
 
+## 3D
+- [Room](Room/) Tilt to look around, drag the lamp; the walls throw its light back
+
 ## Simulations
 - [Smoke](Smoke/) Stir the smoke with a finger; it curls
 - [Coral](Coral/) Touch a bare rock; coral grows over it
