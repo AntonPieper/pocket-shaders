@@ -1,0 +1,55 @@
+#version 300 es
+precision highp float;
+precision highp int;
+
+// One path a pixel, added to what the paths before have found. Not the
+// colour of a thing but the light on it: that is smooth, and the tiles of
+// the floor stay sharp, because main.frag paints them last.
+#pragma se target scale=0.5 format=rgba16f
+#pragma se input "eye.frag"
+uniform sampler2D eye;
+#pragma se input "eye.frag" frame=previous
+uniform sampler2D eyeBefore;
+#pragma se input "light.frag" frame=previous output=lit
+uniform sampler2D litBefore;
+#pragma se input "light.frag" frame=previous output=place
+uniform sampler2D placeBefore;
+
+#include "room.glsl"
+
+uniform vec2 resolution; // size of this picture in pixels
+uniform int frame; // frames drawn since load
+
+layout(location = 0) out vec4 lit; // and how many frames are in it
+layout(location = 1) out vec4 place; // the normal, and the thing's number
+
+const float LONGEST = 32.0; // frames the light is the mean of; with more, 16 bits round it darker
+const float MOVING = 6.0; // the same while the lamp moves
+
+void main() {
+	seed = uint(gl_FragCoord.x) + 4099u * uint(gl_FragCoord.y) + 16785407u * uint(frame);
+	vec3 from = texelFetch(eye, ivec2(0, 0), 0).xyz;
+	vec4 lamp = texelFetch(eye, ivec2(1, 0), 0);
+	vec3 ray = rayAt(gl_FragCoord.xy, resolution, from);
+	Seen seen = look(from, ray, lamp.xyz);
+	place = vec4(seen.normal, seen.thing);
+
+	// Where was this point in the last frame? What the mirror shows lies
+	// behind it, as far as the whole way was long. Of the four pixels
+	// around, only those that showed the same thing have a say.
+	vec2 was = pixelOf(from + seen.far * ray, resolution, texelFetch(eyeBefore, ivec2(0, 0), 0).xyz) - 0.5;
+	vec4 history = vec4(0.0);
+	float sum = 0.0;
+	for (int i = 0; i < 4; i++) {
+		ivec2 corner = ivec2(i & 1, i >> 1), pixel = ivec2(floor(was)) + corner;
+		if (any(lessThan(pixel, ivec2(0))) || any(greaterThanEqual(pixel, ivec2(resolution)))) continue;
+		vec4 other = texelFetch(placeBefore, pixel, 0);
+		if (other.w != seen.thing || dot(other.xyz, seen.normal) < 0.9) continue;
+		vec2 near = mix(1.0 - fract(was), fract(was), vec2(corner));
+		history += near.x * near.y * texelFetch(litBefore, pixel, 0);
+		sum += near.x * near.y;
+	}
+	history /= max(sum, 1e-3);
+	float count = min(history.a, lamp.w > 1e-3 ? MOVING : LONGEST - 1.0) + 1.0;
+	lit = vec4(mix(history.rgb, path(seen, lamp.xyz), 1.0 / count), count);
+}
