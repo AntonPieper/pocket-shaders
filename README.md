@@ -8,6 +8,8 @@ Shaders made for a phone: touch, tilt and the home screen. They run in [ShaderEd
 
 They need a version of ShaderEditor that can open folders and run shaders with several passes. For now that is only the one in [AntonPieper/ShaderEditor](https://github.com/AntonPieper/ShaderEditor/releases) (take the "Latest debug build"); the [ShaderEditor in the stores](https://github.com/markusfisch/ShaderEditor) can't run them yet.
 
+In the app's Full screen the top left of the screen belongs to the app, which keeps a line there, so Lantern's score stands at the right.
+
 Copy a shader's folder together with `lib` and `textures` into one folder on your phone, then choose "Open folder" in the app and pick it.
 
 In the browser, the [community gallery](https://antonpieper.github.io/shadereditor-community/) runs them without an app.
@@ -24,6 +26,7 @@ In the browser, the [community gallery](https://antonpieper.github.io/shaderedit
 - [Level](Level/) Stand or lay the phone down; green is level
 - [Colour meter](Colour%20meter/) Point the cross; read the colour as hex (camera)
 - [Sketch](Sketch/) What the camera sees, drawn in pencil (camera)
+- [Lantern](Lantern/) A game: catch moths, burn hail; play it in Full screen
 
 ## Patterns
 - [Kaleidoscope](Kaleidoscope/) Turn it with a finger; the broken glass tumbles

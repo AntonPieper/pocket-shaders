@@ -1,8 +1,10 @@
 # Third-party material
 
-Three things in this repository are not by the owner. All three are under the MIT licence, whose text stands once below.
+Four things in this repository are not by the owner. All four are under the MIT licence, whose text stands once below.
 
 - `lib/noise.glsl`: the function `hash21` is "Hash without Sine" by David Hoskins, https://www.shadertoy.com/view/4djSRW.
+  Copyright (c) 2014 David Hoskins
+- `lib/state.glsl`: the function `stRandom` is "Hash without Sine" by David Hoskins, as above.
   Copyright (c) 2014 David Hoskins
 - `lib/sdf.glsl`: the distance formulas are after the ones Inigo Quilez describes at https://iquilezles.org/articles/distfunctions2d/. The code here is our own writing. His notice, on https://iquilezles.org/articles/, reads: "all technical code snippets you'll find are under the MIT license so you can easily reuse them". It names no copyright line.
 - `textures/noise.png`: from ShaderEditor, https://github.com/markusfisch/ShaderEditor.
