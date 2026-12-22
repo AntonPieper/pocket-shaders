@@ -23,7 +23,11 @@
 // HUD_COLS cells (26) fit across the short side; define it before the
 // include to change it. Characters are ASCII 32 to 95; `^` is a heart.
 // The names _A.._Z, _0.._9 and a few signs below spell words.
+// To centre or right-align a text, move the pixel with hudLeft() and write
+// at column 0:
+//   vec2 q = p - vec2(hudLeft(resolution.x * 0.5, 0.5, 7, 1.0, resolution), 0.0);
 // The HUD does not know where system bars or a cutout lie: use Full screen.
+// There the top left of the screen belongs to the app, which keeps a line there.
 //
 // MIT licence. Needs #version 300 es and highp int.
 
@@ -133,9 +137,12 @@ vec2 hudZoom(vec2 p, vec2 screen, float k) {
 	return vec2(p.x / k, screen.y - (screen.y - p.y) / k);
 }
 
-// The column where a text of `length` characters stands centred.
-int hudCentre(int length, vec2 screen) {
-	return (hudGrid(screen).x - length) / 2;
+// The pixel column where a text of `length` characters, k times the size,
+// begins so that `share` of its width lies left of x: 0.5 centres it on x,
+// 1.0 ends it there. The width is of the ink: no gap after the last glyph.
+// Whole pixels, not whole cells.
+float hudLeft(float x, float share, int length, float k, vec2 screen) {
+	return floor(x - share * k * hudDot(screen) * float(6 * length - 1));
 }
 
 // Whether the dot (x, y) of a glyph is set; y counts from the top.

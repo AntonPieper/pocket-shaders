@@ -64,37 +64,56 @@ void main() {
 	c = c * (1.0 - stick.a) + stick.rgb;
 	c = c * (1.0 - button.a) + button.rgb;
 
-	// Small text: score, best, lives, the button's name.
+	// Small text: lives, score and best at the right, one cell in from the
+	// edge (the app keeps the top left in Full screen), and the button's name.
 	ivec2 grid = hudGrid(resolution);
-	ivec2 cell = hudCell(p, resolution);
-	int ch = HUD_STR(cell, ivec2(1, 2), SCORE_WORD);
-	ch = max(ch, hudNumber(cell, ivec2(7, 2), score.x, 5));
-	ch = max(ch, HUD_STR(cell, ivec2(1, 3), BEST_WORD));
-	ch = max(ch, hudNumber(cell, ivec2(7, 3), score.z, 5));
-	bool heart = cell.y == 2 && cell.x >= grid.x - 1 - int(score.y) && cell.x < grid.x - 1;
-	ch = max(ch, heart ? _HEART : 0);
-	ivec2 below = hudCell(at - vec2(0.0, buttonRadius(resolution) * 1.15), resolution);
-	ch = max(ch, HUD_STR(cell, below - ivec2(2, 0), FLARE_WORD));
+	float edge = resolution.x - hudCellSize(resolution).x;
+	int lives = int(score.y);
+	vec2 q = p - vec2(hudLeft(edge, 1.0, lives, 1.0, resolution), 0.0);
+	ivec2 cell = hudCell(q, resolution);
+	int heart = cell.y == 2 && cell.x >= 0 && cell.x < lives ? _HEART : 0;
+	c = ink(c, hudText(heart, q, resolution), vec3(1.0, 0.3, 0.35));
+
+	q = p - vec2(hudLeft(edge, 1.0, 10, 1.0, resolution), 0.0);
+	cell = hudCell(q, resolution);
+	int ch = HUD_STR(cell, ivec2(0, 3), SCORE_WORD);
+	ch = max(ch, hudNumber(cell, ivec2(6, 3), score.x, 4));
+	ch = max(ch, HUD_STR(cell, ivec2(0, 4), BEST_WORD));
+	ch = max(ch, hudNumber(cell, ivec2(6, 4), score.z, 4));
+	c = ink(c, hudText(ch, q, resolution), vec3(1.0));
+
+	q = p - vec2(hudLeft(at.x, 0.5, 5, 1.0, resolution), 0.0);
+	int below = hudCell(at - vec2(0.0, buttonRadius(resolution) * 1.15), resolution).y;
+	ch = HUD_STR(hudCell(q, resolution), ivec2(0, below), FLARE_WORD);
+	c = ink(c, hudText(ch, q, resolution), vec3(1.0));
+
+	// The lines in the middle, each centred on its own.
 	int mid = grid.y / 2;
+	float centre = resolution.x * 0.5;
 	if (mode.x == TITLE) {
-		ch = max(ch, HUD_STR(cell, ivec2(hudCentre(11, resolution), mid + 1), CATCH));
-		ch = max(ch, HUD_STR(cell, ivec2(hudCentre(16, resolution), mid + 2), AVOID));
+		q = p - vec2(hudLeft(centre, 0.5, 11, 1.0, resolution), 0.0);
+		ch = HUD_STR(hudCell(q, resolution), ivec2(0, mid + 1), CATCH);
+		c = ink(c, hudText(ch, q, resolution), vec3(1.0));
+		q = p - vec2(hudLeft(centre, 0.5, 16, 1.0, resolution), 0.0);
+		ch = HUD_STR(hudCell(q, resolution), ivec2(0, mid + 2), AVOID);
+		c = ink(c, hudText(ch, q, resolution), vec3(1.0));
 	}
 	if (mode.x != PLAYING && fract(time * 0.8) < 0.7) {
-		ch = max(ch, HUD_STR(cell, ivec2(hudCentre(11, resolution), mid + 4), PRESS));
+		q = p - vec2(hudLeft(centre, 0.5, 11, 1.0, resolution), 0.0);
+		ch = HUD_STR(hudCell(q, resolution), ivec2(0, mid + 4), PRESS);
+		c = ink(c, hudText(ch, q, resolution), vec3(1.0));
 	}
-	vec3 colour = heart ? vec3(1.0, 0.3, 0.35) : vec3(1.0);
-	c = ink(c, hudText(ch, p, resolution), colour);
 
 	// Big text: the name, or the end, as large as fits with a cell to spare
 	// on each side, at most three times the size.
 	if (mode.x != PLAYING) {
 		int length = mode.x == TITLE ? 7 : 9;
 		int k = clamp(grid.x / (length + 2), 1, 3);
-		vec2 q = hudZoom(p, resolution, float(k));
+		float left = hudLeft(centre, 0.5, length, float(k), resolution);
+		q = hudZoom(p - vec2(left, 0.0), resolution, float(k));
 		ivec2 big = hudCell(q, resolution);
-		ivec2 at = ivec2((grid.x / k - length) / 2, mid / k - 1);
-		int b = mode.x == TITLE ? HUD_STR(big, at, NAME) : HUD_STR(big, at, OVER_WORDS);
+		ivec2 first = ivec2(0, mid / k - 1);
+		int b = mode.x == TITLE ? HUD_STR(big, first, NAME) : HUD_STR(big, first, OVER_WORDS);
 		c = ink(c, hudText(b, q, resolution), vec3(1.0, 0.85, 0.5));
 	}
 	fragColor = vec4(c, 1.0);
