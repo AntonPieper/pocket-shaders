@@ -82,9 +82,10 @@ void main() {
 	ch = max(ch, hudNumber(cell, ivec2(6, 4), score.z, 4));
 	c = ink(c, hudText(ch, q, resolution), vec3(1.0));
 
-	q = p - vec2(hudLeft(at.x, 0.5, 5, 1.0, resolution), 0.0);
-	int below = hudCell(at - vec2(0.0, buttonRadius(resolution) * 1.15), resolution).y;
-	ch = HUD_STR(hudCell(q, resolution), ivec2(0, below), FLARE_WORD);
+	// Under its button by pixels: row 0 of q begins just below the ring.
+	float under = floor(at.y - buttonRadius(resolution) - hudDot(resolution));
+	q = p - vec2(hudLeft(at.x, 0.5, 5, 1.0, resolution), under - resolution.y);
+	ch = HUD_STR(hudCell(q, resolution), ivec2(0, 0), FLARE_WORD);
 	c = ink(c, hudText(ch, q, resolution), vec3(1.0));
 
 	// The lines in the middle, each centred on its own.
