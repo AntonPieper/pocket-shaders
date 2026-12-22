@@ -24,6 +24,7 @@ In the browser, the [community gallery](https://antonpieper.github.io/shaderedit
 - [Level](Level/) Stand or lay the phone down; green is level
 - [Colour meter](Colour%20meter/) Point the cross; read the colour as hex (camera)
 - [Sketch](Sketch/) What the camera sees, drawn in pencil (camera)
+- [Lantern](Lantern/) A game: catch moths, burn hail; play it in Full screen
 
 ## Patterns
 - [Kaleidoscope](Kaleidoscope/) Turn it with a finger; the broken glass tumbles
