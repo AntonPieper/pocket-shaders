@@ -240,7 +240,8 @@ void land(inout Cell c, Cell b, vec4 dice) {
 		fall *= -0.12 * dice.z;
 	} else if (fall >= 0.0) {
 		fall = 0.0;
-		beside *= 0.75 * runny(c);
+		vec2 his = b.speed - along(b, down) * vec2(down); // it rubs on what lies below
+		beside = mix(his, beside, 0.75 * runny(c));
 	}
 	c.speed = beside + fall * vec2(down);
 }
@@ -283,10 +284,10 @@ Cell move(ivec2 at, ivec2 way, int stride, vec2 pull) {
 			}
 		}
 	} else if (stays && stride == 1) {
-		float mine = along(c, way);
 		Cell next = cellAt(at + way);
-		if (mine > 0.0 && c.kind != GAS && next.kind >= POWDER) { // it hits something
-			c.speed -= vec2(way) * mine * (c.kind == LIQUID ? 1.3 : 1.0);
+		float more = along(c, way) - max(along(next, way), 0.0);
+		if (more > 0.0 && c.kind != GAS && next.kind >= POWDER) { // it hits something slower
+			c.speed -= vec2(way) * more * (c.kind == LIQUID ? 1.3 : 1.0);
 		}
 	}
 	return c;
