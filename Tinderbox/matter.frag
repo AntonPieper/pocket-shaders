@@ -22,6 +22,7 @@ uniform sampler2D pairs;
 uniform sampler2D controls;
 
 uniform int frame; // runs since the start
+uniform float startRandom; // another one at each start
 
 layout(location = 0) out vec4 what;
 layout(location = 1) out vec4 way;
@@ -57,10 +58,14 @@ Cell fresh(int id, float luck) {
 #include "react.glsl"
 #include "draw.glsl"
 #include "scene.glsl"
+#include "caves.glsl"
 
 Cell next(ivec2 at, Controls c) {
 	int run = frame % RUNS;
-	if (frame == 0 || run == 0 && c.command == BEGIN) {
+	if (frame == 0 || run == 0 && c.command == CAVES) {
+		return caves(at, floatBitsToInt(startRandom) + 7919 * frame);
+	}
+	if (run == 0 && c.command == BEGIN) {
 		return scene(at);
 	}
 	if (run == 0 && c.command == EMPTY) {
