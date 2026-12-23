@@ -70,3 +70,14 @@ Controls readControls() {
 vec4 strokeOf() {
 	return vec4(pairAt(7), pairAt(8)) * CELLS.xyxy;
 }
+
+// Does a finger draw in the world?
+bool draws(Controls c) {
+	return (c.hand == STROKES || c.hand == LEAVES) && !c.over && c.tool == DRAWS;
+}
+
+// How far the brush reaches, in cells. It keeps its size on the screen,
+// under the finger: who comes closer draws finer.
+float reachOf(Controls c) {
+	return c.size / c.view.scale;
+}
