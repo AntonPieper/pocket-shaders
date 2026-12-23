@@ -40,20 +40,17 @@ Cell scene(ivec2 at) {
 	if (inside(k, vec2(-50.0, 128.0), vec2(-40.0, 132.0))) id = SPRING;
 	if (on(k, vec2(0.0, 22.0), vec2(0.0, 36.0), 2.5)) id = COPPER;
 
-	// The lamps, on a wire that hangs from wall to wall. `run` counts along it,
-	// as charges are on their way already.
-	int run = at.y;
+	// The lamps, on a wire that hangs from wall to wall. The wire starts with no
+	// charge: charges set into it circle for ever, and no switch stops them.
 	float x = p.x / size.x;
 	float wire = size.y - 96.0 - 150.0 * x * (1.0 - x); // clear of the app's line
 	if (abs(p.y - wire) < max(2.2, UNIT)) {
 		id = COPPER;
-		run = at.x + (x < 0.5 ? -at.y : at.y);
 	}
 	float lamp = (fract(x * 5.0) - 0.5) * size.x / 5.0;
 	if (distance(vec2(lamp, p.y), vec2(0.0, wire - 9.0)) < 8.5) id = LAMP;
 	if (on(k, vec2(-20.0, 8.0), vec2(11.0 - 0.27 * size.x, 8.0), 2.2)) {
 		id = COPPER;
-		run = -at.x;
 	}
 	if (on(p, vec2(9.0, 8.0), vec2(9.0, size.y - 98.0), 2.2)) id = COPPER;
 	if (inside(p - vec2(0.0, 0.34 * size.y), vec2(1.0, -11.0), vec2(27.0, 11.0))) id = SWITCH; // the lamps go out with it
@@ -87,8 +84,6 @@ Cell scene(ivec2 at) {
 
 	Cell cell = fresh(id, dice.y);
 	if (id == SPRING) cell.data = WATER;
-	if (id == LAMP) cell.data = charge(LAMP);
-	if (id == COPPER) cell.data = 11 - 2 * ((1200 - run) % 6); // the battery gives one every 6 cells
 	if (isFuse && distance(d, vec2(20.0, 52.0)) < 4.0) cell.heat = 700;
 	if (id == WATER && k.x < 60.0) cell.heat = 372; // the kettle is nearly there
 	return cell;
