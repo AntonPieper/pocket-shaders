@@ -53,6 +53,7 @@ struct Material {
 	bool needsOxygen; // air is not enough
 	float strength; // breaks it, a share of the strongest pressure; 0 for never
 	int shards; // into this
+	float flash; // and gets so much hotter: a gas that burns goes off at once when it is squeezed
 	float wire, warms; // carries a charge from this heat on, and gets so much hotter by one
 	float push; // the pressure it makes
 	bool mixes; // with water and all else that does
@@ -86,14 +87,15 @@ void burns(float at, float chance, float flame, int cells, int gas, int residue)
 	m.ignites = at; m.chance = chance; m.flame = flame;
 	m.cells = cells; m.gas = gas; m.residue = residue;
 }
-void breaks(float strength, int shards) { m.strength = strength; m.shards = shards; }
+void breaks(float strength, int shards, float flash) { m.strength = strength; m.shards = shards; m.flash = flash; }
+void breaks(float strength, int shards) { breaks(strength, shards, 0.0); }
 void wire(float from, float warms) { m.wire = from; m.warms = warms; }
 
 Material material(int id) {
 	ivec4 no = ivec4(0);
 	m = Material(ivec4[3](no, no, no), vec3(0.0), SOLID, 149.0, 1.0, 0.0, 1.0, 293.0,
 		Change(NEVER, 0.0, id, id, 1), Change(0.0, 0.0, id, id, 1), 0.0, HOTTEST, 0.0, 0.0, 0.0, 0.0,
-		0.0, 0.0, 0.0, 1, id, id, false, 0.0, id, NEVER, 0.0, 0.0, false, 1.0, id);
+		0.0, 0.0, 0.0, 1, id, id, false, 0.0, id, 0.0, NEVER, 0.0, 0.0, false, 1.0, id);
 	switch (id) {
 	case AIR: name(ivec4(_A, _i, _r, 0)); look(0x0c181d); body(GAS, 20.0, 1.0); m.dim = 0.0; heat(0.011, 0.25); break;
 
@@ -133,9 +135,9 @@ Material material(int id) {
 	case STEAM: name(ivec4(_S, _t, _e, _a), ivec4(_m, 0, 0, 0)); look(0xa9c6d4); body(GAS, 19.0, 0.8); heat(0.01, 0.25); m.start = 420.0; m.push = 0.0006; below(365.0, 540.0, WATER); break;
 	case SMOKE: name(ivec4(_S, _m, _o, _k), ivec4(_e, 0, 0, 0)); look(0x6d6a72); body(GAS, 19.0, 0.8); m.dim = 0.06; heat(0.011, 0.25); m.start = 400.0; burns(900.0, 0.1, 1300.0, 2, NITROGEN, NITROGEN); break;
 	case CO2: name(ivec4(_C, _O, _0 + 2, 0)); look(0x7f8a94); body(GAS, 22.0, 0.8); heat(0.009, 0.25); below(190.0, 670.0, DRY_ICE); break;
-	case METHANE: name(ivec4(_M, _e, _t, _h), ivec4(_a, _n, _e, 0)); look(0x9c86c9); body(GAS, 20.0, 0.9); heat(0.012, 0.25); burns(810.0, 0.6, 2230.0, 2, NITROGEN, NITROGEN); break;
+	case METHANE: name(ivec4(_M, _e, _t, _h), ivec4(_a, _n, _e, 0)); look(0x9c86c9); body(GAS, 20.0, 0.9); heat(0.012, 0.25); burns(810.0, 0.6, 2230.0, 2, NITROGEN, NITROGEN); breaks(0.06, FLAME, 1900.0); break;
 	case ACETYLENE: name(ivec4(_A, _c, _e, _t), ivec4(_y, _l, _e, _n), ivec4(_e, 0, 0, 0)); look(0xc9a0d0); body(GAS, 20.0, 0.9); heat(0.01, 0.25); burns(573.0, 0.8, 2770.0, 3, CO2, CO2); breaks(0.35, BLAST); break;
-	case HYDROGEN: name(ivec4(_H, _y, _d, _r), ivec4(_o, _g, _e, _n)); look(0xd58fa8); body(GAS, 19.0, 1.0); heat(0.023, 0.25); burns(808.0, 1.0, 2520.0, 1, STEAM, STEAM); break;
+	case HYDROGEN: name(ivec4(_H, _y, _d, _r), ivec4(_o, _g, _e, _n)); look(0xd58fa8); body(GAS, 19.0, 1.0); heat(0.023, 0.25); burns(808.0, 1.0, 2520.0, 1, STEAM, STEAM); breaks(0.06, FLAME, 2200.0); break;
 	case OXYGEN: name(ivec4(_O, _x, _y, _g), ivec4(_e, _n, 0, 0)); look(0x9fc4ff); body(GAS, 20.0, 0.9); heat(0.011, 0.25); boils(90.0, 120.0); break;
 	case CHLORINE: name(ivec4(_C, _h, _l, _o), ivec4(_r, _i, _n, _e)); look(0xb9cf4a); body(GAS, 25.0, 0.7); heat(0.007, 0.25); boils(239.0, 250.0); break;
 	case NEON: name(ivec4(_N, _e, _o, _n)); look(0xb0675e); body(GAS, 19.0, 0.9); heat(0.014, 0.25); wire(0.0, 0.0); break;

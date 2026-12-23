@@ -31,7 +31,7 @@ void main() {
 			ceil(m.wire / 16.0) / 255.0, (m.warms / 4.0 + 128.0) / 255.0);
 		break;
 	case START: pixel = vec4(bytes(m.start), m.dim, float(m.mixes)); break;
-	case BREAK: pixel = vec4(m.strength, float(m.shards) / 255.0, 0.0, sqrt(m.push)); break;
+	case BREAK: pixel = vec4(m.strength, float(m.shards) / 255.0, gainByte(m.flash), sqrt(m.push)); break;
 	case LIMITS: pixel = vec4(bytes(m.hot.at), bytes(m.cold.at)); break;
 	case STATES: pixel = vec4(bytes(m.melts), bytes(m.boils)); break;
 	case TAKES: pixel = vec4(vec3(m.melting, m.boiling, m.most) / 4080.0, gainByte(m.gain)); break;

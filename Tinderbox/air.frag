@@ -94,7 +94,7 @@ void main() {
 	next.z -= 0.25 * (r.x - l.x + u.y - d.y);
 	next.xy = 0.99 * next.xy - 0.02 * a.heat * c.pull;
 	if (frame % 4 == 0) { // once a frame
-		next.z += 8.0 * a.push + (a.heat > next.z ? 0.02 : 0.002) * (a.heat - next.z);
+		next.z += 8.0 * a.push + (a.heat > next.z ? 0.06 : 0.002) * (a.heat - next.z);
 	}
 	pixel = packAir(next.xy, next.z);
 }
