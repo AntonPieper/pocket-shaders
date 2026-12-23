@@ -1,7 +1,7 @@
 // What a cell holds, and how it fits into the two pixels matter.frag keeps
 // of it. Everybody reads and writes cells through these functions.
 //
-//   what  r  the material, 7 bits; lit, 1 bit
+//   what  r  the material, 7 bits
 //         g  heat, its lower 8 bits
 //         b  heat, its upper 4 bits; shade, 4 bits
 //         a  data, 6 bits; kind, 2 bits
@@ -18,7 +18,6 @@ struct Cell {
 	int kind; // how it moves now: GAS, LIQUID, POWDER or SOLID
 	int heat; // in kelvin, 0..4095
 	int data; // 0..63, what the material makes of it: a charge, sap, what a spring gives
-	bool lit; // it burns
 	int shade; // 0..15, the look of a grain
 	vec2 speed; // in cells a frame, up to FASTEST each way
 	float press; // in a liquid: what weighs on it; below 0 it is pulled apart
@@ -41,7 +40,7 @@ int codeOf(float speed, float dice) {
 
 Cell unpack(vec4 what, vec4 way) {
 	ivec4 a = ivec4(what * 255.0 + 0.5), b = ivec4(way * 255.0 + 0.5);
-	return Cell(a.r & 127, a.a >> 6, a.g | (a.b & 15) << 8, a.a & 63, a.r > 127, a.b >> 4,
+	return Cell(a.r & 127, a.a >> 6, a.g | (a.b & 15) << 8, a.a & 63, a.b >> 4,
 		vec2(speedOf(b.r), speedOf(b.g)), mix(TENSEST, DEEPEST, float(b.b | b.a << 8) / 65280.0));
 }
 
@@ -51,7 +50,7 @@ Cell unpack(vec4 what) {
 }
 
 vec4 packWhat(Cell c) {
-	return vec4(c.id | int(c.lit) << 7, c.heat & 255, c.heat >> 8 | c.shade << 4, c.data | c.kind << 6) / 255.0;
+	return vec4(c.id, c.heat & 255, c.heat >> 8 | c.shade << 4, c.data | c.kind << 6) / 255.0;
 }
 
 vec4 packWay(Cell c, vec2 dice) {

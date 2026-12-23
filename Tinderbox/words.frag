@@ -18,7 +18,7 @@ void main() {
 	ivec2 at = ivec2(gl_FragCoord.xy);
 	int id = at.x / 256 * 32 + at.y / 32;
 	ivec4 text[3] = label(id);
-	if (id < EDGE) {
+	if (id < GROUPS) {
 		text = material(id).name;
 	}
 

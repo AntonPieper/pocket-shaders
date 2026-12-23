@@ -16,6 +16,8 @@ uniform sampler2D ways;
 uniform sampler2D air;
 #pragma se input "table.frag"
 uniform sampler2D table;
+#pragma se input "pairs.frag"
+uniform sampler2D pairs;
 #pragma se input "controls.frag"
 uniform sampler2D controls;
 
@@ -37,14 +39,15 @@ const int RUNS = 16; // the steps= above
 // A cell; around the world there is a wall.
 Cell cellAt(ivec2 at) {
 	if (any(lessThan(at, ivec2(0))) || any(greaterThanEqual(at, ivec2(CELLS)))) {
-		return Cell(EDGE, SOLID, 293, 0, false, 0, vec2(0.0), 0.0);
+		return Cell(EDGE, SOLID, 293, 0, 0, vec2(0.0), 0.0);
 	}
 	return unpack(texelFetch(cells, at, 0), texelFetch(ways, at, 0));
 }
 
-// A new cell of a material, as hot as it is by nature.
+// A new cell of a material, as hot as it is by nature. A spring keeps in its
+// shade and data what it gives.
 Cell fresh(int id, float luck) {
-	return Cell(id, kindOf(id), int(about(id, START).x * HOT), 0, false, int(luck * 16.0), vec2(0.0), 0.0);
+	return Cell(id, kindOf(id), two(about(id, START).xy), 0, id == SPRING ? 0 : int(luck * 16.0), vec2(0.0), 0.0);
 }
 
 // Where down is, as long as the sine of the tilt.
@@ -68,13 +71,13 @@ Cell next(ivec2 at, Controls c) {
 	if (run == 0 && c.command == EMPTY) {
 		return fresh(isFloor(at, c.floor) ? STONE : AIR, 0.0);
 	}
-	int wait = c.speed == 2 ? 1 : c.speed == 1 ? 2 : 6; // frames for one
-	if (c.paused ? c.command != ONE_STEP : frame / RUNS % wait != 0) {
+	int moment = frame / RUNS, wait = c.speed == 2 ? 1 : c.speed == 1 ? 2 : 6; // frames for one
+	if (c.paused ? c.command != ONE_STEP : moment % wait != 0) {
 		return cellAt(at);
 	}
 	vec2 pull = downhill(c.tilts);
 	down = abs(pull.x) > abs(pull.y) ? ivec2(pull.x < 0.0 ? -1 : 1, 0) : ivec2(0, pull.y < 0.0 ? -1 : 1);
-	ivec2 side = ivec2(abs(down.yx)) * (frame / RUNS % 2 * 2 - 1);
+	ivec2 side = ivec2(abs(down.yx)) * (moment % 2 * 2 - 1);
 	switch (run) {
 	case 1: return move(at, down, 4, pull);
 	case 2: return move(at, down, 2, pull);
@@ -88,7 +91,7 @@ Cell next(ivec2 at, Controls c) {
 	case 12: return slide(at, -side);
 	case 4: case 9: case 13: case 15: return flow(at);
 	}
-	return react(at); // runs 0 and 14
+	return react(at, moment / wait * 2 + run / 14); // runs 0 and 14
 }
 
 void main() {

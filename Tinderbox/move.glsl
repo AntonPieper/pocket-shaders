@@ -11,8 +11,11 @@ const float PULL = 0.1; // the weight, in cells a frame, faster every frame
 
 ivec2 down; // the way that is most downwards, for all cells
 
+// The hotter a gas, the lighter. The vapour of a metal is a gas too. In whole
+// numbers, so that all who compare two cells find the same.
 float weightOf(Cell c) {
-	return about(c.id, BODY).y;
+	vec4 body = about(c.id, BODY);
+	return c.kind == GAS ? float((isGas(body) ? whole(body.y) : 20) * 293 * 64 / max(c.heat, 60)) / 16320.0 : body.y;
 }
 
 float runny(Cell c) {
@@ -190,7 +193,7 @@ void push(inout Cell c, Cell b, ivec2 at, vec2 pull, vec4 dice) {
 	vec2 wind = sky == vec4(0.0) ? vec2(0.0) : 3.0 * windOf(sky);
 	float weight = weightOf(c) * 255.0;
 	if (c.kind == GAS) {
-		float lift = 1.6 * (AIR_WEIGHT - weight) / AIR_WEIGHT;
+		float lift = 3.0 * (AIR_WEIGHT - weight) / AIR_WEIGHT;
 		c.speed = mix(c.speed, wind - pull * lift + (dice.xy - 0.5) * (1.5 + 4.0 * vec2(abs(down.yx))), 0.25);
 		return;
 	}

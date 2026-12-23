@@ -43,20 +43,20 @@ vec3 thermal(float kelvin) {
 void main() {
 	ivec2 at = ivec2(gl_FragCoord.xy);
 	Cell c = cellAt(at);
-	bvec2 open = bvec2(isGas(about(cellAt(at + ivec2(0, 1)).id, BODY)), isGas(about(cellAt(at - ivec2(0, 1)).id, BODY)));
+	bvec2 open = bvec2(cellAt(at + ivec2(0, 1)).kind == GAS, cellAt(at - ivec2(0, 1)).kind == GAS);
 	pixel = looks(c, at, open);
 	int view = readControls().view;
 	if (view == SEES_HEAT) {
-		float grey = c.id == AIR || isHaze(c.id) ? 0.0 : 0.05 + 0.2 * dot(min(pixel.rgb, 1.0), vec3(0.3, 0.5, 0.2));
+		float grey = c.id == AIR || isHaze(c) ? 0.0 : 0.05 + 0.2 * dot(min(pixel.rgb, 1.0), vec3(0.3, 0.5, 0.2));
 		pixel = vec4(thermal(float(c.heat)) + grey, 1.0);
 	} else if (view == SEES_PRESSURE) {
 		vec4 here = texelFetch(air, at * textureSize(air, 0) / textureSize(matter, 0), 0);
 		float p = here == vec4(0.0) ? 0.0 : pressureOf(here);
 		float wind = here == vec4(0.0) ? 0.0 : length(windOf(here));
-		float grey = c.id == AIR || isHaze(c.id) ? 0.07 : 0.16 + 0.3 * dot(min(pixel.rgb, 1.0), vec3(0.3, 0.5, 0.2));
+		float grey = c.id == AIR || isHaze(c) ? 0.07 : 0.16 + 0.3 * dot(min(pixel.rgb, 1.0), vec3(0.3, 0.5, 0.2));
 		vec3 push = p > 0.0 ? vec3(1.0, 0.42, 0.16) : vec3(0.2, 0.55, 1.0);
 		pixel = vec4(grey * vec3(0.8, 1.0, 1.1) + push * min(sqrt(abs(p)), 1.2) + 0.45 * vec3(0.5, 0.9, 0.7) * min(sqrt(wind), 1.2), 1.0);
-	} else if (c.id == AIR || isHaze(c.id)) {
+	} else if (c.id == AIR || isHaze(c) || c.kind == GAS && c.id == NITROGEN && !isFlame(c)) {
 		pixel = vec4(0.0);
 	}
 }

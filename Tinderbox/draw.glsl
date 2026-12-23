@@ -24,18 +24,14 @@ Cell draw(ivec2 at, Cell here, Controls c) {
 		here.heat = clamp(here.heat + (id == WARM ? 25 : -12), 40, 3000);
 		return here;
 	}
-	if ((id == SPARK || id == FIRE) && here.id != AIR) {
-		if (id == SPARK && about(here.id, HEAT).z > 0.0 && here.id != BATTERY) {
-			here.data = charge(here.id);
-		} else if (about(here.id, BURN).x > 0.0) {
-			here.lit = true;
-		}
+	if (id == SPARK && here.kind != GAS && carries(here, about(here.id, HEAT).z)) {
+		here.data = charge(here.id);
 		return here;
 	}
 	// Loose matter trickles into what is free, a solid takes any place
 	// that is not solid already.
-	vec4 body = about(id, BODY), old = about(here.id, BODY);
-	bool fits = isSolid(body) ? !isSolid(old) : isGas(old) && here.id != id;
+	vec4 body = about(id, BODY);
+	bool fits = isSolid(body) ? here.kind != SOLID : here.kind == GAS && here.id != id;
 	float often = isSolid(body) ? 1.0 : isPowder(body) ? 0.12 : isLiquid(body) ? 0.45 : 0.25;
 	if (fits && dice.x < often) {
 		return fresh(id, dice.y);

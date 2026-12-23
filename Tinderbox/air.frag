@@ -33,12 +33,9 @@ vec2 inside(ivec2 at) {
 	for (int i = 0; i < 16; ++i) {
 		ivec2 cell = ivec2((vec2(at) + (vec2(i & 3, i >> 2) + 0.5) / 4.0) * scale);
 		Cell c = unpack(texelFetch(matter, cell, 0));
-		sum.x += float(isSolid(about(c.id, BODY)));
-		vec4 burn = about(c.id, BURN);
-		if (burn.x == 0.0 || c.lit) {
-			float root = about(c.id, BREAK).w;
-			sum.y += root * root;
-		}
+		sum.x += float(c.kind == SOLID);
+		float root = about(c.id, BREAK).w;
+		sum.y += root * root;
 	}
 	return sum / 16.0;
 }
