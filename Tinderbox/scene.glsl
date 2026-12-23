@@ -87,7 +87,7 @@ Cell scene(ivec2 at) {
 	Cell cell = fresh(id, dice.y);
 	if (id == SPRING) cell.data = WATER;
 	if (id == LAMP) cell.data = charge(LAMP);
-	if (id == COPPER) cell.data = max(charge(COPPER) - (1000 - run) % 10, 0); // the battery gives one every 10 cells
+	if (id == COPPER) cell.data = 11 - 2 * ((1200 - run) % 6); // the battery gives one every 6 cells
 	if (isFuse && distance(d, vec2(20.0, 52.0)) < 4.0) cell.heat = 700;
 	if (id == WATER && k.x < 60.0) cell.heat = 372; // the kettle is nearly there
 	return cell;
