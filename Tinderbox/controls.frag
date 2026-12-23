@@ -63,8 +63,8 @@ void press(inout Controls c, int part) {
 		c.view.scale = 0.01; // kept() makes it as large as fits
 	} else if (part == MENU) {
 		c.menu = !wasOpen;
-	} else if (part == WIPE || part == AGAIN) {
-		c.command = part == WIPE ? EMPTY : BEGIN;
+	} else if (part >= WIPE && part <= AGAIN) {
+		c.command = part == WIPE ? EMPTY : part == DIG ? CAVES : BEGIN;
 		c.menu = false;
 	}
 }

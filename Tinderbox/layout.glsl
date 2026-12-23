@@ -14,8 +14,8 @@ const float NEAREST = 20.0; // units to a cell, when one is closest
 
 // The parts one can touch; those with a + come in several, one after
 // the other.
-const int NOTHING = 0, ROOM = 1, ERASE = 2, INSPECT = 3, SIZE = 4, STEP = 5, PAUSE = 6, MENU = 7, FOLD = 8, SHEET = 9, WIPE = 10, AGAIN = 11, WHOLE = 12;
-const int ROW = 13, BAR = 14; // the tiles and the groups, while a finger slides them
+const int NOTHING = 0, ROOM = 1, ERASE = 2, INSPECT = 3, SIZE = 4, STEP = 5, PAUSE = 6, MENU = 7, FOLD = 8, SHEET = 9, WIPE = 10, DIG = 11, AGAIN = 12, WHOLE = 13;
+const int ROW = 14, BAR = 15; // the tiles and the groups, while a finger slides them
 const int VIEWS = 40; // + 0..2
 const int SPEEDS = 50; // + 0..2
 const int PULLS = 60; // + 0..1
@@ -192,7 +192,7 @@ Spot spotAt(vec2 p, vec2 screen, float row, bool menu, bool folded, bool isWhole
 				|| block(q, vec2(88.0, 226.0), vec2(138.0, 52.0), ivec2(2, 1), LIGHTS, spot)
 				|| block(q, vec2(88.0, 172.0), vec2(92.0, 52.0), ivec2(3, 1), SPEEDS, spot)
 				|| block(q, vec2(88.0, 118.0), vec2(138.0, 52.0), ivec2(2, 1), PULLS, spot)
-				|| block(q, vec2(12.0, 60.0), vec2(176.0, 50.0), ivec2(2, 1), WIPE, spot);
+				|| block(q, vec2(12.0, 60.0), vec2(352.0 / 3.0, 50.0), ivec2(3, 1), WIPE, spot);
 			return spot;
 		}
 	}

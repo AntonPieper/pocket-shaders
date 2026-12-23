@@ -1,4 +1,4 @@
-// The world at the start, in units from the left end of its floor. It lives
+// The world of the Demo, in units from the left end of its floor. It lives
 // by itself: a kettle that boils on a battery, lamps on another, a fall that
 // waters a garden, and a fuse that burns towards some dynamite.
 

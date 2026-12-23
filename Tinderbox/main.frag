@@ -203,9 +203,9 @@ void sheet(inout vec3 rgb, vec2 p, vec2 screen, Controls c) {
 		choice(rgb, s, LIGHT + 1 + s.part - LIGHTS, c.day == s.part > LIGHTS);
 	} else if (s.part >= PULLS) {
 		choice(rgb, s, GRAVITY + 1 + s.part - PULLS, c.tilts == s.part > PULLS);
-	} else if (s.part == WIPE || s.part == AGAIN) {
+	} else if (s.part >= WIPE && s.part <= AGAIN) {
 		paint(rgb, RAISED * 1.12, cover(box(s.at, s.size * 0.5 - vec2(4.0, 4.0), 10.0)));
-		paint(rgb, TEXT, text(s.at, s.part == WIPE ? CLEAR : DEMO, 9.4));
+		paint(rgb, TEXT, text(s.at, s.part == WIPE ? CLEAR : s.part == DIG ? NEW_CAVES : DEMO, 9.4));
 	}
 	paint(rgb, QUIET, text(q - vec2(46.0, 254.0), VIEW, 9.4));
 	paint(rgb, QUIET, text(q - vec2(46.0, 200.0), LIGHT, 9.4));
