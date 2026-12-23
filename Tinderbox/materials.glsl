@@ -158,7 +158,7 @@ Material material(int id) {
 
 	// Metals
 	case IRON: name(ivec4(_I, _r, _o, _n)); look(0x8b8784); body(SOLID, 193.0, 0.6); heat(0.263, 3.5); melts(1811.0, 380.0); burns(1150.0, 0.75, 3000.0, 48, NITROGEN, RUST); m.needsOxygen = true; wire(0.0, 1.0); break;
-	case STEEL: name(ivec4(_S, _t, _e, _e), ivec4(_l, 0, 0, 0)); look(0xa2aab0); body(SOLID, 193.0, 0.6); heat(0.1, 3.6); melts(1720.0, 380.0); burns(1150.0, 0.75, 3000.0, 24, NITROGEN, RUST); m.needsOxygen = true; break;
+	case STEEL: name(ivec4(_S, _t, _e, _e), ivec4(_l, 0, 0, 0)); look(0xa2aab0); body(SOLID, 193.0, 0.6); heat(0.06, 3.6); melts(1720.0, 380.0); burns(1150.0, 0.75, 3000.0, 24, NITROGEN, RUST); m.needsOxygen = true; break;
 	case COPPER: name(ivec4(_C, _o, _p, _p), ivec4(_e, _r, 0, 0)); look(0xc87941); body(SOLID, 199.0, 0.7); heat(0.5, 3.4); melts(1358.0, 530.0); wire(0.0, 0.0); break;
 	case ALUMINIUM: name(ivec4(_A, _l, _u, _m), ivec4(_i, _n, _i, _u), ivec4(_m, 0, 0, 0)); look(0xc5ccd1); body(SOLID, 145.0, 0.8); heat(0.406, 2.4); melts(933.0, 440.0); wire(0.0, 0.0); break;
 	case LEAD: name(ivec4(_L, _e, _a, _d)); look(0x6c7078); body(SOLID, 209.0, 0.8); heat(0.189, 1.5); melts(601.0, 180.0); wire(0.0, 12.0); break;
