@@ -81,13 +81,6 @@ Cell changed(Cell c, int point, int row, vec4 dice) {
 	return become(c, whole(dice.y * float(whole(change.w)) < 1.0 ? change.z : change.y), heat.w, heat.z, dice.z);
 }
 
-// The number of a fresh charge; it counts down, and only near 0 the wire
-// takes the next. It is fresh for four steps, one for each neighbour, and
-// stays longer than that, so a charge runs on and never back.
-int charge(int id) {
-	return id == LAMP ? 60 : 12;
-}
-
 bool carries(Cell c, float wire) {
 	return whole(wire) < 255 && c.heat >= whole(wire) * 16;
 }
