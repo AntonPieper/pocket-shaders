@@ -1,25 +1,27 @@
 // Looking into table.frag. Whoever includes this declares `table` first.
-const int LOOK = 0; // colour, glow
-const int BODY = 1; // kind / 3, density / 255, runny
-const int HEAT = 2; // conduct, capacity / 8, wire, spread
-const int TURN = 3; // hotAt / HOT, hotTo / 255, coldAt / HOT, coldTo / 255
-const int BURN = 4; // burnAt / HOT, root of fade, flame / HOT, ashes / 255
-const int BREAK = 5; // strength, shards / 255, corrode, root of push
-const int START = 6; // start / HOT
-
-const float HOT = 4080.0; // kelvin at 1.0
+#include "rows.glsl"
 
 vec4 about(int id, int row) {
 	return texelFetch(table, ivec2(id, row), 0);
 }
 
+int whole(float byte) {
+	return int(byte * 255.0 + 0.5);
+}
+
+// Two bytes for a number of kelvins.
+int two(vec2 bytes) {
+	return whole(bytes.x) << 8 | whole(bytes.y);
+}
+
+int gainOf(float byte) {
+	float root = (byte * 255.0 - 128.0) / 127.0;
+	return int(4000.0 * root * abs(root) + 0.5 * sign(root));
+}
+
 // How a material moves by nature.
 int kindOf(int id) {
 	return int(about(id, BODY).x * 3.0 + 0.5);
-}
-
-int whole(float byte) {
-	return int(byte * 255.0 + 0.5);
 }
 
 const float AIR_WEIGHT = 20.0; // as in materials.glsl
@@ -38,9 +40,4 @@ bool isLiquid(vec4 body) {
 
 bool isGas(vec4 body) {
 	return body.x < 0.2;
-}
-
-// A gas that is drawn as a haze.
-bool isHaze(int id) {
-	return isGas(about(id, BODY)) && about(id, LOOK).w == 0.0 && id != 0; // 0 is the air
 }

@@ -28,25 +28,34 @@ Cell scene(ivec2 at) {
 	vec4 dice = roll(at, 1);
 	int id = AIR;
 
-	// The kettle: glass on a heater, a battery under it.
+	// The kettle: glass with a bottom of steel on a heater, a battery under it.
 	vec2 k = p - vec2(0.27 * size.x, 0.0);
 	if (inside(k, vec2(-56.0, 46.0), vec2(56.0, 130.0))) id = GLASS;
 	if (inside(k, vec2(-50.0, 52.0), vec2(50.0, 131.0))) id = k.y < 104.0 ? WATER : AIR;
+	if (inside(k, vec2(-50.0, 46.0), vec2(50.0, 52.0))) id = STEEL;
 	if (inside(k, vec2(-46.0, 36.0), vec2(46.0, 46.0))) id = HEATER;
 	if (inside(k, vec2(-56.0, 0.0), vec2(-46.0, 46.0)) || inside(k, vec2(46.0, 0.0), vec2(56.0, 46.0))) id = STONE;
 	if (inside(k, vec2(-20.0, 0.0), vec2(20.0, 22.0))) id = BATTERY;
 	if (inside(k, vec2(-56.0, 130.0), vec2(-38.0, 140.0))) id = GLASS;
 	if (inside(k, vec2(-50.0, 128.0), vec2(-40.0, 132.0))) id = SPRING;
-	if (on(k, vec2(0.0, 22.0), vec2(0.0, 36.0), 2.5)) id = METAL;
+	if (on(k, vec2(0.0, 22.0), vec2(0.0, 36.0), 2.5)) id = COPPER;
 
-	// The lamps, on a wire that hangs from wall to wall.
+	// The lamps, on a wire that hangs from wall to wall. `run` counts along it,
+	// as charges are on their way already.
+	int run = at.y;
 	float x = p.x / size.x;
 	float wire = size.y - 96.0 - 150.0 * x * (1.0 - x); // clear of the app's line
-	if (abs(p.y - wire) < max(2.2, UNIT)) id = METAL;
+	if (abs(p.y - wire) < max(2.2, UNIT)) {
+		id = COPPER;
+		run = at.x + (x < 0.5 ? -at.y : at.y);
+	}
 	float lamp = (fract(x * 5.0) - 0.5) * size.x / 5.0;
 	if (distance(vec2(lamp, p.y), vec2(0.0, wire - 9.0)) < 8.5) id = LAMP;
-	if (on(k, vec2(-20.0, 8.0), vec2(6.0 - 0.27 * size.x, 8.0), 2.2)) id = METAL;
-	if (on(p, vec2(4.0, 8.0), vec2(4.0, size.y - 98.0), 2.2)) id = METAL;
+	if (on(k, vec2(-20.0, 8.0), vec2(11.0 - 0.27 * size.x, 8.0), 2.2)) {
+		id = COPPER;
+		run = -at.x;
+	}
+	if (on(p, vec2(9.0, 8.0), vec2(9.0, size.y - 98.0), 2.2)) id = COPPER;
 
 	// The garden: a pond between sandy banks, fed by a spring on a ledge.
 	vec2 g = p - vec2(0.74 * size.x, 0.0);
@@ -61,12 +70,13 @@ Cell scene(ivec2 at) {
 	vec2 l = p - vec2(size.x, 0.52 * size.y);
 	if (on(l, vec2(0.0, 6.0), vec2(-86.0, -4.0), 5.0)) id = STONE;
 	if (inside(l, vec2(-24.0, 14.0), vec2(-12.0, 24.0))) id = SPRING;
+	if (on(l, vec2(-134.0, -0.18 * size.y), vec2(-64.0, -0.18 * size.y - 8.0), 4.0)) id = STONE; // and a second one, that leads it back
 	if (inside(p - vec2(size.x, 58.0), vec2(-8.0, 0.0), vec2(0.0, 8.0))) id = DRAIN;
 
 	// The dynamite, on a shelf under sand, and its fuse.
-	vec2 d = p - vec2(0.0, 0.56 * size.y);
+	vec2 d = p - vec2(5.0, 0.56 * size.y);
 	float shelf = min(0.46 * size.x, 200.0);
-	if (inside(d, vec2(8.0, -7.0), vec2(shelf, 0.0))) id = STONE;
+	if (inside(d, vec2(6.2, -7.0), vec2(shelf, 0.0))) id = STONE;
 	if (inside(d, vec2(8.0, 0.0), vec2(shelf - 40.0, 36.0 - 0.14 * abs(d.x - 40.0)))) id = SAND;
 	if (inside(d, vec2(12.0, 0.0), vec2(48.0, 32.0))) id = TNT;
 	if (inside(d, vec2(48.0, 0.0), vec2(74.0, 16.0))) id = GUNPOWDER;
@@ -76,7 +86,9 @@ Cell scene(ivec2 at) {
 
 	Cell cell = fresh(id, dice.y);
 	if (id == SPRING) cell.data = WATER;
-	if (isFuse && distance(d, vec2(20.0, 52.0)) < 4.0) cell.lit = true;
-	if (id == WATER && k.x < 60.0) cell.heat = 350; // the kettle is nearly there
+	if (id == LAMP) cell.data = charge(LAMP);
+	if (id == COPPER) cell.data = 11 - 2 * ((1200 - run) % 6); // the battery gives one every 6 cells
+	if (isFuse && distance(d, vec2(20.0, 52.0)) < 4.0) cell.heat = 700;
+	if (id == WATER && k.x < 60.0) cell.heat = 372; // the kettle is nearly there
 	return cell;
 }

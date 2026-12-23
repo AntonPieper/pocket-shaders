@@ -6,8 +6,8 @@
 const int _a = 1, _b = 2, _c = 3, _d = 4, _e = 5, _f = 6, _g = 7, _h = 8, _i = 9, _k = 11, _l = 12, _m = 13;
 const int _n = 14, _o = 15, _p = 16, _q = 17, _r = 18, _s = 19, _t = 20, _u = 21, _v = 22, _w = 23, _x = 24, _y = 25;
 const int _A = 27, _B = 28, _C = 29, _D = 30, _E = 31, _F = 32, _G = 33, _H = 34, _I = 35, _L = 38, _M = 39;
-const int _N = 40, _O = 41, _P = 42, _S = 45, _T = 46, _V = 48, _W = 49;
-const int _0 = 53, _MINUS = 63, _DEGREE = 64;
+const int _N = 40, _O = 41, _P = 42, _Q = 43, _R = 44, _S = 45, _T = 46, _V = 48, _W = 49, _Y = 51;
+const int _0 = 53, _MINUS = 63, _DEGREE = 64, _SPACE = 65;
 
 // The strokes of a letter are collected here: where we are, from the left
 // end of the line it stands on, and how far the nearest stroke is. A
@@ -78,10 +78,14 @@ float letter(int c) {
 	case _N: stem(0.0, 0.0, 1.0); line(0.0, 1.0, 0.7, 0.0); stem(0.7, 0.0, 1.0); return 0.7;
 	case _O: arc(0.5, 0.5, 0.5, 0.0, 180.0); return 1.0;
 	case _P: stem(0.0, 0.0, 1.0); line(0.0, 1.0, 0.28, 1.0); line(0.0, 0.44, 0.28, 0.44); arc(0.28, 0.72, 0.28, 0.0, 90.0); return 0.56;
+	case _Q: arc(0.5, 0.5, 0.5, 0.0, 180.0); line(0.62, 0.3, 0.98, -0.04); return 1.0;
+	case _R: stem(0.0, 0.0, 1.0); line(0.0, 1.0, 0.28, 1.0); line(0.0, 0.46, 0.28, 0.46); arc(0.28, 0.73, 0.27, 0.0, 90.0);
+		line(0.3, 0.46, 0.58, 0.0); return 0.58;
 	case _S: arc(0.29, 0.75, 0.25, 150.0, 120.0); arc(0.29, 0.25, 0.25, -30.0, 120.0); return 0.56;
 	case _T: stem(0.35, 0.0, 1.0); line(0.0, 1.0, 0.7, 1.0); return 0.7;
 	case _V: line(0.0, 1.0, 0.38, 0.0); line(0.38, 0.0, 0.76, 1.0); return 0.76;
 	case _W: line(0.0, 1.0, 0.28, 0.0); line(0.28, 0.0, 0.55, 0.9); line(0.55, 0.9, 0.82, 0.0); line(0.82, 0.0, 1.1, 1.0); return 1.1;
+	case _Y: line(0.0, 1.0, 0.37, 0.46); line(0.74, 1.0, 0.37, 0.46); stem(0.37, 0.0, 0.46); return 0.74;
 	case _0: arc(0.28, 0.72, 0.28, 90.0, 90.0); arc(0.28, 0.28, 0.28, 270.0, 90.0); stem(0.0, 0.28, 0.72); stem(0.56, 0.28, 0.72); return 0.56;
 	case _0 + 1: stem(0.34, 0.0, 1.0); line(0.1, 0.8, 0.34, 1.0); return 0.56;
 	case _0 + 2: arc(0.28, 0.72, 0.28, 69.0, 111.0); line(0.486, 0.531, 0.0, 0.0); line(0.0, 0.0, 0.56, 0.0); return 0.56;
@@ -93,6 +97,7 @@ float letter(int c) {
 	case _0 + 8: arc(0.28, 0.77, 0.23, 0.0, 180.0); arc(0.28, 0.27, 0.27, 0.0, 180.0); return 0.56;
 	case _0 + 9: arc(0.28, 0.72, 0.28, 0.0, 180.0); line(0.517, 0.572, 0.16, 0.0); return 0.56;
 	case _MINUS: line(0.04, 0.46, 0.46, 0.46); return 0.5;
+	case _SPACE: return 0.1;
 	case _DEGREE: arc(0.14, 0.84, 0.14, 0.0, 180.0); return 0.28;
 	}
 	return 0.0;

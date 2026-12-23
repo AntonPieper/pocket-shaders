@@ -7,9 +7,11 @@ precision highp int;
 // happens is in matter.frag, and every material in materials.glsl.
 #pragma se target fps=60
 
+#pragma se input "matter.frag"
+uniform sampler2D matter;
 #pragma se input "world.frag"
 uniform sampler2D world;
-#pragma se input "light.frag" filter=linear
+#pragma se input "lamp.frag" filter=linear mipmap=linear
 uniform sampler2D lamp;
 #pragma se input "haze.frag" filter=linear
 uniform sampler2D haze;
@@ -28,6 +30,8 @@ uniform sampler2D controls;
 #include "controls.glsl"
 #include "labels.glsl"
 #include "icons.glsl"
+#include "rays.glsl"
+#include "shade.glsl"
 
 uniform vec2 resolution; // size of the screen in pixels
 
@@ -52,12 +56,12 @@ float text(vec2 p, int word, float high) {
 	if (any(lessThan(q, vec2(1.0))) || any(greaterThan(q, vec2(255.0, 31.0)))) {
 		return 0.0;
 	}
-	float d = 0.4 - 0.4 * texture(words, (q + vec2(word / 32 * 256, word % 32 * 32)) / 1024.0).r;
+	float d = 0.4 - 0.4 * texture(words, (q + vec2(word / 32 * 256, word % 32 * 32)) / vec2(textureSize(words, 0))).r;
 	return cover((d - 0.075) * high);
 }
 
 // The world, at uv 0..1; beside it the screen is bare.
-vec3 roomAt(vec2 uv, int look) {
+vec3 roomAt(vec2 uv, int look, bool day) {
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThanEqual(uv, vec2(1.0)))) {
 		return PANEL * 0.45;
 	}
@@ -65,25 +69,21 @@ vec3 roomAt(vec2 uv, int look) {
 	if (look != NORMAL) {
 		return here.rgb;
 	}
-	vec3 glow = texture(lamp, uv).rgb;
-	vec4 mist = texture(haze, uv);
-	vec3 air = mix(vec3(0.045, 0.075, 0.095), vec3(0.075, 0.13, 0.16), uv.y);
-	vec3 rgb = mix(air, here.rgb, here.a);
-	rgb = rgb * (0.88 + 0.75 * glow) + 0.34 * glow * (1.0 - 0.6 * here.a);
-	float veil = min(1.5 * mist.a, 0.85);
-	return mix(rgb, mist.rgb / max(mist.a, 0.01) * (0.72 + 0.8 * glow), veil * (1.0 - 0.45 * here.a));
+	Cell c = unpack(texelFetch(matter, ivec2(uv * CELLS), 0));
+	return shade(uv, here, shine(c, about(c.id, LOOK)), day);
 }
 
 // A piece of a material, made of the same grains as in the room.
 vec3 sample_(int id, vec2 p) {
 	ivec2 at = ivec2(floor(p / 2.0)) + 40;
 	vec4 dice = roll(at, id);
-	Cell c = Cell(id, kindOf(id), id == LAVA ? 1050 : id == FIRE ? 1300 : 293, id == LAMP ? 25 : id == PLANT ? 1 : id == SPRING ? WATER : 0, false, int(dice.x * 16.0), vec2(0.0), 0.0);
+	Cell c = Cell(id, kindOf(id), id == LAVA ? 1450 : id == FLAME ? 1300 : 293, id == LAMP ? 25 : id == PLANT ? 1 : id == SPRING ? WATER : 0, int(dice.x * 16.0), vec2(0.0), 0.0);
 	if (id == WARM || id == CHILL) {
 		float wave = p.y + 2.5 * sin(0.35 * p.x);
 		return about(id, LOOK).rgb * (fract(wave / 9.0) < 0.45 ? 1.0 : 0.45);
 	}
 	vec4 seen = looks(c, at, bvec2(p.y > 14.0, p.y < -14.0));
+	seen.rgb += shine(c, about(id, LOOK));
 	if (isGas(about(id, BODY))) {
 		float cloud = dice.y < 0.75 - 0.028 * length(p) ? 1.0 : 0.3;
 		return mix(PANEL * 0.6, seen.rgb, cloud);
@@ -96,10 +96,18 @@ void paint(inout vec3 rgb, vec3 colour, float much) {
 }
 
 void slot(inout vec3 rgb, Spot s, Controls c) {
-	int id = 1 + c.tab * 6 + s.part - SLOT;
+	int place = s.part - SLOT, id = materialAt(place);
 	bool isChosen = id == c.material && c.tool == DRAWS;
 	vec2 p = s.at - vec2(0.0, 11.0);
 	float d = box(p, vec2(25.0, 18.0), 8.0);
+	for (int i = 1; i < MARKS; ++i) {
+		if (place == FIRST[i]) { // a line before each group
+			paint(rgb, RAISED * 1.35, cover(box(s.at + vec2(35.0, 0.0), vec2(0.5, 26.0), 0.5)));
+		}
+	}
+	if (c.held == s.part) {
+		paint(rgb, RAISED * 1.35, cover(d - 4.5));
+	}
 	if (isChosen) {
 		paint(rgb, CHOSEN, cover(d - 4.5));
 		paint(rgb, PANEL, cover(d - 2.2));
@@ -107,7 +115,19 @@ void slot(inout vec3 rgb, Spot s, Controls c) {
 	if (d < 1.0) {
 		paint(rgb, sample_(id, p), cover(d));
 	}
-	paint(rgb, isChosen ? TEXT : QUIET, text(s.at + vec2(0.0, 20.0), id, id == GUNPOWDER ? 7.4 : 8.4));
+	paint(rgb, isChosen ? TEXT : QUIET, text(s.at + vec2(0.0, 20.0), id, 8.4));
+}
+
+// The name of a group, the clock for what was used last.
+void mark(inout vec3 rgb, Spot s, bool isShown) {
+	vec3 colour = isShown ? TEXT : QUIET;
+	paint(rgb, colour, s.part == GROUP ? cover(icon(GROUP, s.at, false)) : text(s.at, GROUPS + s.part - GROUP, 9.0));
+	paint(rgb, CHOSEN, isShown ? cover(box(s.at + vec2(0.0, 15.0), vec2(14.0, 1.5), 1.5)) : 0.0);
+}
+
+// What is cut off at a side fades there, `hidden` units of it.
+float fades(float x, float hidden) {
+	return 1.0 - clamp(hidden / 16.0, 0.0, 1.0) * (1.0 - smoothstep(0.0, 24.0, x));
 }
 
 void slider(inout vec3 rgb, Spot s, Controls c) {
@@ -166,26 +186,29 @@ void choice(inout vec3 rgb, Spot s, int word, bool isChosen) {
 void sheet(inout vec3 rgb, vec2 p, vec2 screen, Controls c) {
 	vec2 q = p - sheetIn(screen);
 	float d = box(q - 0.5 * SHEET_SIZE, 0.5 * SHEET_SIZE, 16.0);
-	rgb *= 1.0 - 0.55 * smoothstep(26.0, 0.0, d + 6.0);
+	rgb *= 0.45 + 0.55 * smoothstep(0.0, 26.0, d + 6.0);
 	if (d > 1.0) {
 		return;
 	}
 	paint(rgb, PANEL, cover(d));
-	for (int row = 0; row < 3; ++row) { // what the choices lie in
-		paint(rgb, RAISED * 1.12, cover(box(q - vec2(226.0, 200.0 - 54.0 * float(row)), vec2(139.0, 19.0), 10.0)));
+	for (int row = 0; row < 4; ++row) { // what the choices lie in
+		paint(rgb, RAISED * 1.12, cover(box(q - vec2(226.0, 254.0 - 54.0 * float(row)), vec2(139.0, 19.0), 10.0)));
 	}
-	Spot s = spotAt(p, screen, true, false, true);
+	Spot s = spotAt(p, screen, rowAt(), true, false, true);
 	if (s.part >= VIEWS && s.part < SPEEDS) {
 		choice(rgb, s, VIEW + 1 + s.part - VIEWS, c.look == s.part - VIEWS);
 	} else if (s.part >= SPEEDS && s.part < PULLS) {
 		choice(rgb, s, SPEED + 1 + s.part - SPEEDS, c.speed == s.part - SPEEDS);
+	} else if (s.part >= LIGHTS) {
+		choice(rgb, s, LIGHT + 1 + s.part - LIGHTS, c.day == s.part > LIGHTS);
 	} else if (s.part >= PULLS) {
 		choice(rgb, s, GRAVITY + 1 + s.part - PULLS, c.tilts == s.part > PULLS);
 	} else if (s.part == WIPE || s.part == AGAIN) {
 		paint(rgb, RAISED * 1.12, cover(box(s.at, s.size * 0.5 - vec2(4.0, 4.0), 10.0)));
 		paint(rgb, TEXT, text(s.at, s.part == WIPE ? CLEAR : DEMO, 9.4));
 	}
-	paint(rgb, QUIET, text(q - vec2(46.0, 200.0), VIEW, 9.4));
+	paint(rgb, QUIET, text(q - vec2(46.0, 254.0), VIEW, 9.4));
+	paint(rgb, QUIET, text(q - vec2(46.0, 200.0), LIGHT, 9.4));
 	paint(rgb, QUIET, text(q - vec2(46.0, 146.0), SPEED, 9.4));
 	paint(rgb, QUIET, text(q - vec2(46.0, 92.0), GRAVITY, 9.4));
 }
@@ -218,10 +241,11 @@ void main() {
 	vec2 screen = screenIn(resolution);
 	vec2 p = gl_FragCoord.xy / resolution * screen;
 	dot_ = screen.x / resolution.x;
-	Spot s = spotAt(p, screen, false, c.folded, c.isWhole);
+	float row = rowAt();
+	Spot s = spotAt(p, screen, row, false, c.folded, c.isWhole);
 	vec3 rgb = PANEL;
 	if (s.part == ROOM || s.part == WHOLE || c.folded) {
-		rgb = roomAt(toCells(c.view, screen, p) / CELLS, c.look);
+		rgb = roomAt(toCells(c.view, screen, p) / CELLS, c.look, c.day);
 		found(rgb, p - vec2(12.0, screen.y - 58.0));
 		if (c.hand == WAITS || c.hand == STROKES) {
 			float ring = distance(p, fromCells(c.view, screen, strokeOf().xy)) - c.size;
@@ -241,12 +265,17 @@ void main() {
 			paint(rgb, PANEL, 0.9 * cover(box(s.at, vec2(23.0, 25.0), 12.0)));
 		}
 		fold(rgb, s, c);
-	} else if (s.part >= SLOT) {
-		slot(rgb, s, c);
-	} else if (s.part >= TAB) {
-		bool isOpen = s.part - TAB == c.tab;
-		paint(rgb, isOpen ? TEXT : QUIET, text(s.at, GROUPS + s.part - TAB, 9.0));
-		paint(rgb, CHOSEN, isOpen ? cover(box(s.at + vec2(0.0, 15.0), vec2(14.0, 1.5), 1.5)) : 0.0);
+	} else if (s.part >= GROUP) {
+		vec2 window = windowIn(screen);
+		float x = p.x - window.x, moved = row + RIM, all = startOf(MARKS, linesIn(screen)) + 2.0 * RIM;
+		if (s.part >= SLOT) {
+			slot(rgb, s, c);
+		} else {
+			mark(rgb, s, s.part - GROUP == int(shownGroup(row, screen)));
+			moved = barOf(row, screen);
+			all = float(MARKS) * MARK.x;
+		}
+		rgb = mix(PANEL, rgb, fades(x, moved) * fades(window.y - x, all - window.y - moved));
 	} else if (s.part == SIZE) {
 		slider(rgb, s, c);
 	} else if (s.part != NOTHING && s.part != ROOM) {

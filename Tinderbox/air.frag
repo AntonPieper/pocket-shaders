@@ -7,7 +7,7 @@ precision highp int;
 // rises: that makes a bang a wave, which walls throw back. What is hot wants
 // more room: in the open the air rises from it, a shut room comes under
 // pressure and keeps it. At the rim of the world the air goes in and out.
-#pragma se target size=80x102 fps=60 steps=4
+#pragma se target size=96x160 fps=60 steps=4
 
 #pragma se input "air.frag" frame=previous
 uniform sampler2D air;
@@ -23,6 +23,7 @@ uniform sampler2D controls;
 #include "table.glsl"
 #include "layout.glsl"
 #include "controls.glsl"
+#include "materials.glsl"
 
 uniform int frame; // runs since the start
 
@@ -50,10 +51,8 @@ Inside inside(ivec2 at) {
 			gases += 1.0;
 			a.heat += float(c.heat) / 293.0 - 1.0;
 		}
-		if (about(c.id, BURN).x == 0.0 || c.lit) {
-			float root = about(c.id, BREAK).w;
-			a.push += root * root / 16.0;
-		}
+		float root = about(c.id, BREAK).w;
+		a.push += root * root / 16.0;
 	}
 	a.wall = count > 7;
 	for (int i = 0; i < 4; ++i) {
@@ -95,8 +94,12 @@ void main() {
 	next.xy -= 0.25 * vec2(r.z - l.z, u.z - d.z);
 	next.z -= 0.25 * (r.x - l.x + u.y - d.y);
 	next.xy = 0.99 * next.xy - 0.02 * a.heat * c.pull;
+	if (c.material == BLOW && draws(c)) { // the bellows: away from the finger
+		vec2 way = 4.0 * gl_FragCoord.xy - strokeOf().xy;
+		next.xy += 0.5 * normalize(way + 0.01) * max(1.0 - length(way) / (2.0 * reachOf(c) + 8.0), 0.0);
+	}
 	if (frame % 4 == 0) { // once a frame
-		next.z += 8.0 * a.push + (a.heat > next.z ? 0.02 : 0.002) * (a.heat - next.z);
+		next.z += 8.0 * a.push + (a.heat > next.z ? 0.06 : 0.002) * (a.heat - next.z);
 	}
 	pixel = packAir(next.xy, next.z);
 }

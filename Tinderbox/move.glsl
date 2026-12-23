@@ -11,8 +11,11 @@ const float PULL = 0.1; // the weight, in cells a frame, faster every frame
 
 ivec2 down; // the way that is most downwards, for all cells
 
+// The hotter a gas, the lighter. The vapour of a metal is a gas too. In whole
+// numbers, so that all who compare two cells find the same.
 float weightOf(Cell c) {
-	return about(c.id, BODY).y;
+	vec4 body = about(c.id, BODY);
+	return c.kind == GAS ? float((isGas(body) ? whole(body.y) : 20) * 293 * 64 / max(c.heat, 60)) / 16320.0 : body.y;
 }
 
 float runny(Cell c) {
@@ -32,8 +35,8 @@ float along(Cell c, ivec2 way) {
 int strides(Cell c, ivec2 way) {
 	bool isAcross = way != down && way != -down; // right and left take turns
 	float v = along(c, way) * (isAcross ? 2.0 : 1.0);
-	return v < (way == -down && c.kind == LIQUID ? 0.2 : 0.15) ? 0 : // a pool at rest does not simmer
-		 min(int(v + fract(float(frame / RUNS) * 0.618034)), way == -down ? 3 : 7);
+	return v < (c.kind == POWDER ? 0.03 : c.kind == LIQUID && way == -down ? 0.2 : 0.15) ? 0 : // a pool at rest does not simmer
+		 min(int(v + fract(float(frame / RUNS % 10946) * 0.618034)), way == -down ? 3 : 7);
 }
 
 bool heads(Cell c, ivec2 way, int stride) {
@@ -116,7 +119,7 @@ ivec2 cameFrom(ivec2 at, Cell me, ivec2 way, int stride) {
 // that its heap is steep.
 bool canSlip(ivec2 at, ivec2 way) {
 	Cell c = cellAt(at), b = cellAt(at + down);
-	if (c.kind == SOLID || c.kind == GAS || along(b, down) > 0.15 // the ground falls too
+	if (c.kind == SOLID || c.kind == GAS || along(b, down) > 2.0 // the ground falls too
 		|| c.kind == POWDER && roll(at, 11).x > 1.6 * runny(c)) {
 		return false;
 	}
@@ -195,18 +198,23 @@ Cell flow(ivec2 at) {
 	return c;
 }
 
+// Does it float up through a liquid?
+bool rises(Cell c, ivec2 at) {
+	Cell above = cellAt(at - down);
+	return above.kind == LIQUID && passes(c, above, -down);
+}
+
 // The weight, the wind and what brakes: once a frame. `b` lies below.
 void push(inout Cell c, Cell b, ivec2 at, vec2 pull, vec4 dice) {
 	vec2 wind = 3.0 * skyAt(at).xy;
 	float weight = weightOf(c) * 255.0;
 	if (c.kind == GAS) {
-		float lift = 1.6 * (AIR_WEIGHT - weight) / AIR_WEIGHT;
+		float lift = 8.0 * (AIR_WEIGHT - weight) / AIR_WEIGHT;
 		c.speed = mix(c.speed, wind - pull * lift + (dice.xy - 0.5) * (1.5 + 4.0 * vec2(abs(down.yx))), 0.25);
 		return;
 	}
-	Cell above = cellAt(at - down);
-	if (b.kind != LIQUID && above.kind == LIQUID && passes(c, above, -down)) {
-		b = above; // it lies on the ground and floats up
+	if (b.kind != LIQUID && rises(c, at)) {
+		b = cellAt(at - down); // it lies on the ground and floats up
 	}
 	bool isDeep = b.kind == LIQUID && c.kind == POWDER;
 	float light = 60.0 / weight;
@@ -214,23 +222,26 @@ void push(inout Cell c, Cell b, ivec2 at, vec2 pull, vec4 dice) {
 	c.speed = mix(c.speed, wind, min(drag, 0.5));
 	c.speed += PULL * pull * (isDeep ? 1.0 - weightOf(b) * 255.0 / weight : 1.0);
 	if (isDeep) {
-		c.speed *= 0.8;
+		c.speed *= 0.9;
 	}
 }
 
 // Powder stopped by what lies below: a part of the fall goes to the sides.
 void land(inout Cell c, Cell b, vec4 dice) {
 	float fall = along(c, down);
-	float ahead = b.kind == SOLID ? 0.0 : max(along(b, down), 0.0);
+	float ahead = b.kind == POWDER ? max(along(b, down), 0.0) : 0.0;
 	vec2 beside = c.speed - fall * vec2(down);
 	if (ahead > 0.0) {
+		// It runs into something slower: off to a side, or all would queue in a pillar.
+		beside += vec2(-down.yx) * (dice.x - 0.5) * max(fall - ahead - 0.2, 0.0);
 		fall = min(fall, ahead) + PULL;
 	} else if (fall > 0.6) {
 		beside += vec2(-down.yx) * sign(dice.x - 0.5) * fall * 0.35 * dice.y * runny(c);
 		fall *= -0.12 * dice.z;
 	} else if (fall >= 0.0) {
 		fall = 0.0;
-		beside *= 0.75 * runny(c);
+		vec2 his = b.speed - along(b, down) * vec2(down); // it rubs on what lies below
+		beside = mix(his, beside, 0.75 * runny(c));
 	}
 	c.speed = beside + fall * vec2(down);
 }
@@ -240,13 +251,12 @@ void follow(inout Cell c, ivec2 at, int stride) {
 	if (c.kind != POWDER) {
 		return;
 	}
-	float more = along(cellAt(at + down * stride), down) - along(c, down);
-	if (more < 0.05) {
+	float mine = along(c, down), more = along(cellAt(at + down * stride), down) - mine;
+	if (more < 0.05 || mine < 0.0) { // or it is on its way up
 		return;
 	}
 	for (int i = 1; i <= stride; ++i) {
-		int link = cellAt(at + down * i).kind;
-		if (link == GAS || link == SOLID) {
+		if (cellAt(at + down * i).kind != POWDER) {
 			return;
 		}
 	}
@@ -267,17 +277,17 @@ Cell move(ivec2 at, ivec2 way, int stride, vec2 pull) {
 		}
 		if (stride == 1) {
 			Cell b = cellAt(at + down);
-			if (stays && c.kind == POWDER && !passes(c, b, down) && !passes(c, cellAt(at - down), -down)) {
+			if (stays && c.kind == POWDER && !passes(c, b, down) && !rises(c, at)) {
 				land(c, b, roll(at, frame));
 			} else {
 				push(c, b, at, pull, roll(at + 4096, frame));
 			}
 		}
 	} else if (stays && stride == 1) {
-		float mine = along(c, way);
 		Cell next = cellAt(at + way);
-		if (mine > 0.0 && c.kind != GAS && next.kind >= POWDER) { // it hits something
-			c.speed -= vec2(way) * mine * (c.kind == LIQUID ? 1.3 : 1.0);
+		float more = along(c, way) - max(along(next, way), 0.0);
+		if (more > 0.0 && c.kind != GAS && next.kind >= POWDER) { // it hits something slower
+			c.speed -= vec2(way) * more * (c.kind == LIQUID ? 1.3 : 1.0);
 		}
 	}
 	return c;

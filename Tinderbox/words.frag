@@ -2,11 +2,11 @@
 precision highp float;
 precision highp int;
 
-// Every word on the screen, written once: four columns of 32 words, each
+// Every word on the screen, written once: five columns of 32 words, each
 // in 256 x 32 pixels, 20 to the height of a capital. A pixel holds how
 // far the nearest stroke is, so main.frag can draw it sharp at any size.
 // The names of the materials come first, by their numbers.
-#pragma se target size=1024x1024
+#pragma se target size=1280x1024
 #include "materials.glsl"
 #include "labels.glsl"
 
@@ -18,7 +18,7 @@ void main() {
 	ivec2 at = ivec2(gl_FragCoord.xy);
 	int id = at.x / 256 * 32 + at.y / 32;
 	ivec4 text[3] = label(id);
-	if (id < EDGE) {
+	if (id < GROUPS) {
 		text = material(id).name;
 	}
 
