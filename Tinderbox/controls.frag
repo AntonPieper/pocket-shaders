@@ -45,6 +45,8 @@ void press(inout Controls c, int part) {
 		c.speed = i;
 	} else if ((i = among(part, PULLS, 2)) >= 0) {
 		c.tilts = i > 0;
+	} else if ((i = among(part, LIGHTS, 2)) >= 0) {
+		c.day = i > 0;
 	} else if (part == ERASE) {
 		c.tool = c.tool == ERASES ? DRAWS : ERASES;
 	} else if (part == INSPECT) {
@@ -176,7 +178,7 @@ void main() {
 		// A nearly square screen has no room for both: it starts folded.
 		bool square = max(pixels.x, pixels.y) < 1.2 * min(pixels.x, pixels.y);
 		row = Row(-RIM, 0.0, 0.0, int[RECENT](SAND, WATER, WOOD, FLAME, TNT, COPPER, BATTERY, LAMP));
-		c = Controls(SAND, linesIn(screen), DRAWS, 12.0, false, NORMAL, 2, false, false, NOTHING, 0, 0, square, false, 0, vec2(0.0, -1.0), RESTS, 0, false,
+		c = Controls(SAND, linesIn(screen), DRAWS, 12.0, false, NORMAL, 2, false, false, NOTHING, 0, 0, false, square, false, 0, vec2(0.0, -1.0), RESTS, 0, false,
 			View(vec2(0.5 * CELLS.x, 0.0), scaleOf(screen, false)));
 	}
 	c.turn = turnOf(pixels, c.turn);
@@ -250,7 +252,7 @@ void main() {
 	case 1: state = ivec4(c.paused, c.look, c.speed, c.tilts); break;
 	case 2: state = ivec4(c.menu, c.held, c.command, c.fingers); break;
 	case 3: state = found; break;
-	case 4: state = ivec4(int(c.folded) | int(c.isWhole) << 1 | (c.turn + 1) << 2, c.hand, c.waited, c.over); break;
+	case 4: state = ivec4(int(c.folded) | int(c.isWhole) << 1 | (c.turn + 1) << 2 | int(c.day) << 4, c.hand, c.waited, c.over); break;
 	case 5: state = stateOf(c.view.middle / CELLS); break;
 	case 6: state = stateOf(vec2(c.view.scale / NEAREST, 0.0)); break;
 	case 7: state = stateOf(stroke.xy / CELLS); break;

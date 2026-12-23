@@ -1,5 +1,5 @@
 // The words of the toolbox and the menu, by their numbers in words.frag.
-const int GROUPS = 100, VIEW = 110, SPEED = 114, GRAVITY = 118, CLEAR = 121, DEMO = 122, DIGITS = 124, MINUS = 134, CELSIUS = 135;
+const int GROUPS = 100, VIEW = 110, SPEED = 114, GRAVITY = 118, CLEAR = 121, DEMO = 122, DIGITS = 124, MINUS = 134, CELSIUS = 135, LIGHT = 136;
 
 ivec4[3] label(int id) {
 	ivec4 no = ivec4(0);
@@ -24,6 +24,9 @@ ivec4[3] label(int id) {
 	case GRAVITY: return ivec4[3](ivec4(_G, _r, _a, _v), ivec4(_i, _t, _y, 0), no);
 	case GRAVITY + 1: return ivec4[3](ivec4(_D, _o, _w, _n), no, no);
 	case GRAVITY + 2: return ivec4[3](ivec4(_T, _i, _l, _t), no, no);
+	case LIGHT: return ivec4[3](ivec4(_L, _i, _g, _h), ivec4(_t, 0, 0, 0), no);
+	case LIGHT + 1: return ivec4[3](ivec4(_N, _i, _g, _h), ivec4(_t, 0, 0, 0), no);
+	case LIGHT + 2: return ivec4[3](ivec4(_D, _a, _y, 0), no, no);
 	case CLEAR: return ivec4[3](ivec4(_C, _l, _e, _a), ivec4(_r, 0, 0, 0), no);
 	case DEMO: return ivec4[3](ivec4(_D, _e, _m, _o), no, no);
 	case MINUS: return ivec4[3](ivec4(_MINUS, 0, 0, 0), no, no);

@@ -9,7 +9,7 @@
 const float SHORT = 400.0;
 const float BELOW = 206.0; // height of the toolbox upright
 const float BESIDE = 268.0; // width of the toolbox in landscape
-const vec2 CELLS = vec2(320.0, 408.0); // the size= of matter.frag and world.frag; of air, light and haze a quarter
+const vec2 CELLS = vec2(320.0, 408.0); // the size= of matter, world and glow; of air and haze a quarter
 const float NEAREST = 20.0; // units to a cell, when one is closest
 
 // The parts one can touch; those with a + come in several, one after
@@ -19,6 +19,7 @@ const int ROW = 13, BAR = 14; // the tiles and the groups, while a finger slides
 const int VIEWS = 40; // + 0..2
 const int SPEEDS = 50; // + 0..2
 const int PULLS = 60; // + 0..1
+const int LIGHTS = 70; // + 0..1
 const int GROUP = 100; // + 0..9
 const int SLOT = 110; // + 0..96
 
@@ -156,12 +157,12 @@ bool tileAt(vec2 p, vec2 screen, float row, float top, inout Spot spot) {
 	return true;
 }
 
+const vec2 SHEET_SIZE = vec2(376.0, 290.0);
+
 // The lower left corner of the menu's sheet.
 vec2 sheetIn(vec2 screen) {
-	return screen.y >= screen.x ? vec2(12.0, BELOW + 8.0) : vec2(screen.x - BESIDE - 384.0, 20.0);
+	return screen.y >= screen.x ? vec2(12.0, min(BELOW, screen.y - SHEET_SIZE.y - 12.0) + 8.0) : vec2(screen.x - BESIDE - 384.0, 20.0);
 }
-
-const vec2 SHEET_SIZE = vec2(376.0, 236.0);
 
 // The button that folds the toolbox away and back, in the lower right corner.
 bool foldAt(vec2 p, vec2 screen, inout Spot spot) {
@@ -185,7 +186,8 @@ Spot spotAt(vec2 p, vec2 screen, float row, bool menu, bool folded, bool isWhole
 		vec2 q = p - sheetIn(screen);
 		if (all(greaterThan(q, vec2(0.0))) && all(lessThan(q, SHEET_SIZE))) {
 			spot = Spot(SHEET, q, SHEET_SIZE);
-			block(q, vec2(88.0, 226.0), vec2(92.0, 52.0), ivec2(3, 1), VIEWS, spot)
+			block(q, vec2(88.0, 280.0), vec2(92.0, 52.0), ivec2(3, 1), VIEWS, spot)
+				|| block(q, vec2(88.0, 226.0), vec2(138.0, 52.0), ivec2(2, 1), LIGHTS, spot)
 				|| block(q, vec2(88.0, 172.0), vec2(92.0, 52.0), ivec2(3, 1), SPEEDS, spot)
 				|| block(q, vec2(88.0, 118.0), vec2(138.0, 52.0), ivec2(2, 1), PULLS, spot)
 				|| block(q, vec2(12.0, 60.0), vec2(176.0, 50.0), ivec2(2, 1), WIPE, spot);

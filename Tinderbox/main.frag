@@ -7,9 +7,11 @@ precision highp int;
 // happens is in matter.frag, and every material in materials.glsl.
 #pragma se target fps=60
 
+#pragma se input "matter.frag"
+uniform sampler2D matter;
 #pragma se input "world.frag"
 uniform sampler2D world;
-#pragma se input "light.frag" filter=linear
+#pragma se input "lamp.frag" filter=linear mipmap=linear
 uniform sampler2D lamp;
 #pragma se input "haze.frag" filter=linear
 uniform sampler2D haze;
@@ -28,6 +30,8 @@ uniform sampler2D controls;
 #include "controls.glsl"
 #include "labels.glsl"
 #include "icons.glsl"
+#include "rays.glsl"
+#include "shade.glsl"
 
 uniform vec2 resolution; // size of the screen in pixels
 
@@ -57,7 +61,7 @@ float text(vec2 p, int word, float high) {
 }
 
 // The world, at uv 0..1; beside it the screen is bare.
-vec3 roomAt(vec2 uv, int look) {
+vec3 roomAt(vec2 uv, int look, bool day) {
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThanEqual(uv, vec2(1.0)))) {
 		return PANEL * 0.45;
 	}
@@ -65,13 +69,8 @@ vec3 roomAt(vec2 uv, int look) {
 	if (look != NORMAL) {
 		return here.rgb;
 	}
-	vec3 glow = texture(lamp, uv).rgb;
-	vec4 mist = texture(haze, uv);
-	vec3 air = mix(vec3(0.045, 0.075, 0.095), vec3(0.075, 0.13, 0.16), uv.y);
-	vec3 rgb = mix(air, here.rgb, here.a);
-	rgb = rgb * (0.88 + 0.75 * glow) + 0.34 * glow * (1.0 - 0.6 * here.a);
-	float veil = min(1.5 * mist.a, 0.85);
-	return mix(rgb, mist.rgb / max(mist.a, 0.01) * (0.72 + 0.8 * glow), veil * (1.0 - 0.45 * here.a));
+	Cell c = unpack(texelFetch(matter, ivec2(uv * CELLS), 0));
+	return shade(uv, here, shine(c, about(c.id, LOOK)), day);
 }
 
 // A piece of a material, made of the same grains as in the room.
@@ -84,6 +83,7 @@ vec3 sample_(int id, vec2 p) {
 		return about(id, LOOK).rgb * (fract(wave / 9.0) < 0.45 ? 1.0 : 0.45);
 	}
 	vec4 seen = looks(c, at, bvec2(p.y > 14.0, p.y < -14.0));
+	seen.rgb += shine(c, about(id, LOOK));
 	if (isGas(about(id, BODY))) {
 		float cloud = dice.y < 0.75 - 0.028 * length(p) ? 1.0 : 0.3;
 		return mix(PANEL * 0.6, seen.rgb, cloud);
@@ -191,21 +191,24 @@ void sheet(inout vec3 rgb, vec2 p, vec2 screen, Controls c) {
 		return;
 	}
 	paint(rgb, PANEL, cover(d));
-	for (int row = 0; row < 3; ++row) { // what the choices lie in
-		paint(rgb, RAISED * 1.12, cover(box(q - vec2(226.0, 200.0 - 54.0 * float(row)), vec2(139.0, 19.0), 10.0)));
+	for (int row = 0; row < 4; ++row) { // what the choices lie in
+		paint(rgb, RAISED * 1.12, cover(box(q - vec2(226.0, 254.0 - 54.0 * float(row)), vec2(139.0, 19.0), 10.0)));
 	}
 	Spot s = spotAt(p, screen, rowAt(), true, false, true);
 	if (s.part >= VIEWS && s.part < SPEEDS) {
 		choice(rgb, s, VIEW + 1 + s.part - VIEWS, c.look == s.part - VIEWS);
 	} else if (s.part >= SPEEDS && s.part < PULLS) {
 		choice(rgb, s, SPEED + 1 + s.part - SPEEDS, c.speed == s.part - SPEEDS);
+	} else if (s.part >= LIGHTS) {
+		choice(rgb, s, LIGHT + 1 + s.part - LIGHTS, c.day == s.part > LIGHTS);
 	} else if (s.part >= PULLS) {
 		choice(rgb, s, GRAVITY + 1 + s.part - PULLS, c.tilts == s.part > PULLS);
 	} else if (s.part == WIPE || s.part == AGAIN) {
 		paint(rgb, RAISED * 1.12, cover(box(s.at, s.size * 0.5 - vec2(4.0, 4.0), 10.0)));
 		paint(rgb, TEXT, text(s.at, s.part == WIPE ? CLEAR : DEMO, 9.4));
 	}
-	paint(rgb, QUIET, text(q - vec2(46.0, 200.0), VIEW, 9.4));
+	paint(rgb, QUIET, text(q - vec2(46.0, 254.0), VIEW, 9.4));
+	paint(rgb, QUIET, text(q - vec2(46.0, 200.0), LIGHT, 9.4));
 	paint(rgb, QUIET, text(q - vec2(46.0, 146.0), SPEED, 9.4));
 	paint(rgb, QUIET, text(q - vec2(46.0, 92.0), GRAVITY, 9.4));
 }
@@ -242,7 +245,7 @@ void main() {
 	Spot s = spotAt(p, screen, row, false, c.folded, c.isWhole);
 	vec3 rgb = PANEL;
 	if (s.part == ROOM || s.part == WHOLE || c.folded) {
-		rgb = roomAt(toCells(c.view, screen, p) / CELLS, c.look);
+		rgb = roomAt(toCells(c.view, screen, p) / CELLS, c.look, c.day);
 		found(rgb, p - vec2(12.0, screen.y - 58.0));
 		if (c.hand == WAITS || c.hand == STROKES) {
 			float ring = distance(p, fromCells(c.view, screen, strokeOf().xy)) - c.size;
