@@ -9,7 +9,7 @@ precision highp int;
 // further out. The nearest are summed up at once. So it costs the same
 // whatever shines. It takes two frames, half in each; lamp.frag waits for
 // the end.
-#pragma se target size=96x128 fps=60 steps=2
+#pragma se target size=112x192 fps=60 steps=2
 
 #pragma se input "light.frag" frame=previous
 uniform sampler2D farther;

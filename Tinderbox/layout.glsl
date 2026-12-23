@@ -9,7 +9,7 @@
 const float SHORT = 400.0;
 const float BELOW = 206.0; // height of the toolbox upright
 const float BESIDE = 268.0; // width of the toolbox in landscape
-const vec2 CELLS = vec2(320.0, 408.0); // the size= of matter, world and glow; of air and haze a quarter
+const vec2 CELLS = vec2(384.0, 640.0); // the size= of matter, world and glow; of air and haze a quarter, of light and lamp about 0.3 in 16s
 const float NEAREST = 20.0; // units to a cell, when one is closest
 
 // The parts one can touch; those with a + come in several, one after
@@ -46,11 +46,13 @@ struct View {
 };
 
 // As large as it can be with the whole world on the screen, or as small as
-// it can be with no bare rim beside it.
+// it can be with no bare rim beside it. Where that hides a twentieth of the
+// world at most, it is the whole too.
 float scaleOf(vec2 screen, bool whole) {
 	vec4 free = freeIn(screen);
 	vec2 k = (free.zw - free.xy) / CELLS;
-	return whole ? min(k.x, k.y) : max(k.x, k.y);
+	float least = min(k.x, k.y), most = max(k.x, k.y);
+	return whole && most > 1.05 * least ? least : most;
 }
 
 // Within what makes sense: there is no bare rim where the world is larger

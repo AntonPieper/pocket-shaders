@@ -6,7 +6,7 @@ precision highp int;
 // RUNS times: next() says what each of them does. The size is written here,
 // in world.frag and as CELLS in layout.glsl, and a quarter of it in air.frag,
 // light.frag and haze.frag.
-#pragma se target size=320x408 fps=60 steps=16
+#pragma se target size=384x640 fps=60 steps=16
 
 #pragma se input "matter.frag" frame=previous
 uniform sampler2D cells;
