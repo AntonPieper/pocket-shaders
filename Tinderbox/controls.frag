@@ -16,6 +16,7 @@ uniform sampler2D shape; // a quarter the width and height of the screen
 #include "layout.glsl"
 #include "controls.glsl"
 #include "materials.glsl"
+#include "switch.glsl"
 
 uniform vec2 resolution; // size of this picture
 uniform int frame;
@@ -62,8 +63,8 @@ void press(inout Controls c, int part) {
 		c.view.scale = 0.01; // kept() makes it as large as fits
 	} else if (part == MENU) {
 		c.menu = !wasOpen;
-	} else if (part == WIPE || part == AGAIN) {
-		c.command = part == WIPE ? EMPTY : BEGIN;
+	} else if (part >= WIPE && part <= AGAIN) {
+		c.command = part == WIPE ? EMPTY : part == DIG ? CAVES : BEGIN;
 		c.menu = false;
 	}
 }
@@ -166,6 +167,34 @@ int partAt(vec2 p, vec2 screen, Controls c) {
 	return spotAt(p, screen, rowAt(), c.menu, c.folded, c.isWhole).part;
 }
 
+const float TAP = 8.0; // units around the finger in which a tap meets a switch, and it may slip
+const int LINGERS = 90; // frames the top line stays after a switch was tapped
+
+// The cell of a switch nearest to p, within `reach` cells; or -1.
+ivec2 switchNear(vec2 p, float reach) {
+	reach = max(reach, 0.71); // the cell it is on, however close one is
+	int r = int(ceil(reach));
+	ivec2 found = ivec2(-1), middle = ivec2(floor(p));
+	for (int y = -r; y <= r; ++y) {
+		for (int x = -r; x <= r; ++x) {
+			ivec2 at = middle + ivec2(x, y);
+			float far = distance(vec2(at) + 0.5, p);
+			if (far <= reach && all(greaterThanEqual(at, ivec2(0))) && all(lessThan(at, ivec2(CELLS)))
+					&& unpack(texelFetch(matter, at, 0)).id == SWITCH) {
+				found = at;
+				reach = far;
+			}
+		}
+	}
+	return found;
+}
+
+// What the top line says of a cell: its material, its heat, whether it is
+// shown, and of a switch whether it is open.
+ivec4 foundIn(Cell c, bool shown) {
+	return ivec4(c.id, c.heat & 255, c.heat >> 8 | int(isCut(c)) << 4, shown);
+}
+
 void main() {
 	int i = int(gl_FragCoord.x);
 	Controls c = readControls();
@@ -220,8 +249,12 @@ void main() {
 			c.hand = MOVES;
 			c.view.scale = clamp(distance(a, b) / max(distance(grips[0], grips[1]), 0.1), scaleOf(screen, true), NEAREST);
 			c.view.middle += 0.5 * (grips[0] + grips[1]) - toCells(c.view, screen, 0.5 * (a + b));
-		} else if (c.hand == WAITS && (++c.waited > 7 || distance(fromCells(c.view, screen, stroke.xy), finger) > 5.0)) {
-			c.hand = STROKES;
+		} else if (c.hand == WAITS) {
+			// Beside a switch the finger may rest and slip as one does in a slow tap.
+			bool beside = c.tool == DRAWS && switchNear(stroke.xy, TAP / c.view.scale).x >= 0;
+			if (++c.waited > (beside ? 24 : 7) || distance(fromCells(c.view, screen, stroke.xy), finger) > (beside ? TAP : 5.0)) {
+				c.hand = STROKES;
+			}
 		}
 	}
 	c.view = kept(c.view, screen);
@@ -239,11 +272,29 @@ void main() {
 		ivec2 at = ivec2(floor(now));
 		if (all(greaterThanEqual(at, ivec2(0))) && all(lessThan(at, ivec2(CELLS)))) {
 			Cell under = unpack(texelFetch(matter, at, 0));
-			found = ivec4(under.id, under.heat & 255, under.heat >> 8, c.tool == INSPECTS || under.id != 0);
+			found = foundIn(under, c.tool == INSPECTS || under.id != 0);
 		}
 	}
 	if (c.hand == STROKES) {
 		c.waited = 0;
+	}
+	// A tap that meets a switch operates it and draws nothing.
+	if (c.hand == LEAVES && !c.over && c.tool == DRAWS) {
+		ivec2 hit = switchNear(stroke.xy, TAP / c.view.scale);
+		if (hit.x >= 0) {
+			c.hand = SWITCHES;
+			stroke = (vec2(hit) + 0.5).xyxy;
+			found = foundIn(unpack(texelFetch(matter, hit, 0)), true);
+			found.w = LINGERS;
+		}
+	}
+	// The line stays a moment after the tap, and says what the switch is now.
+	if (c.hand == RESTS && stateAt(3).w > 1) {
+		Cell tapped = unpack(texelFetch(matter, ivec2(floor(stroke.xy)), 0));
+		if (tapped.id == SWITCH) {
+			found = foundIn(tapped, true);
+			found.w = stateAt(3).w - 1;
+		}
 	}
 
 	ivec4 state;

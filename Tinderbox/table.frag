@@ -24,7 +24,7 @@ void main() {
 	Material m = material(int(gl_FragCoord.x));
 	switch (int(gl_FragCoord.y)) {
 	case LOOK: pixel = vec4(m.colour, m.push > 0.5 ? 1.0 : 0.0); break;
-	case BODY: pixel = vec4(float(m.kind) / 3.0, m.density / 255.0, m.runny, 0.0); break;
+	case BODY: pixel = vec4(float(m.kind) / 3.0, m.density / 255.0, m.runny, m.kind == GAS ? min(5.0 * m.density, 150.0) / 255.0 : 0.0); break;
 	case HEAT:
 		// A quarter of a MJ is 1, and only 1, 2, 4, 8 and 16 there are: so heat goes over without a rest.
 		pixel = vec4(sqrt(m.conduct), exp2(clamp(floor(log2(4.0 * m.capacity) + 0.5), 0.0, 4.0)) / 255.0,
