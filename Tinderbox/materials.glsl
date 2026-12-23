@@ -124,7 +124,7 @@ Material material(int id) {
 	case OIL: name(ivec4(_O, _i, _l, 0)); look(0x8a5a2b); body(LIQUID, 95.0, 0.6); heat(0.008, 1.7); boils(620.0, 300.0); above(720.0, 0.02, PETROL, PETROL, 2); gains(-60.0); burns(530.0, 0.45, 1500.0, 112, SMOKE, SMOKE); break;
 	case PETROL: name(ivec4(_P, _e, _t, _r), ivec4(_o, _l, 0, 0)); look(0xd9b36a); body(LIQUID, 87.0, 1.0); heat(0.008, 1.6); boils(340.0, 160.0); burns(533.0, 1.0, 1700.0, 96, SMOKE, SMOKE); break;
 	case ALCOHOL: name(ivec4(_A, _l, _c, _o), ivec4(_h, _o, _l, 0)); look(0xc9d8e6); body(LIQUID, 89.0, 1.0); heat(0.009, 1.9); boils(351.0, 345.0); burns(638.0, 1.0, 1600.0, 80, CO2, CO2); break;
-	case ACID: name(ivec4(_A, _c, _i, _d)); look(0x9ed62f); body(LIQUID, 106.0, 1.0); m.mixes = true; heat(0.034, 3.6); above(383.0, 540.0, STEAM, ACRID_SMOKE, 3); wire(0.0, 0.0); break;
+	case ACID: name(ivec4(_A, _c, _i, _d)); look(0x9ed62f); body(LIQUID, 110.0, 1.0); m.mixes = true; heat(0.034, 3.6); above(383.0, 540.0, STEAM, ACRID_SMOKE, 3); wire(0.0, 0.0); break;
 	case LYE: name(ivec4(_L, _y, _e, 0)); look(0xa9b7d8); body(LIQUID, 112.0, 1.0); m.mixes = true; heat(0.037, 4.0); above(393.0, 540.0, STEAM, SODA, 4); wire(0.0, 0.0); break;
 	case PEROXIDE: name(ivec4(_P, _e, _r, _o), ivec4(_x, _i, _d, _e)); look(0xb8dfe6); body(LIQUID, 105.0, 1.0); m.mixes = true; heat(0.034, 4.0); above(423.0, 0.1, STEAM, OXYGEN, 3); gains(350.0, 900.0); break;
 	case MERCURY: name(ivec4(_M, _e, _r, _c), ivec4(_u, _r, _y, 0)); look(0xb4bcc6); body(LIQUID, 217.0, 1.0); m.dim = 1.0; heat(0.106, 1.9); melts(234.0, 80.0); boils(630.0, 2000.0); wire(0.0, 0.0); break;

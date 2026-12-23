@@ -44,7 +44,8 @@ vec3 thermal(float kelvin) {
 void main() {
 	ivec2 at = ivec2(gl_FragCoord.xy);
 	Cell c = cellAt(at);
-	bvec2 open = bvec2(cellAt(at + ivec2(0, 1)).kind == GAS, cellAt(at - ivec2(0, 1)).kind == GAS);
+	int above = cellAt(at + ivec2(0, 1)).kind, below = cellAt(at - ivec2(0, 1)).kind;
+	bvec2 open = bvec2(above == GAS, below == GAS);
 	pixel = looks(c, at, open);
 	int view = readControls().look;
 	if (view == SEES_HEAT) {
@@ -58,6 +59,7 @@ void main() {
 		vec3 push = p > 0.0 ? vec3(1.0, 0.42, 0.16) : vec3(0.2, 0.55, 1.0);
 		pixel = vec4(grey * vec3(0.8, 1.0, 1.1) + push * min(sqrt(abs(p)), 1.2) + 0.45 * vec3(0.5, 0.9, 0.7) * min(sqrt(wind), 1.2), 1.0);
 	} else if (c.id == AIR || isHaze(c) || c.kind == GAS && c.id == NITROGEN && !isFlame(c)) {
-		pixel = vec4(0.0);
+		bool isBubble = above == LIQUID && below == LIQUID;
+		pixel = isBubble ? vec4(0.8, 0.95, 1.0, 0.75) : vec4(0.0);
 	}
 }
