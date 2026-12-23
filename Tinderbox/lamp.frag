@@ -2,7 +2,7 @@
 precision highp float;
 
 // The light as it is shown: the last that light.frag has finished.
-#pragma se target size=128x160 fps=60
+#pragma se target size=96x128 fps=60
 
 #pragma se input "lamp.frag" frame=previous
 uniform sampler2D before;
