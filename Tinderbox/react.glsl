@@ -11,7 +11,7 @@ ivec2 partner(ivec2 at, int step_) {
 }
 
 // How a gas passes heat to a gas, and to what it streams along: roots, as in the table.
-const float STIRS = 0.07, STREAMS = 0.16;
+const float STIRS = 0.07, STREAMS = 0.125;
 
 // Heat flows to where there is less. It goes over in portions that are whole
 // kelvins for both; what is less than one, the dice decide.
@@ -23,7 +23,7 @@ void warm(inout Cell c, inout Cell b, vec4 mine, vec4 yours, float dice) {
 		conduct = c.kind == b.kind ? STIRS : STREAMS;
 	}
 	float even = float(takes * others) / float(takes + others); // more would turn it round
-	float flow = abs(float(b.heat - c.heat)) * min(16.0 * conduct * conduct, even);
+	float flow = abs(float(b.heat - c.heat)) * min(48.0 * conduct * conduct, even);
 	int much = int(flow / float(portion) + dice) * portion * sign(b.heat - c.heat);
 	ivec2 next = ivec2(c.heat + much / takes, b.heat - much / others);
 	if (all(greaterThanEqual(next, ivec2(0))) && all(lessThan(next, ivec2(4096)))) {
@@ -194,6 +194,13 @@ Cell react(ivec2 at, int step_) {
 		return become(c, (isSecond || c.id != b.id) && own.x * float(whole(rest.y)) < 1.0 ? whole(rest.x) : id, rule.w, rest.z, own.y);
 	}
 
+	// They change places: gases mix, and so does what mixes with water.
+	bool isMixed = c.kind == GAS ? b.kind == GAS && both.z < 0.5
+		: about(c.id, START).w * about(b.id, START).w > 0.0 && both.z < 0.3;
+	if (isMixed && c.id != b.id) {
+		return b;
+	}
+
 	// It alone
 	vec4 limits = about(c.id, LIMITS), states = about(c.id, STATES), stress = about(c.id, BREAK);
 	int above = two(limits.xy), below = two(limits.zw), melts = two(states.xy), boils = two(states.zw);
@@ -203,7 +210,8 @@ Cell react(ivec2 at, int step_) {
 	if (c.heat > above) {
 		return changed(c, above, WHEN_HOT, own);
 	}
-	if (c.heat < below) {
+	bool canSet = c.kind != LIQUID || b.kind == SOLID; // only on something that stays, else drops would hang in the air
+	if (c.heat < below && canSet) {
 		return changed(c, below, WHEN_COLD, own);
 	}
 	if (boils > 0) {
@@ -218,8 +226,8 @@ Cell react(ivec2 at, int step_) {
 		float takes = about(c.id, TAKES).x * 4080.0;
 		if (c.kind >= POWDER && c.heat > melts && turns(c, melts, takes, own.x)) {
 			c.kind = LIQUID;
-		} else if (c.kind == LIQUID && c.heat < melts - 5 && b.kind >= POWDER && turns(c, melts - 5, takes, own.x)) {
-			c.kind = SOLID; // only beside something firm, else drops would hang in the air
+		} else if (c.kind == LIQUID && c.heat < melts - 5 && canSet && turns(c, melts - 5, takes, own.x)) {
+			c.kind = SOLID;
 		}
 	}
 

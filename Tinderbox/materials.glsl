@@ -40,7 +40,8 @@ struct Material {
 	ivec4 name[3];
 	vec3 colour;
 	int kind;
-	float density; // the heavier sinks: air has 20, water 100; a gas as at 20 degrees
+	float density; // the heavier sinks: air has 20, water 100; a gas as at 20
+	// degrees, and nearer to air than in life, so that gases mix
 	float runny; // how likely it moves in a step
 	float conduct, capacity; // heat: how fast it passes, how much it takes (MJ/m3K)
 	float start; // how hot it is when it is new
@@ -54,6 +55,7 @@ struct Material {
 	int shards; // into this
 	float wire, warms; // carries a charge from this heat on, and gets so much hotter by one
 	float push; // the pressure it makes
+	bool mixes; // with water and all else that does
 	float dim; // how much light a cell swallows: 0 is clear, 1 a wall
 	int like; // has the rules of this one where it has none of its own
 };
@@ -91,7 +93,7 @@ Material material(int id) {
 	ivec4 no = ivec4(0);
 	m = Material(ivec4[3](no, no, no), vec3(0.0), SOLID, 149.0, 1.0, 0.0, 1.0, 293.0,
 		Change(NEVER, 0.0, id, id, 1), Change(0.0, 0.0, id, id, 1), 0.0, HOTTEST, 0.0, 0.0, 0.0, 0.0,
-		0.0, 0.0, 0.0, 1, id, id, false, 0.0, id, NEVER, 0.0, 0.0, 1.0, id);
+		0.0, 0.0, 0.0, 1, id, id, false, 0.0, id, NEVER, 0.0, 0.0, false, 1.0, id);
 	switch (id) {
 	case AIR: name(ivec4(_A, _i, _r, 0)); look(0x0c181d); body(GAS, 20.0, 1.0); m.dim = 0.0; heat(0.011, 0.25); break;
 
@@ -101,42 +103,42 @@ Material material(int id) {
 	case SALT: name(ivec4(_S, _a, _l, _t)); look(0xe9e4dc); body(POWDER, 135.0, 0.9); heat(0.034, 1.9); melts(1074.0, 550.0); wire(1074.0, 0.0); break;
 	case SODA: name(ivec4(_S, _o, _d, _a)); look(0xf4f1ea); body(POWDER, 135.0, 0.9); heat(0.032, 2.0); above(420.0, 0.05, ASH, CO2, 2); gains(-150.0); break;
 	case QUICKLIME: name(ivec4(_Q, _u, _i, _c), ivec4(_k, _l, _i, _m), ivec4(_e, 0, 0, 0)); look(0xefe9d2); body(POWDER, 154.0, 0.9); heat(0.042, 2.6); break;
-	case CEMENT: name(ivec4(_C, _e, _m, _e), ivec4(_n, _t, 0, 0)); look(0xa3a39b); body(POWDER, 151.0, 0.9); heat(0.028, 2.3); break;
+	case CEMENT: name(ivec4(_C, _e, _m, _e), ivec4(_n, _t, 0, 0)); look(0xa3a39b); body(POWDER, 151.0, 0.9); m.mixes = true; heat(0.028, 2.3); break;
 	case SOIL: name(ivec4(_S, _o, _i, _l)); look(0x5b4231); body(POWDER, 118.0, 0.5); heat(0.037, 2.0); break;
-	case SULFUR: name(ivec4(_S, _u, _l, _f), ivec4(_u, _r, 0, 0)); look(0xe6d23c); body(POWDER, 133.0, 0.9); heat(0.024, 1.5); melts(388.0, 75.0); boils(718.0, 400.0); burns(505.0, 0.3, 1500.0, 80, ACRID_SMOKE, ACRID_SMOKE); break;
+	case SULFUR: name(ivec4(_S, _u, _l, _f), ivec4(_u, _r, 0, 0)); look(0xe6d23c); body(POWDER, 133.0, 0.9); heat(0.010, 1.5); melts(388.0, 75.0); boils(718.0, 400.0); burns(505.0, 0.3, 1500.0, 80, ACRID_SMOKE, ACRID_SMOKE); break;
 	case SALTPETER: name(ivec4(_S, _a, _l, _t), ivec4(_p, _e, _t, _e), ivec4(_r, 0, 0, 0)); look(0xe6eef0); body(POWDER, 134.0, 0.9); heat(0.034, 2.0); melts(607.0, 100.0); above(900.0, 0.01, OXYGEN, ASH, 2); gains(-100.0); break;
 	case RUST: name(ivec4(_R, _u, _s, _t)); look(0xa04a26); body(POWDER, 175.0, 0.8); heat(0.037, 3.4); above(1812.0, 300.0, SLAG); break;
 	case CARBIDE: name(ivec4(_C, _a, _r, _b), ivec4(_i, _d, _e, 0)); look(0x6b6660); body(POWDER, 136.0, 0.8); heat(0.046, 2.1); break;
-	case PHOSPHORUS: name(ivec4(_P, _h, _o, _s), ivec4(_p, _h, _o, _r), ivec4(_u, _s, 0, 0)); look(0xf1e6b0); body(POWDER, 127.0, 0.7); heat(0.026, 1.4); melts(317.0, 30.0); boils(554.0, 400.0); burns(307.0, 1.0, 1900.0, 112, ACRID_SMOKE, ACRID_SMOKE); break;
-	case SAWDUST: name(ivec4(_S, _a, _w, _d), ivec4(_u, _s, _t, 0)); look(0xc69a63); body(POWDER, 77.0, 0.7); heat(0.017, 0.9); burns(540.0, 0.75, 1300.0, 32, SMOKE, SMOKE); m.like = WOOD; break;
-	case COAL: name(ivec4(_C, _o, _a, _l)); look(0x3b3a41); body(POWDER, 114.0, 0.6); heat(0.026, 1.6); above(900.0, 0.01, CHARCOAL, METHANE, 2); burns(700.0, 0.18, 1600.0, 240, SMOKE, SMOKE); break;
-	case CHARCOAL: name(ivec4(_C, _h, _a, _r), ivec4(_c, _o, _a, _l)); look(0x2a292c); body(POWDER, 69.0, 0.6); heat(0.018, 0.8); burns(653.0, 0.3, 1550.0, 160, CO2, CO2); breaks(1.0, DIAMOND); break;
+	case PHOSPHORUS: name(ivec4(_P, _h, _o, _s), ivec4(_p, _h, _o, _r), ivec4(_u, _s, 0, 0)); look(0xf1e6b0); body(POWDER, 127.0, 0.7); heat(0.010, 1.4); melts(317.0, 30.0); boils(554.0, 400.0); burns(307.0, 1.0, 1900.0, 112, ACRID_SMOKE, ACRID_SMOKE); break;
+	case SAWDUST: name(ivec4(_S, _a, _w, _d), ivec4(_u, _s, _t, 0)); look(0xc69a63); body(POWDER, 77.0, 0.7); heat(0.007, 0.9); burns(540.0, 0.75, 1300.0, 32, SMOKE, SMOKE); m.like = WOOD; break;
+	case COAL: name(ivec4(_C, _o, _a, _l)); look(0x3b3a41); body(POWDER, 114.0, 0.6); heat(0.010, 1.6); above(900.0, 0.01, CHARCOAL, METHANE, 2); burns(700.0, 0.18, 1600.0, 240, SMOKE, SMOKE); break;
+	case CHARCOAL: name(ivec4(_C, _h, _a, _r), ivec4(_c, _o, _a, _l)); look(0x2a292c); body(POWDER, 69.0, 0.6); heat(0.007, 0.8); burns(653.0, 0.3, 1550.0, 160, CO2, CO2); breaks(1.0, DIAMOND); break;
 	case SNOW: name(ivec4(_S, _n, _o, _w)); look(0xdcecf4); body(POWDER, 51.0, 0.35); heat(0.021, 2.0); m.start = 256.0; above(275.0, 80.0, WATER); break;
 	case DRY_ICE: name(ivec4(_D, _r, _y, _SPACE), ivec4(_i, _c, _e, 0)); look(0xd5e4ee); body(POWDER, 120.0, 0.8); heat(0.028, 1.3); m.start = 195.0; above(195.0, 670.0, CO2); break;
 
 	// Liquids
-	case WATER: name(ivec4(_W, _a, _t, _e), ivec4(_r, 0, 0, 0)); look(0x2f7fc4); body(LIQUID, 100.0, 1.0); heat(0.037, 4.2); above(373.0, 540.0, STEAM); below(271.0, 80.0, ICE); break;
-	case SALTWATER: name(ivec4(_S, _a, _l, _t), ivec4(_w, _a, _t, _e), ivec4(_r, 0, 0, 0)); look(0x4c93b5); body(LIQUID, 108.0, 1.0); heat(0.037, 4.0); above(380.0, 540.0, STEAM, SALT, 4); below(252.0, 80.0, ICE, SALT, 4); wire(0.0, 0.0); m.like = WATER; break;
-	case OIL: name(ivec4(_O, _i, _l, 0)); look(0x8a5a2b); body(LIQUID, 95.0, 0.6); heat(0.021, 1.7); boils(620.0, 300.0); above(720.0, 0.02, PETROL, PETROL, 2); gains(-60.0); burns(530.0, 0.45, 1500.0, 112, SMOKE, SMOKE); break;
-	case PETROL: name(ivec4(_P, _e, _t, _r), ivec4(_o, _l, 0, 0)); look(0xd9b36a); body(LIQUID, 87.0, 1.0); heat(0.021, 1.6); boils(340.0, 160.0); burns(533.0, 1.0, 1700.0, 96, SMOKE, SMOKE); break;
-	case ALCOHOL: name(ivec4(_A, _l, _c, _o), ivec4(_h, _o, _l, 0)); look(0xc9d8e6); body(LIQUID, 89.0, 1.0); heat(0.022, 1.9); boils(351.0, 345.0); burns(638.0, 1.0, 1600.0, 80, CO2, CO2); break;
-	case ACID: name(ivec4(_A, _c, _i, _d)); look(0x9ed62f); body(LIQUID, 106.0, 1.0); heat(0.034, 3.6); above(383.0, 540.0, STEAM, ACRID_SMOKE, 3); wire(0.0, 0.0); break;
-	case LYE: name(ivec4(_L, _y, _e, 0)); look(0xa9b7d8); body(LIQUID, 112.0, 1.0); heat(0.037, 4.0); above(393.0, 540.0, STEAM, SODA, 4); wire(0.0, 0.0); break;
-	case PEROXIDE: name(ivec4(_P, _e, _r, _o), ivec4(_x, _i, _d, _e)); look(0xb8dfe6); body(LIQUID, 105.0, 1.0); heat(0.034, 4.0); above(423.0, 0.1, STEAM, OXYGEN, 3); gains(350.0, 900.0); break;
+	case WATER: name(ivec4(_W, _a, _t, _e), ivec4(_r, 0, 0, 0)); look(0x2f7fc4); body(LIQUID, 100.0, 1.0); m.mixes = true; heat(0.037, 4.2); above(373.0, 540.0, STEAM); below(271.0, 80.0, ICE); break;
+	case SALTWATER: name(ivec4(_S, _a, _l, _t), ivec4(_w, _a, _t, _e), ivec4(_r, 0, 0, 0)); look(0x4c93b5); body(LIQUID, 108.0, 1.0); m.mixes = true; heat(0.037, 4.0); above(380.0, 540.0, STEAM, SALT, 4); below(252.0, 80.0, ICE, SALT, 4); wire(0.0, 0.0); m.like = WATER; break;
+	case OIL: name(ivec4(_O, _i, _l, 0)); look(0x8a5a2b); body(LIQUID, 95.0, 0.6); heat(0.008, 1.7); boils(620.0, 300.0); above(720.0, 0.02, PETROL, PETROL, 2); gains(-60.0); burns(530.0, 0.45, 1500.0, 112, SMOKE, SMOKE); break;
+	case PETROL: name(ivec4(_P, _e, _t, _r), ivec4(_o, _l, 0, 0)); look(0xd9b36a); body(LIQUID, 87.0, 1.0); heat(0.008, 1.6); boils(340.0, 160.0); burns(533.0, 1.0, 1700.0, 96, SMOKE, SMOKE); break;
+	case ALCOHOL: name(ivec4(_A, _l, _c, _o), ivec4(_h, _o, _l, 0)); look(0xc9d8e6); body(LIQUID, 89.0, 1.0); heat(0.009, 1.9); boils(351.0, 345.0); burns(638.0, 1.0, 1600.0, 80, CO2, CO2); break;
+	case ACID: name(ivec4(_A, _c, _i, _d)); look(0x9ed62f); body(LIQUID, 106.0, 1.0); m.mixes = true; heat(0.034, 3.6); above(383.0, 540.0, STEAM, ACRID_SMOKE, 3); wire(0.0, 0.0); break;
+	case LYE: name(ivec4(_L, _y, _e, 0)); look(0xa9b7d8); body(LIQUID, 112.0, 1.0); m.mixes = true; heat(0.037, 4.0); above(393.0, 540.0, STEAM, SODA, 4); wire(0.0, 0.0); break;
+	case PEROXIDE: name(ivec4(_P, _e, _r, _o), ivec4(_x, _i, _d, _e)); look(0xb8dfe6); body(LIQUID, 105.0, 1.0); m.mixes = true; heat(0.034, 4.0); above(423.0, 0.1, STEAM, OXYGEN, 3); gains(350.0, 900.0); break;
 	case MERCURY: name(ivec4(_M, _e, _r, _c), ivec4(_u, _r, _y, 0)); look(0xb4bcc6); body(LIQUID, 217.0, 1.0); m.dim = 1.0; heat(0.106, 1.9); melts(234.0, 80.0); boils(630.0, 2000.0); wire(0.0, 0.0); break;
 	case LAVA: name(ivec4(_L, _a, _v, _a)); look(0xe5531f); body(LIQUID, 145.0, 0.25); m.dim = 1.0; heat(0.054, 3.0); m.start = 1450.0; below(1250.0, 400.0, STONE); wire(1200.0, 0.0); break;
 	case NITROGEN: name(ivec4(_N, _i, _t, _r), ivec4(_o, _g, _e, _n)); look(0xcfe0f2); body(LIQUID, 90.0, 1.0); heat(0.021, 1.7); m.start = 77.0; boils(77.0, 98.0); break;
 
 	// Gases
-	case STEAM: name(ivec4(_S, _t, _e, _a), ivec4(_m, 0, 0, 0)); look(0xa9c6d4); body(GAS, 15.0, 0.8); heat(0.01, 0.25); m.start = 420.0; m.push = 0.0006; below(365.0, 540.0, WATER); break;
-	case SMOKE: name(ivec4(_S, _m, _o, _k), ivec4(_e, 0, 0, 0)); look(0x6d6a72); body(GAS, 14.0, 0.8); m.dim = 0.06; heat(0.011, 0.25); m.start = 400.0; burns(900.0, 0.1, 1300.0, 2, NITROGEN, NITROGEN); break;
-	case CO2: name(ivec4(_C, _O, _0 + 2, 0)); look(0x7f8a94); body(GAS, 31.0, 0.8); heat(0.009, 0.25); below(190.0, 670.0, DRY_ICE); break;
-	case METHANE: name(ivec4(_M, _e, _t, _h), ivec4(_a, _n, _e, 0)); look(0x9c86c9); body(GAS, 11.0, 0.9); heat(0.012, 0.25); burns(810.0, 0.6, 2230.0, 2, NITROGEN, NITROGEN); break;
-	case ACETYLENE: name(ivec4(_A, _c, _e, _t), ivec4(_y, _l, _e, _n), ivec4(_e, 0, 0, 0)); look(0xc9a0d0); body(GAS, 19.0, 0.9); heat(0.01, 0.25); burns(573.0, 0.8, 2770.0, 3, CO2, CO2); breaks(0.35, BLAST); break;
-	case HYDROGEN: name(ivec4(_H, _y, _d, _r), ivec4(_o, _g, _e, _n)); look(0xd58fa8); body(GAS, 1.0, 1.0); heat(0.023, 0.25); burns(808.0, 1.0, 2520.0, 1, STEAM, STEAM); break;
-	case OXYGEN: name(ivec4(_O, _x, _y, _g), ivec4(_e, _n, 0, 0)); look(0x9fc4ff); body(GAS, 23.0, 0.9); heat(0.011, 0.25); boils(90.0, 120.0); break;
-	case CHLORINE: name(ivec4(_C, _h, _l, _o), ivec4(_r, _i, _n, _e)); look(0xb9cf4a); body(GAS, 50.0, 0.7); heat(0.007, 0.25); boils(239.0, 250.0); break;
-	case NEON: name(ivec4(_N, _e, _o, _n)); look(0xb0675e); body(GAS, 14.0, 0.9); heat(0.014, 0.25); wire(0.0, 0.0); break;
+	case STEAM: name(ivec4(_S, _t, _e, _a), ivec4(_m, 0, 0, 0)); look(0xa9c6d4); body(GAS, 18.0, 0.8); heat(0.01, 0.25); m.start = 420.0; m.push = 0.0006; below(365.0, 540.0, WATER); break;
+	case SMOKE: name(ivec4(_S, _m, _o, _k), ivec4(_e, 0, 0, 0)); look(0x6d6a72); body(GAS, 18.0, 0.8); m.dim = 0.06; heat(0.011, 0.25); m.start = 400.0; burns(900.0, 0.1, 1300.0, 2, NITROGEN, NITROGEN); break;
+	case CO2: name(ivec4(_C, _O, _0 + 2, 0)); look(0x7f8a94); body(GAS, 24.4, 0.8); heat(0.009, 0.25); below(190.0, 670.0, DRY_ICE); break;
+	case METHANE: name(ivec4(_M, _e, _t, _h), ivec4(_a, _n, _e, 0)); look(0x9c86c9); body(GAS, 18.8, 0.9); heat(0.012, 0.25); burns(810.0, 0.6, 2230.0, 2, NITROGEN, NITROGEN); break;
+	case ACETYLENE: name(ivec4(_A, _c, _e, _t), ivec4(_y, _l, _e, _n), ivec4(_e, 0, 0, 0)); look(0xc9a0d0); body(GAS, 19.6, 0.9); heat(0.01, 0.25); burns(573.0, 0.8, 2770.0, 3, CO2, CO2); breaks(0.35, BLAST); break;
+	case HYDROGEN: name(ivec4(_H, _y, _d, _r), ivec4(_o, _g, _e, _n)); look(0xd58fa8); body(GAS, 17.6, 1.0); heat(0.023, 0.25); burns(808.0, 1.0, 2520.0, 1, STEAM, STEAM); break;
+	case OXYGEN: name(ivec4(_O, _x, _y, _g), ivec4(_e, _n, 0, 0)); look(0x9fc4ff); body(GAS, 21.2, 0.9); heat(0.011, 0.25); boils(90.0, 120.0); break;
+	case CHLORINE: name(ivec4(_C, _h, _l, _o), ivec4(_r, _i, _n, _e)); look(0xb9cf4a); body(GAS, 32.0, 0.7); heat(0.007, 0.25); boils(239.0, 250.0); break;
+	case NEON: name(ivec4(_N, _e, _o, _n)); look(0xb0675e); body(GAS, 17.6, 0.9); heat(0.014, 0.25); wire(0.0, 0.0); break;
 
 	// Solids
 	case STONE: name(ivec4(_S, _t, _o, _n), ivec4(_e, 0, 0, 0)); look(0x6f7a80); body(SOLID, 145.0, 1.0); heat(0.066, 2.2); above(1500.0, 400.0, LAVA); breaks(0.35, GRAVEL); break;
@@ -145,30 +147,30 @@ Material material(int id) {
 	case CLAY: name(ivec4(_C, _l, _a, _y)); look(0x9a7f6d); body(SOLID, 126.0, 1.0); heat(0.047, 2.2); above(1200.0, 0.01, BRICK); breaks(0.5, SOIL); break;
 	case CONCRETE: name(ivec4(_C, _o, _n, _c), ivec4(_r, _e, _t, _e)); look(0x9b9d9a); body(SOLID, 139.0, 1.0); heat(0.056, 2.1); above(1500.0, 400.0, LAVA); breaks(0.45, GRAVEL); break;
 	case GLASS: name(ivec4(_G, _l, _a, _s), ivec4(_s, 0, 0, 0)); look(0x8fc3c0); body(SOLID, 141.0, 0.2); m.dim = 0.02; heat(0.046, 2.1); melts(1000.0, 0.0); breaks(0.12, SHARDS); wire(900.0, 0.0); break;
-	case WOOD: name(ivec4(_W, _o, _o, _d)); look(0x9b6a3f); body(SOLID, 77.0, 1.0); heat(0.012, 1.1); above(600.0, 0.001, CHARCOAL, METHANE, 2); burns(573.0, 0.3, 1300.0, 128, SMOKE, CHARCOAL); breaks(0.2, SAWDUST); break;
-	case WAX: name(ivec4(_W, _a, _x, 0)); look(0xefe3bf); body(SOLID, 95.0, 0.6); heat(0.024, 2.0); melts(330.0, 80.0); boils(700.0, 300.0); burns(518.0, 0.45, 1370.0, 128, SMOKE, SMOKE); break;
-	case PLASTIC: name(ivec4(_P, _l, _a, _s), ivec4(_t, _i, _c, 0)); look(0x58a6a0); body(SOLID, 98.0, 0.3); heat(0.032, 2.0); melts(400.0, 90.0); above(700.0, 0.02, OIL, METHANE, 2); gains(-60.0); burns(620.0, 0.45, 1400.0, 128, SMOKE, SMOKE); break;
+	case WOOD: name(ivec4(_W, _o, _o, _d)); look(0x9b6a3f); body(SOLID, 77.0, 1.0); heat(0.006, 1.1); above(600.0, 0.001, CHARCOAL, METHANE, 2); burns(573.0, 0.3, 1300.0, 128, SMOKE, CHARCOAL); breaks(0.2, SAWDUST); break;
+	case WAX: name(ivec4(_W, _a, _x, 0)); look(0xefe3bf); body(SOLID, 95.0, 0.6); heat(0.010, 2.0); melts(330.0, 80.0); boils(700.0, 300.0); burns(518.0, 0.45, 1370.0, 128, SMOKE, SMOKE); break;
+	case PLASTIC: name(ivec4(_P, _l, _a, _s), ivec4(_t, _i, _c, 0)); look(0x58a6a0); body(SOLID, 98.0, 0.3); heat(0.013, 2.0); melts(400.0, 90.0); above(700.0, 0.02, OIL, METHANE, 2); gains(-60.0); burns(620.0, 0.45, 1400.0, 128, SMOKE, SMOKE); break;
 	case ICE: name(ivec4(_I, _c, _e, 0)); look(0xa6d8ee); body(SOLID, 96.0, 1.0); m.dim = 0.05; heat(0.062, 2.0); m.start = 250.0; above(275.0, 80.0, WATER); breaks(0.12, SNOW); break;
 	case ROCKWOOL: name(ivec4(_R, _o, _c, _k), ivec4(_w, _o, _o, _l)); look(0xb9a45c); body(SOLID, 51.0, 1.0); heat(0.013, 0.25); above(1450.0, 300.0, LAVA); breaks(0.1, GRAVEL); break;
 	case DIAMOND: name(ivec4(_D, _i, _a, _m), ivec4(_o, _n, _d, 0)); look(0xd9f2f7); body(SOLID, 157.0, 1.0); heat(0.5, 1.8); burns(1050.0, 0.15, 1700.0, 255, CO2, CO2); m.needsOxygen = true; break;
 
 	// Metals
 	case IRON: name(ivec4(_I, _r, _o, _n)); look(0x8b8784); body(SOLID, 193.0, 0.6); heat(0.263, 3.5); melts(1811.0, 380.0); burns(1588.0, 0.75, 3000.0, 48, NITROGEN, RUST); m.needsOxygen = true; wire(0.0, 1.0); break;
-	case STEEL: name(ivec4(_S, _t, _e, _e), ivec4(_l, 0, 0, 0)); look(0xa2aab0); body(SOLID, 193.0, 0.6); heat(0.209, 3.6); melts(1720.0, 380.0); burns(1588.0, 0.75, 3000.0, 48, NITROGEN, RUST); m.needsOxygen = true; break;
+	case STEEL: name(ivec4(_S, _t, _e, _e), ivec4(_l, 0, 0, 0)); look(0xa2aab0); body(SOLID, 193.0, 0.6); heat(0.084, 3.6); melts(1720.0, 380.0); burns(1588.0, 0.75, 3000.0, 48, NITROGEN, RUST); m.needsOxygen = true; break;
 	case COPPER: name(ivec4(_C, _o, _p, _p), ivec4(_e, _r, 0, 0)); look(0xc87941); body(SOLID, 199.0, 0.7); heat(0.5, 3.4); melts(1358.0, 530.0); wire(0.0, 0.0); break;
 	case ALUMINIUM: name(ivec4(_A, _l, _u, _m), ivec4(_i, _n, _i, _u), ivec4(_m, 0, 0, 0)); look(0xc5ccd1); body(SOLID, 145.0, 0.8); heat(0.406, 2.4); melts(933.0, 440.0); wire(0.0, 0.0); break;
 	case LEAD: name(ivec4(_L, _e, _a, _d)); look(0x6c7078); body(SOLID, 209.0, 0.8); heat(0.189, 1.5); melts(601.0, 180.0); wire(0.0, 12.0); break;
 	case GOLD: name(ivec4(_G, _o, _l, _d)); look(0xe8b93a); body(SOLID, 233.0, 0.7); heat(0.456, 2.5); melts(1337.0, 500.0); wire(0.0, 0.0); break;
 	case TUNGSTEN: name(ivec4(_T, _u, _n, _g), ivec4(_s, _t, _e, _n)); look(0x6e6a75); body(SOLID, 233.0, 0.4); heat(0.358, 2.6); melts(3695.0, 2000.0); burns(1100.0, 0.15, 2600.0, 240, SMOKE, SMOKE); wire(0.0, 60.0); break;
-	case MAGNESIUM: name(ivec4(_M, _a, _g, _n), ivec4(_e, _s, _i, _u), ivec4(_m, 0, 0, 0)); look(0xb9bdb6); body(SOLID, 125.0, 0.8); heat(0.343, 1.8); melts(923.0, 340.0); boils(1363.0, 2000.0); burns(908.0, 1.0, 3000.0, 64, NITROGEN, SLAG); wire(0.0, 0.0); break;
+	case MAGNESIUM: name(ivec4(_M, _a, _g, _n), ivec4(_e, _s, _i, _u), ivec4(_m, 0, 0, 0)); look(0xb9bdb6); body(SOLID, 125.0, 0.8); heat(0.03, 1.8); melts(923.0, 340.0); burns(908.0, 1.0, 3000.0, 64, NITROGEN, SLAG); wire(0.0, 0.0); break;
 	case SODIUM: name(ivec4(_S, _o, _d, _i), ivec4(_u, _m, 0, 0)); look(0xcfcabb); body(SOLID, 99.0, 0.9); heat(0.33, 1.2); melts(371.0, 92.0); boils(1156.0, 2000.0); burns(473.0, 0.75, 1300.0, 48, NITROGEN, ASH); wire(0.0, 0.0); break;
 
 	// Blasts
 	case GUNPOWDER: name(ivec4(_G, _u, _n, _p), ivec4(_o, _w, _d, _e), ivec4(_r, 0, 0, 0)); look(0x77716c); body(POWDER, 124.0, 0.9); heat(0.07, 1.6); above(570.0, 0.03, BLAST, SMOKE, 2); gains(1300.0, 2300.0); break;
-	case THERMITE: name(ivec4(_T, _h, _e, _r), ivec4(_m, _i, _t, _e)); look(0xa3563c); body(POWDER, 165.0, 0.9); heat(0.087, 3.3); above(1600.0, 0.05, IRON, SLAG, 2); gains(2400.0, 3135.0); break;
+	case THERMITE: name(ivec4(_T, _h, _e, _r), ivec4(_m, _i, _t, _e)); look(0xa3563c); body(POWDER, 165.0, 0.9); heat(0.087, 3.3); above(1250.0, 0.05, IRON, SLAG, 2); gains(2400.0, 3135.0); break;
 	case GUNCOTTON: name(ivec4(_G, _u, _n, _c), ivec4(_o, _t, _t, _o), ivec4(_n, 0, 0, 0)); look(0xf0ede6); body(SOLID, 121.0, 1.0); heat(0.05, 1.6); above(443.0, 0.15, STEAM, CO2, 2); gains(2200.0, 2600.0); break;
 	case TNT: name(ivec4(_T, _N, _T, 0)); look(0xc4413a); body(SOLID, 123.0, 1.0); heat(0.028, 1.9); above(513.0, 0.5, BLAST); gains(2500.0, 3000.0); breaks(0.25, BLAST); break;
-	case PLASTIQUE: name(ivec4(_P, _l, _a, _s), ivec4(_t, _i, _q, _u), ivec4(_e, 0, 0, 0)); look(0xd9cfae); body(SOLID, 121.0, 1.0); heat(0.028, 1.9); burns(520.0, 0.3, 1300.0, 128, CO2, CO2); breaks(0.5, BLAST); break;
+	case PLASTIQUE: name(ivec4(_P, _l, _a, _s), ivec4(_t, _i, _q, _u), ivec4(_e, 0, 0, 0)); look(0xd9cfae); body(SOLID, 121.0, 1.0); heat(0.011, 1.9); burns(520.0, 0.3, 1300.0, 128, CO2, CO2); breaks(0.5, BLAST); break;
 	case NITRO: name(ivec4(_N, _i, _t, _r), ivec4(_o, 0, 0, 0)); look(0xd6d27a); body(LIQUID, 121.0, 0.8); heat(0.024, 2.4); above(491.0, 1.0, BLAST); gains(2800.0, 3200.0); breaks(0.05, BLAST); break;
 	case FIREWORK: name(ivec4(_F, _i, _r, _e), ivec4(_w, _o, _r, _k)); look(0x7a4fc2); body(SOLID, 121.0, 1.0); heat(0.05, 1.6); above(600.0, 0.1, BLAST, FLAME, 2); gains(1500.0, 2300.0); break;
 	case FUSE: name(ivec4(_F, _u, _s, _e)); look(0xb99b78); body(SOLID, 95.0, 1.0); heat(0.05, 1.0); above(480.0, 0.02, FLAME, ASH, 8); gains(900.0, 1300.0); break;
@@ -185,16 +187,16 @@ Material material(int id) {
 	case SILICON_N: name(ivec4(_S, _i, _l, _i), ivec4(_c, _o, _n, _SPACE), ivec4(_N, 0, 0, 0)); look(0x8a5f86); body(SOLID, 138.0, 1.0); heat(0.337, 1.7); melts(1687.0, 2000.0); wire(0.0, 0.0); break;
 
 	// Life
-	case SEED: name(ivec4(_S, _e, _e, _d)); look(0xc7a86b); body(POWDER, 102.0, 0.9); heat(0.021, 1.5); burns(540.0, 0.45, 1300.0, 48, SMOKE, SMOKE); break;
-	case PLANT: name(ivec4(_P, _l, _a, _n), ivec4(_t, 0, 0, 0)); look(0x4f9e4b); body(SOLID, 84.0, 1.0); heat(0.032, 3.0); burns(560.0, 0.3, 1300.0, 80, SMOKE, SMOKE); breaks(0.12, SAWDUST); break;
-	case ALGAE: name(ivec4(_A, _l, _g, _a), ivec4(_e, 0, 0, 0)); look(0x3c8a5a); body(LIQUID, 101.0, 0.3); heat(0.037, 4.0); above(330.0, 0.02, WATER, SOIL, 5); break;
-	case YEAST: name(ivec4(_Y, _e, _a, _s), ivec4(_t, 0, 0, 0)); look(0xd8c69a); body(POWDER, 104.0, 0.6); heat(0.032, 3.0); above(330.0, 0.02, SOIL); break;
+	case SEED: name(ivec4(_S, _e, _e, _d)); look(0xc7a86b); body(POWDER, 102.0, 0.9); heat(0.008, 1.5); burns(540.0, 0.45, 1300.0, 48, SMOKE, SMOKE); break;
+	case PLANT: name(ivec4(_P, _l, _a, _n), ivec4(_t, 0, 0, 0)); look(0x4f9e4b); body(SOLID, 84.0, 1.0); heat(0.013, 3.0); burns(560.0, 0.3, 1300.0, 80, SMOKE, SMOKE); breaks(0.12, SAWDUST); break;
+	case ALGAE: name(ivec4(_A, _l, _g, _a), ivec4(_e, 0, 0, 0)); look(0x3c8a5a); body(LIQUID, 101.0, 0.3); m.mixes = true; heat(0.037, 4.0); above(330.0, 0.02, WATER, SOIL, 5); break;
+	case YEAST: name(ivec4(_Y, _e, _a, _s), ivec4(_t, 0, 0, 0)); look(0xd8c69a); body(POWDER, 104.0, 0.6); m.mixes = true; heat(0.032, 3.0); above(330.0, 0.02, SOIL); break;
 	case FUNGUS: name(ivec4(_F, _u, _n, _g), ivec4(_u, _s, 0, 0)); look(0xb98fa6); body(SOLID, 90.0, 1.0); heat(0.028, 3.0); above(330.0, 0.02, SOIL); breaks(0.1, SOIL); break;
-	case SUGAR: name(ivec4(_S, _u, _g, _a), ivec4(_r, 0, 0, 0)); look(0xf3ead9); body(POWDER, 121.0, 0.9); heat(0.024, 2.0); melts(459.0, 60.0); burns(623.0, 0.3, 1400.0, 80, SMOKE, CHARCOAL); break;
+	case SUGAR: name(ivec4(_S, _u, _g, _a), ivec4(_r, 0, 0, 0)); look(0xf3ead9); body(POWDER, 121.0, 0.9); heat(0.010, 2.0); melts(459.0, 60.0); burns(623.0, 0.3, 1400.0, 80, SMOKE, CHARCOAL); break;
 
 	// Tools
-	case FLAME: name(ivec4(_F, _l, _a, _m), ivec4(_e, 0, 0, 0)); look(0xff8a2b); body(GAS, 24.0, 1.0); m.dim = 0.08; heat(0.018, 0.25); m.start = 1370.0; above(0.0, 0.055, SMOKE); break;
-	case SPARK: name(ivec4(_S, _p, _a, _r), ivec4(_k, 0, 0, 0)); look(0xffe27a); body(GAS, 20.0, 1.0); m.dim = 0.08; heat(0.018, 0.25); m.start = 900.0; above(0.0, 0.1, AIR); break;
+	case FLAME: name(ivec4(_F, _l, _a, _m), ivec4(_e, 0, 0, 0)); look(0xff8a2b); body(GAS, 21.6, 1.0); m.dim = 0.08; heat(0.018, 0.25); m.start = 1370.0; above(0.0, 0.055, SMOKE); break;
+	case SPARK: name(ivec4(_S, _p, _a, _r), ivec4(_k, 0, 0, 0)); look(0xffe27a); body(GAS, 20.0, 1.0); m.dim = 0.08; heat(0.018, 0.25); m.start = 3500.0; above(0.0, 0.1, AIR); break;
 	case WARM: name(ivec4(_W, _a, _r, _m)); look(0xf0793a); break;
 	case CHILL: name(ivec4(_C, _h, _i, _l), ivec4(_l, 0, 0, 0)); look(0x58b4e6); break;
 	case BLOW: name(ivec4(_B, _l, _o, _w)); look(0xa8c4c8); break;
@@ -203,14 +205,14 @@ Material material(int id) {
 	case WALL: name(ivec4(_W, _a, _l, _l)); look(0x4a4f57); break;
 
 	// What only comes about
-	case SUGAR_WATER: name(ivec4(_S, _u, _g, _a), ivec4(_r, _SPACE, _w, _a), ivec4(_t, _e, _r, 0)); look(0x9fb7c4); body(LIQUID, 106.0, 0.9); heat(0.037, 3.9); above(378.0, 540.0, STEAM, SUGAR, 4); m.like = WATER; break;
-	case SLAKED_LIME: name(ivec4(_S, _l, _a, _k), ivec4(_e, _d, _SPACE, _l), ivec4(_i, _m, _e, 0)); look(0xe6e6de); body(POWDER, 136.0, 0.7); heat(0.034, 2.0); above(853.0, 0.02, QUICKLIME, STEAM, 2); gains(-540.0); break;
-	case WET_CEMENT: name(ivec4(_W, _e, _t, _SPACE), ivec4(_c, _e, _m, _e), ivec4(_n, _t, 0, 0)); look(0x7f8480); body(LIQUID, 131.0, 0.2); heat(0.046, 3.0); above(0.0, 0.0003, CONCRETE); gains(5.0); break;
-	case OBSIDIAN: name(ivec4(_O, _b, _s, _i), ivec4(_d, _i, _a, _n)); look(0x2c2733); body(SOLID, 139.0, 1.0); heat(0.052, 2.2); m.start = 900.0; above(1300.0, 300.0, LAVA); breaks(0.15, SHARDS); m.like = STONE; break;
+	case SUGAR_WATER: name(ivec4(_S, _u, _g, _a), ivec4(_r, _SPACE, _w, _a), ivec4(_t, _e, _r, 0)); look(0x9fb7c4); body(LIQUID, 106.0, 0.9); m.mixes = true; heat(0.037, 3.9); above(378.0, 540.0, STEAM, SUGAR, 4); m.like = WATER; break;
+	case SLAKED_LIME: name(ivec4(_S, _l, _a, _k), ivec4(_e, _d, _SPACE, _l), ivec4(_i, _m, _e, 0)); look(0xe6e6de); body(POWDER, 136.0, 0.7); m.mixes = true; heat(0.034, 2.0); above(853.0, 0.02, QUICKLIME, STEAM, 2); gains(-540.0); break;
+	case WET_CEMENT: name(ivec4(_W, _e, _t, _SPACE), ivec4(_c, _e, _m, _e), ivec4(_n, _t, 0, 0)); look(0x7f8480); body(LIQUID, 131.0, 0.2); m.mixes = true; heat(0.046, 3.0); above(0.0, 0.0003, CONCRETE); gains(5.0, 340.0); break;
+	case OBSIDIAN: name(ivec4(_O, _b, _s, _i), ivec4(_d, _i, _a, _n)); look(0x2c2733); body(POWDER, 139.0, 0.3); heat(0.052, 2.2); m.start = 900.0; above(1300.0, 300.0, LAVA); breaks(0.15, SHARDS); m.like = STONE; break;
 	case SHARDS: name(ivec4(_S, _h, _a, _r), ivec4(_d, _s, 0, 0)); look(0xa9d0cc); body(POWDER, 141.0, 0.9); heat(0.034, 2.1); above(1000.0, 1.0, GLASS); m.like = GLASS; break;
 	case SLAG: name(ivec4(_S, _l, _a, _g)); look(0x8d8478); body(POWDER, 161.0, 0.4); heat(0.087, 3.5); melts(2345.0, 1000.0); wire(2300.0, 0.0); break;
 	case ASH: name(ivec4(_A, _s, _h, 0)); look(0x9c958f); body(POWDER, 108.0, 0.4); heat(0.021, 1.2); break;
-	case ACRID_SMOKE: name(ivec4(_A, _c, _r, _i), ivec4(_d, _SPACE, _s, _m), ivec4(_o, _k, _e, 0)); look(0xb8b48a); body(GAS, 44.0, 0.7); heat(0.007, 0.25); m.start = 400.0; break;
+	case ACRID_SMOKE: name(ivec4(_A, _c, _r, _i), ivec4(_d, _SPACE, _s, _m), ivec4(_o, _k, _e, 0)); look(0xb8b48a); body(GAS, 29.6, 0.7); heat(0.007, 0.25); m.start = 400.0; break;
 	case BLAST: name(ivec4(_B, _l, _a, _s), ivec4(_t, 0, 0, 0)); look(0xfff0c0); body(GAS, 20.0, 1.0); m.dim = 0.08; heat(0.018, 0.25); m.start = 3000.0; m.push = 1.0; above(0.0, 0.05, CO2, SMOKE, 2); break;
 	case EDGE: look(0x000000); break;
 	}

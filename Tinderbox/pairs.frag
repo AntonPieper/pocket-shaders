@@ -13,7 +13,7 @@ precision highp int;
 
 out vec4 pixel;
 
-const float BACK = 0.2; // the part of a flame's heat that goes back into the fuel
+const float BACK = 0.35; // the part of a flame's heat that goes back into the fuel
 
 // Burning: the fuel and the air beside it. Most of what a fire leaves of the
 // air is nitrogen, for that is most of the air.

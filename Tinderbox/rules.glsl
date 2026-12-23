@@ -40,7 +40,7 @@ void warms(float a, float b) { warms(a, b, HOTTEST); }
 void rules() {
 	rule(SALT, WATER, 0.0, 0.1, SALT, SALTWATER); seldomA(SALTWATER, 3); warms(-2.0, -2.0); // dissolves
 	rule(SUGAR, WATER, 0.0, 0.1, SUGAR, SUGAR_WATER); seldomA(SUGAR_WATER, 3); warms(-1.0, -1.0); // dissolves
-	rule(SUGAR_WATER, YEAST, 285.0, 0.002, ALCOHOL, YEAST); seldomA(CO2, 2); warms(2.0, 2.0, 320.0); // brews
+	rule(SUGAR_WATER, YEAST, 285.0, 0.006, ALCOHOL, YEAST); seldomA(CO2, 2); warms(2.0, 2.0, 320.0); // brews
 	rule(ASH, SOIL, 0.0, 0.002, SOIL, SOIL); // the ground takes it up
 	rule(QUICKLIME, WATER, 0.0, 0.05, SLAKED_LIME, SLAKED_LIME); warms(400.0, 250.0, 800.0); // slaking: 64 kJ/mol, a third of it kept
 	rule(SLAKED_LIME, CO2, 0.0, 0.02, LIMESTONE, NITROGEN); seldomB(STEAM, 2); warms(60.0, 60.0); // sets to stone again
@@ -95,8 +95,8 @@ void rules() {
 	rule(ACRID_SMOKE, PLANT, 0.0, 0.002, NITROGEN, SAWDUST); // withers
 	rule(SMOKE, WATER, 0.0, 0.01, NITROGEN, WATER); // is washed out
 	rule(CEMENT, WATER, 0.0, 0.05, WET_CEMENT, WET_CEMENT); warms(4.0, 4.0); // mixes
-	rule(WET_CEMENT, SAND, 0.0, 0.01, CONCRETE, CONCRETE); warms(4.0, 4.0); // takes it in and sets
-	rule(WET_CEMENT, GRAVEL, 0.0, 0.01, CONCRETE, CONCRETE); warms(4.0, 4.0); // takes it in and sets
+	rule(WET_CEMENT, SAND, 0.0, 0.001, CONCRETE, CONCRETE); warms(4.0, 4.0); // takes it in and sets
+	rule(WET_CEMENT, GRAVEL, 0.0, 0.001, CONCRETE, CONCRETE); warms(4.0, 4.0); // takes it in and sets
 	rule(ASH, SAND, 1120.0, 0.05, GLASS, GLASS); warms(-30.0, -30.0); // forest glass: ash lets sand melt 860 K earlier
 	rule(SAND, CHARCOAL, 2100.0, 0.01, SILICON_N, CO2); warms(-500.0, 0.0); // the arc furnace again
 	rule(STEAM, CHARCOAL, 1100.0, 0.02, HYDROGEN, CHARCOAL); seldomB(CO2, 2); warms(-300.0, -80.0); // water gas
@@ -105,7 +105,7 @@ void rules() {
 	rule(SALT, SUGAR_WATER, 0.0, 0.0, SALT, SUGAR_WATER); // nothing: it is full
 	rule(SUGAR, SALTWATER, 0.0, 0.0, SUGAR, SALTWATER); // nothing: it is full
 	rule(SUGAR, SUGAR_WATER, 0.0, 0.0, SUGAR, SUGAR_WATER); // nothing: it is full
-	rule(LAVA, WATER, 0.0, 0.2, OBSIDIAN, STEAM); warms(-400.0, 100.0); // quenched
+	rule(LAVA, WATER, 0.0, 1.0, OBSIDIAN, STEAM); warms(-400.0, 100.0); // quenched
 	rule(WOOD, ACID, 0.0, 0.002, CHARCOAL, STEAM); warms(20.0, 60.0); // strong acid takes the water out
 	rule(SUGAR, ACID, 0.0, 0.05, CHARCOAL, STEAM); warms(150.0, 150.0, 450.0); // the black snake
 	rule(PLANT, ACID, 0.0, 0.03, SAWDUST, WATER); // withers
@@ -123,7 +123,7 @@ void rules() {
 	rule(SEED, SALT, 0.0, 0.002, SAWDUST, SALT); // nothing grows in salt
 
 	// A charge splits these: two of the same, side by side.
-	rule(SALTWATER, SALTWATER, 0.0, 0.02, HYDROGEN, CHLORINE); seldomB(LYE, 2);
-	rule(LYE, LYE, 0.0, 0.02, HYDROGEN, LYE); seldomB(OXYGEN, 2); // the water in it
+	rule(SALTWATER, SALTWATER, 0.0, 0.004, HYDROGEN, CHLORINE); seldomB(LYE, 2);
+	rule(LYE, LYE, 0.0, 0.004, HYDROGEN, LYE); seldomB(OXYGEN, 2); // the water in it
 	rule(SALT, SALT, 0.0, 0.02, SODIUM, CHLORINE); // molten: solid salt carries nothing
 }
