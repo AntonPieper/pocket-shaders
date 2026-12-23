@@ -7,7 +7,7 @@ const float PULL = 0.1; // the weight, in cells a frame, faster every frame
 // numbers, so that all who compare two cells find the same.
 float weightOf(Cell c) {
 	vec4 body = about(c.id, BODY);
-	return c.kind == GAS ? float((isGas(body) ? whole(body.y) : 20) * 293 * 64 / max(c.heat, 60)) / 16320.0 : body.y;
+	return c.kind == GAS ? float((isGas(body) ? whole(body.y) : 20) * 293 * 64 / max(c.heat, 60)) / 16320.0 : max(body.y, body.w);
 }
 
 // The number of a fresh charge; it counts down, and only near 0 the wire
