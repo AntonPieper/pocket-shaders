@@ -221,8 +221,14 @@ void found(inout vec3 rgb, vec2 p) {
 		return;
 	}
 	paint(rgb, PANEL, 0.92 * cover(d));
-	paint(rgb, TEXT, text(p - vec2(48.0, 0.0), it.x, 10.0));
-	int celsius = it.y + it.z * 256 - 273;
+	if (it.x == SWITCH) { // "Switch: open" or "Switch: closed"
+		bool isOpen = it.z > 15;
+		paint(rgb, TEXT, text(p - vec2(isOpen ? 32.5 : 28.0, 0.0), SWITCH_IS, 10.0));
+		paint(rgb, TEXT, text(p - vec2(76.8, 0.0), SWITCH_IS + (isOpen ? 1 : 2), 10.0));
+	} else {
+		paint(rgb, TEXT, text(p - vec2(48.0, 0.0), it.x, 10.0));
+	}
+	int celsius = it.y + (it.z & 15) * 256 - 273;
 	int left = abs(celsius);
 	vec2 q = p - vec2(130.0, 0.0);
 	paint(rgb, CHOSEN, text(q - vec2(19.0, 0.0), CELSIUS, 10.0));

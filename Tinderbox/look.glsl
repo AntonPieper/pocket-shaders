@@ -28,12 +28,12 @@ bool isHaze(Cell c) {
 }
 
 // How a switch looks: closed a bright plate, open cut into slanted slats with
-// the wall between them, also where it is one cell thin.
+// the wall showing through between them.
 vec4 switchLook(Cell c, ivec2 at) {
 	if (!isCut(c)) {
 		return vec4(0.66, 0.96, 0.92, 1.0);
 	}
-	return vec4(0.3, 0.55, 0.6, (at.x + 2 * at.y) % 9 < 4 ? 1.0 : 0.0);
+	return vec4(0.3, 0.55, 0.6, (at.x + 2 * at.y) % 9 < 4 ? 1.0 : 0.3); // the gaps keep a shadow of it: no thin one vanishes
 }
 
 // The light a cell gives. A hot gas gives none, unless it burns.
