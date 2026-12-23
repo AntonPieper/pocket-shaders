@@ -186,7 +186,7 @@ void choice(inout vec3 rgb, Spot s, int word, bool isChosen) {
 void sheet(inout vec3 rgb, vec2 p, vec2 screen, Controls c) {
 	vec2 q = p - sheetIn(screen);
 	float d = box(q - 0.5 * SHEET_SIZE, 0.5 * SHEET_SIZE, 16.0);
-	rgb *= 1.0 - 0.55 * smoothstep(26.0, 0.0, d + 6.0);
+	rgb *= 0.45 + 0.55 * smoothstep(0.0, 26.0, d + 6.0);
 	if (d > 1.0) {
 		return;
 	}

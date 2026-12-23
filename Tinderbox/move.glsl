@@ -36,7 +36,7 @@ int strides(Cell c, ivec2 way) {
 	bool isAcross = way != down && way != -down; // right and left take turns
 	float v = along(c, way) * (isAcross ? 2.0 : 1.0);
 	return v < (c.kind == POWDER ? 0.03 : c.kind == LIQUID && way == -down ? 0.2 : 0.15) ? 0 : // a pool at rest does not simmer
-		 min(int(v + fract(float(frame / RUNS) * 0.618034)), way == -down ? 3 : 7);
+		 min(int(v + fract(float(frame / RUNS % 10946) * 0.618034)), way == -down ? 3 : 7);
 }
 
 bool heads(Cell c, ivec2 way, int stride) {
