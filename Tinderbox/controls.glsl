@@ -3,7 +3,7 @@
 const int DRAWS = 0, ERASES = 1, INSPECTS = 2; // tools
 const int NORMAL = 0, SEES_HEAT = 1, SEES_PRESSURE = 2; // views
 const int ONE_STEP = 1, EMPTY = 2, BEGIN = 3; // commands, for a single frame
-const int RESTS = 0, WAITS = 1, STROKES = 2, LEAVES = 3, MOVES = 4; // what the hand does in the room
+const int RESTS = 0, WAITS = 1, STROKES = 2, LEAVES = 3, MOVES = 4, SWITCHES = 5; // what the hand does in the room
 
 struct Controls {
 	int material, lines, tool; // lines: of the row of materials

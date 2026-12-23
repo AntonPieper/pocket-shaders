@@ -41,12 +41,22 @@ vec3 thermal(float kelvin) {
 	return cold + hot;
 }
 
+// An open switch that looks as a frame: empty where it goes on EDGE_WIDE cells to
+// every side.
+const int EDGE_WIDE = 3;
+
+bool isHollow(ivec2 at, Cell c) {
+	return SWITCH_LOOK == FRAME && isCut(c) && cellAt(at + ivec2(EDGE_WIDE, 0)).id == SWITCH && cellAt(at - ivec2(EDGE_WIDE, 0)).id == SWITCH
+		&& cellAt(at + ivec2(0, EDGE_WIDE)).id == SWITCH && cellAt(at - ivec2(0, EDGE_WIDE)).id == SWITCH;
+}
+
 void main() {
 	ivec2 at = ivec2(gl_FragCoord.xy);
 	Cell c = cellAt(at);
 	int above = cellAt(at + ivec2(0, 1)).kind, below = cellAt(at - ivec2(0, 1)).kind;
 	bvec2 open = bvec2(above == GAS, below == GAS);
 	pixel = looks(c, at, open);
+	pixel.a = isHollow(at, c) ? 0.0 : pixel.a;
 	int view = readControls().look;
 	if (view == SEES_HEAT) {
 		float grey = c.id == AIR || isHaze(c) ? 0.0 : 0.05 + 0.2 * dot(min(pixel.rgb, 1.0), vec3(0.3, 0.5, 0.2));

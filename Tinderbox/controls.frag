@@ -166,6 +166,27 @@ int partAt(vec2 p, vec2 screen, Controls c) {
 	return spotAt(p, screen, rowAt(), c.menu, c.folded, c.isWhole).part;
 }
 
+const float TAP = 8.0; // units around the finger in which a tap meets a switch
+
+// The cell of a switch nearest to p, within `reach` cells; or -1.
+ivec2 switchNear(vec2 p, float reach) {
+	reach = max(reach, 0.71); // the cell it is on, however close one is
+	int r = int(ceil(reach));
+	ivec2 found = ivec2(-1), middle = ivec2(floor(p));
+	for (int y = -r; y <= r; ++y) {
+		for (int x = -r; x <= r; ++x) {
+			ivec2 at = middle + ivec2(x, y);
+			float far = distance(vec2(at) + 0.5, p);
+			if (far <= reach && all(greaterThanEqual(at, ivec2(0))) && all(lessThan(at, ivec2(CELLS)))
+					&& (int(texelFetch(matter, at, 0).r * 255.0 + 0.5) & 127) == SWITCH) {
+				found = at;
+				reach = far;
+			}
+		}
+	}
+	return found;
+}
+
 void main() {
 	int i = int(gl_FragCoord.x);
 	Controls c = readControls();
@@ -244,6 +265,14 @@ void main() {
 	}
 	if (c.hand == STROKES) {
 		c.waited = 0;
+	}
+	// A tap that meets a switch operates it and draws nothing.
+	if (c.hand == LEAVES && !c.over && c.tool == DRAWS) {
+		ivec2 hit = switchNear(stroke.xy, TAP / c.view.scale);
+		if (hit.x >= 0) {
+			c.hand = SWITCHES;
+			stroke = (vec2(hit) + 0.5).xyxy;
+		}
 	}
 
 	ivec4 state;

@@ -89,7 +89,7 @@ int charge(int id) {
 }
 
 bool carries(Cell c, float wire) {
-	return whole(wire) < 255 && c.heat >= whole(wire) * 16;
+	return !isCut(c) && whole(wire) < 255 && c.heat >= whole(wire) * 16;
 }
 
 bool isCharged(Cell c) {

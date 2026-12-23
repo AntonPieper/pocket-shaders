@@ -56,6 +56,7 @@ Cell scene(ivec2 at) {
 		run = -at.x;
 	}
 	if (on(p, vec2(9.0, 8.0), vec2(9.0, size.y - 98.0), 2.2)) id = COPPER;
+	if (inside(p - vec2(0.0, 0.34 * size.y), vec2(1.0, -11.0), vec2(27.0, 11.0))) id = SWITCH; // the lamps go out with it
 
 	// The garden: a pond between sandy banks, fed by a spring on a ledge.
 	vec2 g = p - vec2(0.74 * size.x, 0.0);
