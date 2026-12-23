@@ -7,8 +7,6 @@ precision highp int;
 // happens is in matter.frag, and every material in materials.glsl.
 #pragma se target fps=60
 
-#pragma se input "matter.frag"
-uniform sampler2D matter;
 #pragma se input "world.frag"
 uniform sampler2D world;
 #pragma se input "light.frag" filter=linear
