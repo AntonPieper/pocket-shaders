@@ -6,12 +6,12 @@ float toLine(vec2 p, vec2 a, vec2 b) {
 }
 
 Cell draw(ivec2 at, Cell here, Controls c) {
-	float reach = max(c.size / UNIT, 0.7);
-	bool touched = false;
-	for (int i = 0; i < c.fingers; ++i) {
-		vec4 stroke = strokeOf(i) * CELLS.xyxy;
-		touched = touched || (c.draws >> i & 1) > 0 && toLine(vec2(at) + 0.5, stroke.xy, stroke.zw) < reach;
-	}
+	// The brush keeps its size on the screen, under the finger: who comes
+	// closer draws finer.
+	vec4 stroke = strokeOf();
+	float reach = max(c.size / c.view.scale, stroke.xy == stroke.zw ? 0.0 : 0.5); // a line has no gaps
+	bool touched = (c.hand == STROKES || c.hand == LEAVES) && !c.over
+		&& (toLine(vec2(at) + 0.5, stroke.xy, stroke.zw) < reach || at == ivec2(floor(stroke.xy)));
 	if (!touched || c.tool == INSPECTS) {
 		return here;
 	}
@@ -28,7 +28,7 @@ Cell draw(ivec2 at, Cell here, Controls c) {
 		if (id == SPARK && about(here.id, HEAT).z > 0.0 && here.id != BATTERY) {
 			here.data = charge(here.id);
 		} else if (about(here.id, BURN).x > 0.0) {
-			here.data = LIT;
+			here.lit = true;
 		}
 		return here;
 	}

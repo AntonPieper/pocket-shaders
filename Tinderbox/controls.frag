@@ -4,7 +4,7 @@ precision highp int;
 
 // The memory of the toolbox: what is chosen and what the fingers do, a
 // few pixels that this file hands on to itself from frame to frame.
-#pragma se target size=13x1
+#pragma se target size=12x1 fps=60
 
 #pragma se input "controls.frag" frame=previous
 uniform sampler2D controls;
@@ -13,8 +13,8 @@ uniform sampler2D matter;
 #pragma se input "shape.frag"
 uniform sampler2D shape; // a quarter the width and height of the screen
 
-#include "controls.glsl"
 #include "layout.glsl"
+#include "controls.glsl"
 #include "cell.glsl"
 
 uniform vec2 resolution; // size of this picture
@@ -45,7 +45,7 @@ void press(inout Controls c, int part) {
 		c.material = 1 + c.tab * 6 + i;
 		c.tool = DRAWS;
 	} else if ((i = among(part, VIEWS, 3)) >= 0) {
-		c.view = i;
+		c.look = i;
 	} else if ((i = among(part, SPEEDS, 3)) >= 0) {
 		c.speed = i;
 	} else if ((i = among(part, PULLS, 2)) >= 0) {
@@ -61,6 +61,8 @@ void press(inout Controls c, int part) {
 		c.paused = !c.paused;
 	} else if (part == FOLD) {
 		c.folded = !c.folded;
+	} else if (part == WHOLE) {
+		c.view.scale = 0.01; // kept() makes it as large as fits
 	} else if (part == MENU) {
 		c.menu = !wasOpen;
 	} else if (part == WIPE || part == AGAIN) {
@@ -69,9 +71,11 @@ void press(inout Controls c, int part) {
 	}
 }
 
+const float PHONE = 1.65; // long to short side from which a screen is a phone
+
 // Which way the display is turned. That it is, the window's shape says;
 // gravity only tells left from right, and what is unclear changes nothing.
-// Without the sensor, as in a browser, a wide window is no turned phone.
+// Only Tilt asks for it.
 int turnOf(vec2 pixels, int was) {
 	if (pixels.x < PHONE * pixels.y) {
 		return 0;
@@ -80,107 +84,114 @@ int turnOf(vec2 pixels, int was) {
 	return was == 0 || isClear ? int(sign(gravity.x)) : was;
 }
 
-// Is this place of the window on the toolbox?
-bool onToolbox(Frame f, vec2 at, Controls c) {
-	int part = spotAt(at, f.window, c.menu, c.folded).part;
-	return part != ROOM;
+// gravity goes along the axes of the phone, and the world turns with the
+// display.
+vec2 downhill(Controls c) {
+	if (!c.tilts || dot(gravity, gravity) < 1.0) {
+		return vec2(0.0, -1.0);
+	}
+	vec2 g = gravity.xy / 9.81;
+	return c.turn > 0 ? vec2(g.y, -g.x) : c.turn < 0 ? vec2(-g.y, g.x) : -g;
 }
 
-// Where finger k is in the window: 0..1.
-vec2 fingerAt(int k) {
-	return k < pointerCount ? pointers[k].xy / resolution : mouse.xy / resolution;
+// Where finger k is, in units of the screen.
+vec2 fingerAt(int k, vec2 screen) {
+	return (k < pointerCount ? pointers[k].xy : mouse.xy) / resolution * screen;
+}
+
+int partAt(vec2 p, vec2 screen, Controls c) {
+	return spotAt(p, screen, c.menu, c.folded, c.isWhole).part;
 }
 
 void main() {
 	int i = int(gl_FragCoord.x);
 	Controls c = readControls();
-	vec2 pixels = vec2(textureSize(shape, 0));
+	vec2 pixels = vec2(textureSize(shape, 0)), screen = screenIn(pixels);
+	vec4 stroke = strokeOf();
+	vec2 grips[2] = vec2[2](pairAt(9) * CELLS, pairAt(10) * CELLS);
 	if (frame == 0) {
 		// A nearly square screen has no room for both: it starts folded.
 		bool square = max(pixels.x, pixels.y) < 1.2 * min(pixels.x, pixels.y);
-		c = Controls(1, 0, DRAWS, 12.0, false, NORMAL, 2, false, false, NOTHING, 0, 0, square, 0, 0, 0, 0, 0);
+		c = Controls(1, 0, DRAWS, 12.0, false, NORMAL, 2, false, false, NOTHING, 0, 0, square, false, 0, vec2(0.0, -1.0), RESTS, 0, false,
+			View(vec2(0.5 * CELLS.x, 0.0), scaleOf(screen, false)));
 	}
-	int was = c.turn;
-	bool wasFolded = c.folded;
 	c.turn = turnOf(pixels, c.turn);
-	Frame f = frameOf(pixels, c.turn, c.folded);
-	vec2 finger = mouse.xy / resolution;
+	c.pull = downhill(c);
+	int before = c.fingers;
+	c.fingers = pointerCount;
+	vec2 finger = fingerAt(0, screen);
 
 	c.command = 0;
 	if (mouse.w > 0.0) {
-		press(c, spotAt(finger * f.window, f.window, c.menu, c.folded).part);
-		f = frameOf(pixels, c.turn, c.folded);
+		press(c, partAt(finger, screen, c));
+		c.hand = c.held == ROOM ? WAITS : RESTS;
+		c.waited = 0;
+		stroke = toCells(c.view, screen, finger).xyxy;
 	} else if (pointerCount == 0) {
 		c.held = NOTHING;
+		c.hand = c.hand == WAITS ? LEAVES : RESTS; // a tap was too short to be anything but a dot
 	}
 	if (c.held == SIZE) {
 		// The knob takes the middle of the finger, along the whole track.
-		bool upright = f.window.y >= f.window.x;
-		float track = upright ? 154.0 : f.window.x - BESIDE + 104.0;
+		bool upright = screen.y >= screen.x;
+		float track = upright ? 154.0 : screen.x - BESIDE + 104.0;
 		float reach = upright ? 36.0 : 72.0;
-		float along = clamp((finger.x * f.window.x - track) / reach * 0.5 + 0.5, 0.0, 1.0);
+		float along = clamp((finger.x - track) / reach * 0.5 + 0.5, 0.0, 1.0);
 		c.size = floor(mix(2.0, 40.0, along * along) + 0.5);
 	}
-	int before = frame == 0 ? 0 : c.fingers;
-	c.fingers = c.held == ROOM ? max(1, min(pointerCount, FINGERS)) : 0;
 
-	// A finger draws if it did not begin on the toolbox and has not just
-	// been on it. When their number changes nobody knows which is which:
-	// one that is near where a finger was takes over how that one began.
-	int born = 0, over = 0;
-	for (int k = 0; k < c.fingers; ++k) {
-		vec2 at = fingerAt(k) * f.window;
-		bool on = onToolbox(f, at, c);
-		bool began = on;
-		if (mouse.w <= 0.0) {
-			vec2 uv = toWorld(f, at);
-			float near = 0.1;
-			for (int j = 0; j < before; ++j) {
-				float far = distance(strokeOf(j).xy * WORLD, uv * WORLD) / WORLD.x;
-				if (before == c.fingers ? j == k : far < near) {
-					near = far;
-					began = (c.born >> j & 1) > 0;
-				}
-			}
-		}
-		born |= int(began) << k;
-		over |= int(on) << k;
-	}
-	c.draws = ~(born | over | (before == c.fingers ? c.over : 0)) & ((1 << c.fingers) - 1);
-	c.born = born;
-	c.over = over;
-
-	// What lies under the finger, for the line at the top.
-	ivec4 found = ivec4(0);
+	// One finger draws, two take hold of the world: what is under them stays
+	// under them. As the second comes a little later, the first waits for it
+	// a moment, or until it moves; what it drew meanwhile is not lost.
 	if (c.held == ROOM) {
-		vec2 uv = toWorld(f, finger * f.window);
-		if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)))) {
-			Cell under = unpack(texelFetch(matter, ivec2(uv * CELLS), 0));
+		if (pointerCount >= 2) {
+			vec2 a = fingerAt(0, screen), b = fingerAt(1, screen);
+			if (c.hand != MOVES || before != pointerCount) {
+				grips = vec2[2](toCells(c.view, screen, a), toCells(c.view, screen, b));
+			}
+			c.hand = MOVES;
+			c.view.scale = clamp(distance(a, b) / max(distance(grips[0], grips[1]), 0.1), scaleOf(screen, true), NEAREST);
+			c.view.middle += 0.5 * (grips[0] + grips[1]) - toCells(c.view, screen, 0.5 * (a + b));
+		} else if (c.hand == WAITS && (++c.waited > 7 || distance(fromCells(c.view, screen, stroke.xy), finger) > 5.0)) {
+			c.hand = STROKES;
+		}
+	}
+	c.view = kept(c.view, screen);
+	c.isWhole = c.view.scale < 1.02 * scaleOf(screen, true);
+
+	// Where the finger is, and what lies there, for the line at the top.
+	bool wasOver = c.over;
+	c.over = c.hand != RESTS && partAt(finger, screen, c) != ROOM;
+	ivec4 found = ivec4(0);
+	if (c.hand == WAITS || c.hand == STROKES || c.hand == LEAVES) {
+		vec2 now = toCells(c.view, screen, finger);
+		if (c.hand == STROKES) {
+			stroke = vec4(now, wasOver ? now : c.waited > 0 ? stroke.zw : stroke.xy);
+		}
+		ivec2 at = ivec2(floor(now));
+		if (all(greaterThanEqual(at, ivec2(0))) && all(lessThan(at, ivec2(CELLS)))) {
+			Cell under = unpack(texelFetch(matter, at, 0));
 			found = ivec4(under.id, under.heat & 255, under.heat >> 8, c.tool == INSPECTS || under.id != 0);
 		}
 	}
+	if (c.hand == STROKES) {
+		c.waited = 0;
+	}
 
 	ivec4 state;
-	if (i == 0) {
-		state = ivec4(c.material, c.tab, c.tool, c.size);
-	} else if (i == 1) {
-		state = ivec4(c.paused, c.view, c.speed, c.tilts);
-	} else if (i == 2) {
-		state = ivec4(c.menu, c.held, c.command, c.fingers);
-	} else if (i == 3) {
-		state = found;
-	} else if (i == 12) {
-		state = ivec4(int(c.folded) | (c.turn + 1) << 1, c.born, c.over | c.draws << 4, floorOf(pixels));
-	} else {
-		// Where the fingers are, then where they were. When their number
-		// changes, or the world moves on the screen, they begin where they are.
-		int k = (i - 4) % FINGERS;
-		vec2 at = toWorld(f, fingerAt(k) * f.window);
-		ivec2 now = ivec2(clamp(at * 0.5 + 0.25, 0.0, 1.0) * 65535.0);
-		bool goesOn = before == c.fingers && mouse.w <= 0.0 && c.turn == was && c.folded == wasFolded;
-		state = i >= 4 + FINGERS && goesOn
-			? stateAt(4 + k)
-			: ivec4(now.x >> 8, now.x & 255, now.y >> 8, now.y & 255);
+	switch (i) {
+	case 0: state = ivec4(c.material, c.tab, c.tool, c.size); break;
+	case 1: state = ivec4(c.paused, c.look, c.speed, c.tilts); break;
+	case 2: state = ivec4(c.menu, c.held, c.command, c.fingers); break;
+	case 3: state = found; break;
+	case 4: state = ivec4(int(c.folded) | int(c.isWhole) << 1 | (c.turn + 1) << 2, c.hand, c.waited, c.over); break;
+	case 5: state = stateOf(c.view.middle / CELLS); break;
+	case 6: state = stateOf(vec2(c.view.scale / NEAREST, 0.0)); break;
+	case 7: state = stateOf(stroke.xy / CELLS); break;
+	case 8: state = stateOf(stroke.zw / CELLS); break;
+	case 9: state = stateOf(grips[0] / CELLS); break;
+	case 10: state = stateOf(grips[1] / CELLS); break;
+	case 11: state = stateOf(c.pull * 0.5 + 0.5); break;
 	}
 	pixel = vec4(state) / 255.0;
 }

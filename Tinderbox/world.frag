@@ -4,10 +4,12 @@ precision highp int;
 
 // The colour of every cell, for the view that is chosen. Alpha is how
 // much a cell hides the air behind it.
-#pragma se target size=180x400 fps=60
+#pragma se target size=320x408 fps=60
 
 #pragma se input "matter.frag"
 uniform sampler2D matter;
+#pragma se input "matter.frag" output=way
+uniform sampler2D ways;
 #pragma se input "air.frag"
 uniform sampler2D air;
 #pragma se input "table.frag"
@@ -20,12 +22,14 @@ uniform sampler2D controls;
 #include "table.glsl"
 #include "look.glsl"
 #include "air.glsl"
+#include "layout.glsl"
 #include "controls.glsl"
 
 out vec4 pixel;
 
 Cell cellAt(ivec2 at) {
-	return unpack(texelFetch(matter, clamp(at, ivec2(0), textureSize(matter, 0) - 1), 0));
+	at = clamp(at, ivec2(0), textureSize(matter, 0) - 1);
+	return unpack(texelFetch(matter, at, 0), texelFetch(ways, at, 0));
 }
 
 // Cold is blue, 20 degrees dark, fire yellow, lava white.
@@ -42,7 +46,7 @@ void main() {
 	Cell c = cellAt(at);
 	bvec2 open = bvec2(isGas(about(cellAt(at + ivec2(0, 1)).id, BODY)), isGas(about(cellAt(at - ivec2(0, 1)).id, BODY)));
 	pixel = looks(c, at, open);
-	int view = readControls().view;
+	int view = readControls().look;
 	if (view == SEES_HEAT) {
 		float grey = c.id == AIR || isHaze(c.id) ? 0.0 : 0.05 + 0.2 * dot(min(pixel.rgb, 1.0), vec3(0.3, 0.5, 0.2));
 		pixel = vec4(thermal(float(c.heat)) + grey, 1.0);

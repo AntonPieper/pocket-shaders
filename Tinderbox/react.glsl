@@ -27,12 +27,12 @@ Around lookAround(ivec2 at, Cell c) {
 		Cell b = cellAt(at + NEXT[i]);
 		vec4 heat = about(b.id, HEAT);
 		a.warmth += min(conduct, heat.x) * float(b.heat - c.heat);
-		if (b.data >= LIT) {
+		if (b.lit) {
 			a.fuel += 1.0;
 			a.flames += 1.0;
 		}
 		// Every 20th of a second a battery gives a charge.
-		if (heat.z > 0.0 && b.id != BATTERY && b.data == charge(b.id) || b.id == BATTERY && frame / 3 % 10 == 0) {
+		if (heat.z > 0.0 && b.id != BATTERY && b.data == charge(b.id) || b.id == BATTERY && frame % (5 * RUNS) == 0) {
 			a.charged = true;
 		}
 		switch (b.id) {
@@ -47,7 +47,7 @@ Around lookAround(ivec2 at, Cell c) {
 		case PLANT:
 			a.plant = true;
 			// Up is easy, down hardly.
-			if (b.data < LIT && (i == 0 || (b.shade & 3) == i)) a.root = max(a.root, b.data);
+			if (!b.lit && (i == 0 || (b.shade & 3) == i)) a.root = max(a.root, b.data);
 			break;
 		case SAND: case ASH: case GRAVEL: a.soil = a.soil || i == 0; break;
 		}
@@ -64,6 +64,13 @@ Cell turned(Cell c, int id, float luck) {
 	Cell next = fresh(id, luck);
 	next.heat = max(c.heat, id == AIR || id == SMOKE ? 0 : next.heat);
 	return next;
+}
+
+Cell grown(int heat, int root, float luck) {
+	Cell c = fresh(PLANT, luck);
+	c.heat = heat;
+	c.data = root;
+	return c;
 }
 
 Cell react(ivec2 at) {
@@ -106,12 +113,12 @@ Cell react(ivec2 at) {
 
 	if (burn.x > 0.0) {
 		float fade = burn.y * burn.y;
-		if (c.data < LIT) {
+		if (!c.lit) {
 			if (float(c.heat) > burn.x * HOT || a.charged || a.flames > 0.0 && luck.x < heat.w * a.flames) {
-				c.data = LIT;
+				c.lit = true;
 			}
 		} else if (a.wet && luck.x < 0.2) {
-			c.data = 0;
+			c.lit = false;
 			c.heat = min(c.heat, 350);
 		} else if (luck.y < fade) {
 			Cell left = turned(c, whole(burn.w), luck.z);
@@ -119,7 +126,7 @@ Cell react(ivec2 at) {
 		} else {
 			c.heat += int(0.08 * (burn.z * HOT - float(c.heat)));
 		}
-		if (c.data >= LIT) {
+		if (c.lit) {
 			return c;
 		}
 	}
@@ -136,7 +143,7 @@ Cell react(ivec2 at) {
 		c.heat += int(0.004 * float(293 - c.heat) + sign(float(293 - c.heat)) * dice.x);
 		if (a.spring > 0 && dice.y < 0.05) return fresh(a.spring, luck.x);
 		if (luck.x < 0.2 * a.fuel) return fresh(FIRE, luck.y);
-		if (a.root > 1 && luck.z < 0.03) return Cell(PLANT, 293, int(luck.w * 16.0), a.root - 1);
+		if (a.root > 1 && luck.z < 0.03) return grown(293, a.root - 1, luck.w);
 		break;
 	case FIRE:
 		if (a.wet || c.heat < 650 || luck.x < 0.055) return turned(c, luck.y < 0.12 ? SMOKE : AIR, luck.z);
@@ -170,7 +177,7 @@ Cell react(ivec2 at) {
 		else if (c.data > 1 && luck.x < 0.02) c.data = 1; // it has done growing
 		break;
 	case SEED:
-		if (a.wet && luck.x < 0.02 || a.soil && luck.x < 0.003) return Cell(PLANT, c.heat, c.shade, 18);
+		if (a.wet && luck.x < 0.02 || a.soil && luck.x < 0.003) return grown(c.heat, 18, luck.w);
 		break;
 	case SPRING:
 		if (c.data == 0) c.data = a.spring > 0 ? a.spring : a.guest;

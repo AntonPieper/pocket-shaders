@@ -13,9 +13,16 @@ vec4 about(int id, int row) {
 	return texelFetch(table, ivec2(id, row), 0);
 }
 
+// How a material moves by nature.
+int kindOf(int id) {
+	return int(about(id, BODY).x * 3.0 + 0.5);
+}
+
 int whole(float byte) {
 	return int(byte * 255.0 + 0.5);
 }
+
+const float AIR_WEIGHT = 20.0; // as in materials.glsl
 
 bool isSolid(vec4 body) {
 	return body.x > 0.9;
