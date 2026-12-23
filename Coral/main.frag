@@ -8,7 +8,7 @@ precision mediump float;
 // lets it grow, six steps a frame; this file takes how much coral there
 // is for a height and lights it. Change the two colours first.
 // Its passes run 60 times a second, so more frames show the same again.
-#pragma se target fps=60
+#pragma se pass fps=60
 #pragma se input "grow.frag" filter=linear
 uniform sampler2D reef;
 #pragma se input "rocks.frag" filter=linear

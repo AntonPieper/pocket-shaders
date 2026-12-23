@@ -20,7 +20,7 @@ uniform sampler2D table;
 uniform sampler2D pairs;
 #pragma se input "controls.frag"
 uniform sampler2D controls;
-#pragma se input "caves.frag"
+#pragma se input "caves.frag" output=what
 uniform sampler2D dug; // the caves, in the run that asks for them
 #pragma se input "caves.frag" output=way
 uniform sampler2D dugWays;

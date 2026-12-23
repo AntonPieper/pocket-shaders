@@ -5,7 +5,7 @@ precision highp int;
 // The world one starts in, a pixel for a cell, as matter.frag keeps it. It
 // is drawn only in the frame that asks for new caves, so the program that
 // runs sixteen times a frame does not carry what makes them. See caves.glsl.
-#pragma se target size=384x640
+#pragma se pass size=384x640
 
 #pragma se input "plan.frag"
 uniform sampler2D plan;
