@@ -176,7 +176,10 @@ Cell flow(ivec2 at) {
 		c.speed = mix(c.speed, 0.25 * all, mix(0.7, 0.4, runny(c)));
 	}
 	c.speed -= 0.25 / weight * vec2(press.x - press.y, press.z - press.w);
-	c.speed *= mix(0.9, length(c.speed) < 0.3 ? 0.98 : 1.0, runny(c)); // what is thick is slow, and slow water comes to rest
+	// What is thick is slow where it is held, not where it falls: there is no
+	// press then. Slow water comes to rest.
+	float thick = 1.0 - 0.1 * clamp(0.3 * c.press, 0.0, 1.0);
+	c.speed *= mix(thick, length(c.speed) < 0.3 ? 0.98 : 1.0, runny(c));
 	float fall = along(c, down);
 	int to = down.x > 0 ? 0 : down.x < 0 ? 1 : down.y > 0 ? 2 : 3;
 	int under = kinds[to], over = kinds[to ^ 1];
