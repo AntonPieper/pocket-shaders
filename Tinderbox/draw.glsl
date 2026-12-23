@@ -6,12 +6,11 @@ float toLine(vec2 p, vec2 a, vec2 b) {
 }
 
 Cell draw(ivec2 at, Cell here, Controls c) {
-	vec2 size = vec2(textureSize(cells, 0));
-	float reach = max(c.size * size.x / screenIn(size).x, 0.7);
+	float reach = max(c.size / UNIT, 0.7);
 	bool touched = false;
 	for (int i = 0; i < c.fingers; ++i) {
-		vec4 stroke = strokeOf(i) * size.xyxy;
-		touched = touched || toLine(vec2(at) + 0.5, stroke.xy, stroke.zw) < reach;
+		vec4 stroke = strokeOf(i) * CELLS.xyxy;
+		touched = touched || (c.draws >> i & 1) > 0 && toLine(vec2(at) + 0.5, stroke.xy, stroke.zw) < reach;
 	}
 	if (!touched || c.tool == INSPECTS) {
 		return here;

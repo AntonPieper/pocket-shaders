@@ -9,11 +9,7 @@ vec2 downhill(bool tilts) {
 	if (!tilts || dot(gravity, gravity) < 1.0) {
 		return vec2(0.0, -1.0);
 	}
-	vec2 up = gravity.xy / 9.81;
-	if (room.z - room.x > room.w - room.y) { // landscape: which edge points up?
-		up = (up.x < 0.0 ? -1.0 : 1.0) * vec2(-up.y, up.x);
-	}
-	return -up;
+	return -gravity.xy / 9.81; // the world lies on the glass, as the axes do
 }
 
 // Does `a`, which lies above, change places with `b`?

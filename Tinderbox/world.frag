@@ -4,7 +4,7 @@ precision highp int;
 
 // The colour of every cell, for the view that is chosen. Alpha is how
 // much a cell hides the air behind it.
-#pragma se target scale=0.2 fps=60
+#pragma se target size=180x400 fps=60
 
 #pragma se input "matter.frag"
 uniform sampler2D matter;

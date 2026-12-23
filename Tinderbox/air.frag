@@ -5,7 +5,7 @@ precision highp int;
 // The air: its pressure and its wind, a pixel for 4 x 4 cells. Where the
 // pressure falls the wind blows, and where the wind piles up the pressure
 // rises: that makes a bang a wave, which walls throw back.
-#pragma se target scale=0.05 fps=60 steps=4
+#pragma se target size=45x100 fps=60 steps=4
 
 #pragma se input "air.frag" frame=previous
 uniform sampler2D air;
@@ -29,14 +29,9 @@ out vec4 pixel;
 // How much of the pixel is solid, and the pressure that is made in it.
 vec2 inside(ivec2 at) {
 	vec2 scale = vec2(textureSize(matter, 0)) / vec2(textureSize(air, 0));
-	ivec4 room = roomOf(textureSize(matter, 0));
 	vec2 sum = vec2(0.0);
 	for (int i = 0; i < 16; ++i) {
 		ivec2 cell = ivec2((vec2(at) + (vec2(i & 3, i >> 2) + 0.5) / 4.0) * scale);
-		if (!within(cell, room)) {
-			sum.x += 1.0;
-			continue;
-		}
 		Cell c = unpack(texelFetch(matter, cell, 0));
 		sum.x += float(isSolid(about(c.id, BODY)));
 		vec4 burn = about(c.id, BURN);

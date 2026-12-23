@@ -2,11 +2,12 @@
 precision highp float;
 precision highp int;
 
-// The world, a pixel for a cell. Six runs a frame, two rounds of: move,
-// move, react. A slower phone is helped by a smaller scale here and in
-// world.frag (a quarter of it in air.frag, light.frag and haze.frag),
-// then by fewer steps: change steps= and RUNS together.
-#pragma se target scale=0.2 fps=60 steps=6
+// The world, a pixel for a cell: CELLS of layout.glsl, whatever the screen,
+// so that a turn keeps every cell. Six runs a frame, two rounds of: move,
+// move, react. A slower phone is helped by a smaller size here, in
+// world.frag and as CELLS (a quarter of it in air.frag, light.frag and
+// haze.frag), then by fewer steps: change steps= and RUNS together.
+#pragma se target size=180x400 fps=60 steps=6
 
 #pragma se input "matter.frag" frame=previous
 uniform sampler2D cells;
@@ -31,11 +32,9 @@ const int RUNS = 6; // the steps= above, a multiple of 3
 #include "layout.glsl"
 #include "controls.glsl"
 
-ivec4 room;
-
-// A cell; around the room there is a wall.
+// A cell; around the world there is a wall.
 Cell cellAt(ivec2 at) {
-	if (!within(at, room)) {
+	if (any(lessThan(at, ivec2(0))) || any(greaterThanEqual(at, ivec2(CELLS)))) {
 		return Cell(EDGE, 293, 0, 0);
 	}
 	return unpack(texelFetch(cells, at, 0));
@@ -53,19 +52,14 @@ Cell fresh(int id, float luck) {
 
 void main() {
 	ivec2 at = ivec2(gl_FragCoord.xy);
-	room = roomOf(textureSize(cells, 0));
 	Controls c = readControls();
 	int run = frame % RUNS;
-	if (!within(at, room)) {
-		pixel = vec4(0.0);
-		return;
-	}
 	if (frame == 0 || run == 0 && c.command == BEGIN) {
-		pixel = pack(scene(at));
+		pixel = pack(scene(at, c.floor));
 		return;
 	}
 	if (run == 0 && c.command == EMPTY) {
-		pixel = pack(fresh(AIR, 0.0));
+		pixel = pack(fresh(isFloor(at, c.floor) ? STONE : AIR, 0.0));
 		return;
 	}
 	int wait = c.speed == 2 ? 1 : c.speed == 1 ? 2 : 6; // frames for one

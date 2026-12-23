@@ -95,7 +95,7 @@ Cell react(ivec2 at) {
 	if (stress.x > 0.0) {
 		// Inside a wall there is no air: ask where it is thin.
 		ivec2 from = at + ivec2(luck.xy * 9.0) - 4;
-		vec4 there = texelFetch(air, clamp(from, room.xy, room.zw - 1) * textureSize(air, 0) / textureSize(cells, 0), 0);
+		vec4 there = texelFetch(air, clamp(from, ivec2(0), ivec2(CELLS) - 1) * textureSize(air, 0) / textureSize(cells, 0), 0);
 		if (there != vec4(0.0) && pressureOf(there) > STORM * stress.x * (0.7 + luck.z)) {
 			return turned(c, whole(stress.y), luck.w);
 		}

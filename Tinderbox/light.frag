@@ -5,7 +5,7 @@ precision highp int;
 // The light of fire, lava and lamps, a pixel for 4 x 4 cells. Each frame
 // it spreads a pixel further and fades, so it lies softly around what
 // shines and goes out a moment later.
-#pragma se target scale=0.05 fps=60
+#pragma se target size=45x100 fps=60
 
 #pragma se input "light.frag" frame=previous
 uniform sampler2D lamp;

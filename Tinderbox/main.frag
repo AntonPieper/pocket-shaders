@@ -58,18 +58,15 @@ float text(vec2 p, int word, float high) {
 	return cover((d - 0.075) * high);
 }
 
-// The room behind everything.
-vec3 roomAt(vec2 p, vec2 screen, int view) {
-	ivec2 cells = textureSize(world, 0);
-	ivec2 at = ivec2(p / screen * vec2(cells));
-	if (!within(at, roomOf(cells))) {
-		return PANEL; // the last cell of the edge is cut
+// The world, at uv 0..1; beside it the screen is bare.
+vec3 roomAt(vec2 uv, int view) {
+	if (any(lessThan(uv, vec2(0.0))) || any(greaterThanEqual(uv, vec2(1.0)))) {
+		return PANEL * 0.45;
 	}
-	vec4 here = texelFetch(world, at, 0);
+	vec4 here = texelFetch(world, ivec2(uv * CELLS), 0);
 	if (view != NORMAL) {
 		return here.rgb;
 	}
-	vec2 uv = p / screen;
 	vec3 glow = texture(lamp, uv).rgb;
 	vec4 mist = texture(haze, uv);
 	vec3 air = mix(vec3(0.045, 0.075, 0.095), vec3(0.075, 0.13, 0.16), uv.y);
@@ -116,7 +113,7 @@ void slot(inout vec3 rgb, Spot s, Controls c) {
 }
 
 void slider(inout vec3 rgb, Spot s, Controls c) {
-	float reach = s.size.x > 200.0 ? 92.0 : 45.0;
+	float reach = s.size.x > 150.0 ? 72.0 : 36.0;
 	float along = clamp(s.at.x / reach * 0.5 + 0.5, 0.0, 1.0);
 	float at = (sqrt((c.size - 2.0) / 38.0) * 2.0 - 1.0) * reach;
 	float wedge = distance(s.at, vec2(clamp(s.at.x, -reach, reach), 0.0)) - mix(1.5, 7.0, along);
@@ -138,6 +135,28 @@ void button(inout vec3 rgb, Spot s, Controls c) {
 	paint(rgb, isOn ? PANEL * 0.6 : TEXT, cover(icon(s.part, s.at, c.paused)));
 }
 
+// Folds the toolbox away. Folded, it shows what is chosen: the material in
+// a dot as wide as the brush, or the tool.
+void fold(inout vec3 rgb, Spot s, Controls c) {
+	if (c.held == FOLD) {
+		paint(rgb, RAISED, cover(box(s.at, vec2(21.0, 21.0), 10.0)));
+	}
+	if (!c.folded) { // a chevron that points the way it goes
+		vec2 q = s.size.x > 46.0 ? vec2(abs(s.at.y), -s.at.x) : vec2(abs(s.at.x), s.at.y); // beside: rightwards
+		paint(rgb, TEXT, cover(edge(q, vec2(0.0, -3.5), vec2(8.0, 4.5)) - STROKE));
+		return;
+	}
+	float wide = 7.0 + 9.0 * sqrt((c.size - 2.0) / 38.0);
+	float d = length(s.at) - wide;
+	paint(rgb, CHOSEN, cover(d - 3.5));
+	paint(rgb, PANEL, cover(d - 2.0));
+	if (c.tool == DRAWS && d < 1.0) {
+		paint(rgb, sample_(c.material, s.at), cover(d));
+	} else if (c.tool != DRAWS) {
+		paint(rgb, TEXT, cover(icon(c.tool == ERASES ? ERASE : INSPECT, s.at, false)));
+	}
+}
+
 // One of several to choose from, in the menu.
 void choice(inout vec3 rgb, Spot s, int word, bool isChosen) {
 	if (isChosen) {
@@ -157,7 +176,7 @@ void sheet(inout vec3 rgb, vec2 p, vec2 screen, Controls c) {
 	for (int row = 0; row < 3; ++row) { // what the choices lie in
 		paint(rgb, RAISED * 1.12, cover(box(q - vec2(226.0, 200.0 - 54.0 * float(row)), vec2(139.0, 19.0), 10.0)));
 	}
-	Spot s = spotAt(p, screen, true);
+	Spot s = spotAt(p, screen, true, false);
 	if (s.part >= VIEWS && s.part < SPEEDS) {
 		choice(rgb, s, VIEW + 1 + s.part - VIEWS, c.view == s.part - VIEWS);
 	} else if (s.part >= SPEEDS && s.part < PULLS) {
@@ -198,23 +217,32 @@ void found(inout vec3 rgb, vec2 p) {
 
 void main() {
 	Controls c = readControls();
-	vec2 screen = screenIn(vec2(textureSize(matter, 0)));
-	vec2 p = gl_FragCoord.xy / resolution * screen;
-	dot_ = screen.x / resolution.x;
-	Spot s = spotAt(p, screen, false);
+	Frame f = frameOf(resolution, c.turn, c.folded);
+	vec2 at = gl_FragCoord.xy / resolution * f.window;
+	vec2 p = turned(at, f.window, f.toUser); // as the person sees it
+	dot_ = f.window.x / resolution.x;
+	float unit = f.span.x / WORLD.x; // a unit of the world on the screen
+	Spot s = spotAt(p, f.user, false, c.folded);
 	vec3 rgb = PANEL;
-	if (s.part == ROOM) {
-		rgb = roomAt(p, screen, c.view);
-		found(rgb, p - vec2(12.0, screen.y - 58.0));
+	if (s.part == ROOM || c.folded) {
+		vec2 uv = toWorld(f, at);
+		rgb = roomAt(uv, c.view);
+		found(rgb, p - vec2(12.0, f.user.y - 58.0));
 		if (c.held == ROOM && c.command == 0) {
-			float ring = distance(p, strokeOf(0).xy * screen) - c.size;
+			float ring = distance(at, fromWorld(f, strokeOf(0).xy)) - c.size * unit;
 			paint(rgb, TEXT, 0.6 * cover(abs(ring) - 0.6));
 		}
 		if (c.held == SIZE) {
-			vec4 room = roomIn(screen);
-			float ring = distance(p, 0.5 * (room.xy + room.zw)) - c.size;
+			vec2 middle = 0.5 * (f.user.y >= f.user.x ? vec2(f.user.x, f.user.y + BELOW) : vec2(f.user.x - BESIDE, f.user.y));
+			float ring = distance(p, middle) - c.size * unit;
 			paint(rgb, TEXT, 0.25 * cover(ring) + 0.75 * cover(abs(ring) - 0.8));
 		}
+	}
+	if (s.part == FOLD) {
+		if (c.folded) {
+			paint(rgb, PANEL, 0.9 * cover(box(s.at, vec2(23.0, 25.0), 12.0)));
+		}
+		fold(rgb, s, c);
 	} else if (s.part >= SLOT) {
 		slot(rgb, s, c);
 	} else if (s.part >= TAB) {
@@ -223,11 +251,11 @@ void main() {
 		paint(rgb, CHOSEN, isOpen ? cover(box(s.at + vec2(0.0, 15.0), vec2(14.0, 1.5), 1.5)) : 0.0);
 	} else if (s.part == SIZE) {
 		slider(rgb, s, c);
-	} else if (s.part != NOTHING) {
+	} else if (s.part != NOTHING && s.part != ROOM) {
 		button(rgb, s, c);
 	}
 	if (c.menu) {
-		sheet(rgb, p, screen, c);
+		sheet(rgb, p, f.user, c);
 	}
 	pixel = vec4(rgb, 1.0);
 }
