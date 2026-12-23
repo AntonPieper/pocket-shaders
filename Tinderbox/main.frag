@@ -218,22 +218,21 @@ void found(inout vec3 rgb, vec2 p) {
 void main() {
 	Controls c = readControls();
 	Frame f = frameOf(resolution, c.turn, c.folded);
-	vec2 at = gl_FragCoord.xy / resolution * f.window;
-	vec2 p = turned(at, f.window, f.toUser); // as the person sees it
+	vec2 p = gl_FragCoord.xy / resolution * f.window;
 	dot_ = f.window.x / resolution.x;
 	float unit = f.span.x / WORLD.x; // a unit of the world on the screen
-	Spot s = spotAt(p, f.user, false, c.folded);
+	Spot s = spotAt(p, f.window, false, c.folded);
 	vec3 rgb = PANEL;
 	if (s.part == ROOM || c.folded) {
-		vec2 uv = toWorld(f, at);
+		vec2 uv = toWorld(f, p);
 		rgb = roomAt(uv, c.view);
-		found(rgb, p - vec2(12.0, f.user.y - 58.0));
+		found(rgb, p - vec2(12.0, f.window.y - 58.0));
 		if (c.held == ROOM && c.command == 0) {
-			float ring = distance(at, fromWorld(f, strokeOf(0).xy)) - c.size * unit;
+			float ring = distance(p, fromWorld(f, strokeOf(0).xy)) - c.size * unit;
 			paint(rgb, TEXT, 0.6 * cover(abs(ring) - 0.6));
 		}
 		if (c.held == SIZE) {
-			vec2 middle = 0.5 * (f.user.y >= f.user.x ? vec2(f.user.x, f.user.y + BELOW) : vec2(f.user.x - BESIDE, f.user.y));
+			vec2 middle = 0.5 * (f.window.y >= f.window.x ? vec2(f.window.x, f.window.y + BELOW) : vec2(f.window.x - BESIDE, f.window.y));
 			float ring = distance(p, middle) - c.size * unit;
 			paint(rgb, TEXT, 0.25 * cover(ring) + 0.75 * cover(abs(ring) - 0.8));
 		}
@@ -255,7 +254,7 @@ void main() {
 		button(rgb, s, c);
 	}
 	if (c.menu) {
-		sheet(rgb, p, f.user, c);
+		sheet(rgb, p, f.window, c);
 	}
 	pixel = vec4(rgb, 1.0);
 }
