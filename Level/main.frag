@@ -118,3 +118,4 @@ void main(void) {
 	gl_FragColor = vec4(color, 1.0);
 }
 // Trial of the community build, 1.
+// Trial of the community build, 2.
