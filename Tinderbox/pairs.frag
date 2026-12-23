@@ -45,9 +45,14 @@ void main() {
 	ivec2 it = ivec2(me, like), that = ivec2(other, others), a = me < other ? it : that, b = me < other ? that : it;
 	ivec2 asks[6] = ivec2[6](ivec2(a.x, b.x), ivec2(b.x, a.x), ivec2(a.y, b.x), ivec2(a.x, b.y), ivec2(b.x, a.y), ivec2(b.y, a.x));
 	bool isFirst = false;
+	int asked = me; // whose rule it is: what becomes that, stays itself
 	r.isKnown = false;
 	for (int i = 0; i < 6 && !r.isKnown; ++i) {
+		if (asks[i].x == asks[i].y && me != other) {
+			continue; // two of the same is a matter of charges
+		}
 		isFirst = (i == 0 || i == 2 || i == 3) == (me <= other);
+		asked = isFirst ? asks[i].x : asks[i].y;
 		finds(asks[i].x, asks[i].y);
 	}
 	if (!r.isKnown) {
@@ -61,7 +66,7 @@ void main() {
 		return;
 	}
 	int i = isFirst ? 0 : 1;
-	int to = r.to[i] == like ? me : r.to[i], rare = r.rare[i] == like ? me : r.rare[i];
+	int to = r.to[i] == asked ? me : r.to[i], rare = r.rare[i] == asked ? me : r.rare[i];
 	pixel = gl_FragCoord.x < 100.0
 		? vec4(float(to | 1 - i << 7) / 255.0, ceil(r.from / 16.0) / 255.0, chanceByte(r.chance), gainByte(r.warms[i]))
 		: vec4(rare, r.oneIn[i], r.most / 16.0, 0.0) / 255.0;

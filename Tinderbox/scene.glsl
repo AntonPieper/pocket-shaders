@@ -28,17 +28,16 @@ Cell scene(ivec2 at) {
 	vec4 dice = roll(at, 1);
 	int id = AIR;
 
-	// The kettle: glass with a bottom of steel on a heater, a battery under it.
+	// The kettle: glass with a bottom of steel on a heater. The battery hangs
+	// at the wall, far from it: near the heater it would burst.
 	vec2 k = p - vec2(0.27 * size.x, 0.0);
 	if (inside(k, vec2(-56.0, 46.0), vec2(56.0, 130.0))) id = GLASS;
 	if (inside(k, vec2(-50.0, 52.0), vec2(50.0, 131.0))) id = k.y < 104.0 ? WATER : AIR;
 	if (inside(k, vec2(-50.0, 46.0), vec2(50.0, 52.0))) id = STEEL;
 	if (inside(k, vec2(-46.0, 36.0), vec2(46.0, 46.0))) id = HEATER;
 	if (inside(k, vec2(-56.0, 0.0), vec2(-46.0, 46.0)) || inside(k, vec2(46.0, 0.0), vec2(56.0, 46.0))) id = STONE;
-	if (inside(k, vec2(-20.0, 0.0), vec2(20.0, 22.0))) id = BATTERY;
 	if (inside(k, vec2(-56.0, 130.0), vec2(-38.0, 140.0))) id = GLASS;
 	if (inside(k, vec2(-50.0, 128.0), vec2(-40.0, 132.0))) id = SPRING;
-	if (on(k, vec2(0.0, 22.0), vec2(0.0, 36.0), 2.5)) id = COPPER;
 
 	// The lamps, on a wire that hangs from wall to wall. `run` counts along it,
 	// as charges are on their way already.
@@ -51,11 +50,15 @@ Cell scene(ivec2 at) {
 	}
 	float lamp = (fract(x * 5.0) - 0.5) * size.x / 5.0;
 	if (distance(vec2(lamp, p.y), vec2(0.0, wire - 9.0)) < 8.5) id = LAMP;
-	if (on(k, vec2(-20.0, 8.0), vec2(11.0 - 0.27 * size.x, 8.0), 2.2)) {
+	if (on(k, vec2(9.0 - 0.27 * size.x, 8.0), vec2(0.0, 8.0), 2.2) || on(k, vec2(0.0, 8.0), vec2(0.0, 36.0), 2.5)) {
 		id = COPPER;
-		run = -at.x;
+		run = k.x < -4.0 ? at.x - at.y : at.x + at.y;
 	}
-	if (on(p, vec2(9.0, 8.0), vec2(9.0, size.y - 98.0), 2.2)) id = COPPER;
+	if (on(p, vec2(9.0, 8.0), vec2(9.0, size.y - 98.0), 2.2)) {
+		id = COPPER;
+		run = p.y < 70.0 ? at.x - at.y : at.y;
+	}
+	if (inside(p, vec2(0.0, 60.0), vec2(20.0, 104.0))) id = BATTERY;
 
 	// The garden: a pond between sandy banks, fed by a spring on a ledge.
 	vec2 g = p - vec2(0.74 * size.x, 0.0);

@@ -120,7 +120,7 @@ Material material(int id) {
 
 	// Liquids
 	case WATER: name(ivec4(_W, _a, _t, _e), ivec4(_r, 0, 0, 0)); look(0x2f7fc4); body(LIQUID, 100.0, 1.0); m.mixes = true; heat(0.037, 4.2); above(373.0, 540.0, STEAM); below(271.0, 80.0, ICE); break;
-	case SALTWATER: name(ivec4(_S, _a, _l, _t), ivec4(_w, _a, _t, _e), ivec4(_r, 0, 0, 0)); look(0x4c93b5); body(LIQUID, 108.0, 1.0); m.mixes = true; heat(0.037, 4.0); above(380.0, 540.0, STEAM, SALT, 4); below(252.0, 48.0, ICE, SALT, 4); wire(0.0, 0.0); m.like = WATER; break;
+	case SALTWATER: name(ivec4(_S, _a, _l, _t), ivec4(_w, _a, _t, _e), ivec4(_r, 0, 0, 0)); look(0x4c93b5); body(LIQUID, 108.0, 1.0); m.mixes = true; heat(0.037, 4.0); above(380.0, 540.0, STEAM, SALT, 4); below(252.0, 32.0, ICE, SALT, 4); wire(0.0, 0.0); m.like = WATER; break;
 	case OIL: name(ivec4(_O, _i, _l, 0)); look(0x8a5a2b); body(LIQUID, 95.0, 0.6); heat(0.008, 1.7); boils(620.0, 300.0); above(720.0, 0.02, PETROL, PETROL, 2); gains(-60.0); burns(530.0, 0.45, 1500.0, 112, SMOKE, SMOKE); melts(255.0, 100.0); break;
 	case PETROL: name(ivec4(_P, _e, _t, _r), ivec4(_o, _l, 0, 0)); look(0xd9b36a); body(LIQUID, 87.0, 1.0); heat(0.008, 1.6); boils(340.0, 160.0); burns(533.0, 1.0, 1700.0, 96, SMOKE, SMOKE); melts(200.0, 100.0); break;
 	case ALCOHOL: name(ivec4(_A, _l, _c, _o), ivec4(_h, _o, _l, 0)); look(0xc9d8e6); body(LIQUID, 89.0, 1.0); heat(0.009, 1.9); boils(351.0, 345.0); burns(638.0, 1.0, 1600.0, 80, CO2, CO2); melts(159.0, 45.0); break;
@@ -164,7 +164,8 @@ Material material(int id) {
 	case LEAD: name(ivec4(_L, _e, _a, _d)); look(0x6c7078); body(SOLID, 209.0, 0.8); heat(0.189, 1.5); melts(601.0, 180.0); boils(2022.0, 4000.0); wire(0.0, 12.0); break;
 	case GOLD: name(ivec4(_G, _o, _l, _d)); look(0xe8b93a); body(SOLID, 233.0, 0.7); heat(0.456, 2.5); melts(1337.0, 500.0); boils(3243.0, 4000.0); wire(0.0, 0.0); break;
 	case TUNGSTEN: name(ivec4(_T, _u, _n, _g), ivec4(_s, _t, _e, _n)); look(0x6e6a75); body(SOLID, 233.0, 0.4); heat(0.358, 2.6); melts(3695.0, 2000.0); burns(1100.0, 0.15, 2600.0, 240, SMOKE, SMOKE); wire(0.0, 60.0); break;
-	case MAGNESIUM: name(ivec4(_M, _a, _g, _n), ivec4(_e, _s, _i, _u), ivec4(_m, 0, 0, 0)); look(0xb9bdb6); body(SOLID, 125.0, 0.8); heat(0.03, 1.8); melts(923.0, 340.0); boils(1363.0, 4000.0); burns(908.0, 1.0, 3000.0, 64, NITROGEN, SLAG); wire(0.0, 0.0); break;
+	// Magnesium boils at 1363 K, but what boiled away could not light thermite any more: left out.
+	case MAGNESIUM: name(ivec4(_M, _a, _g, _n), ivec4(_e, _s, _i, _u), ivec4(_m, 0, 0, 0)); look(0xb9bdb6); body(SOLID, 125.0, 0.8); heat(0.03, 1.8); melts(923.0, 340.0); burns(908.0, 1.0, 3000.0, 64, NITROGEN, SLAG); wire(0.0, 0.0); break;
 	case SODIUM: name(ivec4(_S, _o, _d, _i), ivec4(_u, _m, 0, 0)); look(0xcfcabb); body(SOLID, 99.0, 0.9); heat(0.33, 1.2); melts(371.0, 92.0); boils(1156.0, 2000.0); burns(473.0, 0.75, 1300.0, 48, NITROGEN, ASH); wire(0.0, 0.0); break;
 
 	// Blasts
