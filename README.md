@@ -39,7 +39,7 @@ In the browser, the [community gallery](https://antonpieper.github.io/shaderedit
 ## Simulations
 - [Smoke](Smoke/) Stir the smoke with a finger; it curls
 - [Coral](Coral/) Touch a bare rock; coral grows over it
-- [Tinderbox](Tinderbox/) Falling sand: draw water, fire, wires and TNT
+- [Tinderbox](Tinderbox/) Falling sand in caves, new each time: dig, draw water, fire, wires and TNT
 
 ## Licence
 
