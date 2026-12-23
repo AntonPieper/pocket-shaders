@@ -53,6 +53,7 @@ void main() {
 		}
 		isFirst = (i == 0 || i == 2 || i == 3) == (me <= other);
 		asked = isFirst ? asks[i].x : asks[i].y;
+		isAlike = i > 1;
 		finds(asks[i].x, asks[i].y);
 	}
 	if (!r.isKnown) {

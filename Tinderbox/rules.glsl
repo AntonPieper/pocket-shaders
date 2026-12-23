@@ -4,6 +4,8 @@
 // rule(A, B, from, chance, A becomes, B becomes): A has to be so hot. Three
 // more may stand behind it: seldomA(X, n) and seldomB(X, n), one in n
 // becomes X instead, and warms(A, B, most), the kelvins each gets hotter.
+// pure() keeps a rule from all that is only like A or B: what dissolves in
+// water makes brine of it, but no brine of lye.
 
 struct Rule {
 	bool isKnown;
@@ -15,6 +17,7 @@ struct Rule {
 Rule r;
 ivec2 pair; // the two one asks for
 bool isIt; // is the last rule theirs?
+bool isAlike; // does one of the two only stand for what is like it?
 
 void rule(int a, int b, float from, float chance, int toA, int toB) {
 	isIt = pair == ivec2(a, b);
@@ -37,12 +40,16 @@ void warms(float a, float b, float most) {
 
 void warms(float a, float b) { warms(a, b, HOTTEST); }
 
+void pure() {
+	if (isIt && isAlike) { r.isKnown = false; }
+}
+
 void rules() {
-	rule(SALT, WATER, 0.0, 0.1, SALT, SALTWATER); seldomA(SALTWATER, 3); warms(-2.0, -2.0); // dissolves
-	rule(SUGAR, WATER, 0.0, 0.1, SUGAR, SUGAR_WATER); seldomA(SUGAR_WATER, 3); warms(-1.0, -1.0); // dissolves
+	rule(SALT, WATER, 0.0, 0.1, SALT, SALTWATER); seldomA(SALTWATER, 3); warms(-2.0, -2.0); pure(); // dissolves
+	rule(SUGAR, WATER, 0.0, 0.1, SUGAR, SUGAR_WATER); seldomA(SUGAR_WATER, 3); warms(-1.0, -1.0); pure(); // dissolves
 	rule(SUGAR_WATER, YEAST, 285.0, 0.006, ALCOHOL, YEAST); seldomA(CO2, 2); warms(2.0, 2.0, 320.0); // brews
 	rule(ASH, SOIL, 0.0, 0.002, SOIL, SOIL); // the ground takes it up
-	rule(ASH, WATER, 0.0, 0.001, SOIL, LYE); // lye is made so
+	rule(ASH, WATER, 0.0, 0.001, SOIL, LYE); pure(); // lye is made so
 	rule(QUICKLIME, WATER, 0.0, 0.3, SLAKED_LIME, SLAKED_LIME); seldomB(STEAM, 2); warms(400.0, 250.0, 800.0); // hisses: 64 kJ/mol, a third of it kept
 	rule(QUICKLIME, ACID, 0.0, 0.3, SALTWATER, SALTWATER); warms(200.0, 150.0, 800.0); // both undone
 	rule(SLAKED_LIME, ACID, 0.0, 0.3, SALTWATER, SALTWATER); warms(60.0, 60.0, 373.0); // both undone
@@ -80,8 +87,7 @@ void rules() {
 	rule(SODIUM, ACID, 0.0, 0.4, SALTWATER, HYDROGEN); warms(600.0, 1000.0, 1400.0); // worse than water
 	rule(SLAG, ACID, 0.0, 0.002, SLAG, WATER); seldomA(SALTWATER, 3); // slowly
 	rule(SWITCH, ACID, 0.0, 0.01, SWITCH, HYDROGEN); seldomA(PLASTIC, 3); // eats the spring, leaves the box
-	rule(HEATER, ACID, 0.0, 0.01, HEATER, HYDROGEN); seldomA(SLAG, 3); // eats the wire, leaves the ceramic
-	rule(COOLER, ACID, 0.0, 0.01, COOLER, HYDROGEN); seldomA(SLAG, 3); // eats the solder, leaves the ceramic
+	rule(HEATER, ACID, 0.0, 0.01, HEATER, HYDROGEN); seldomA(SLAG, 3); // eats the metal, leaves the ceramic
 	rule(ALUMINIUM, LYE, 0.0, 0.03, ALUMINIUM, HYDROGEN); seldomA(SALTWATER, 3); warms(40.0, 0.0); // drain cleaner
 	rule(SILICON_P, LYE, 0.0, 0.01, SILICON_P, HYDROGEN); seldomA(SALTWATER, 3); warms(20.0, 0.0); // how chips are etched
 	rule(ALUMINIUM, MERCURY, 0.0, 0.004, SLAG, MERCURY); warms(20.0, 0.0); // the skin that guards it is gone
@@ -123,10 +129,6 @@ void rules() {
 	rule(SAND, CHARCOAL, 2100.0, 0.01, SILICON_N, CO2); warms(-500.0, 0.0); // the arc furnace again
 	rule(STEAM, CHARCOAL, 1100.0, 0.02, HYDROGEN, CHARCOAL); seldomB(CO2, 2); warms(-300.0, -80.0); // water gas
 	rule(METHANE, STEAM, 1150.0, 0.02, HYDROGEN, HYDROGEN); seldomB(CO2, 4); warms(-300.0, -300.0); // reforming
-	rule(SALT, SALTWATER, 0.0, 0.0, SALT, SALTWATER); // nothing: it is full
-	rule(SALT, SUGAR_WATER, 0.0, 0.0, SALT, SUGAR_WATER); // nothing: it is full
-	rule(SUGAR, SALTWATER, 0.0, 0.0, SUGAR, SALTWATER); // nothing: it is full
-	rule(SUGAR, SUGAR_WATER, 0.0, 0.0, SUGAR, SUGAR_WATER); // nothing: it is full
 	rule(LAVA, WATER, 0.0, 1.0, OBSIDIAN, STEAM); warms(-400.0, 100.0); // quenched
 	rule(LAVA, ACID, 0.0, 1.0, OBSIDIAN, STEAM); seldomB(ACRID_SMOKE, 3); warms(-400.0, 100.0); // quenched
 	rule(WOOD, ACID, 0.0, 0.01, CHARCOAL, STEAM); warms(20.0, 60.0); // strong acid takes the water out

@@ -103,12 +103,12 @@ Material material(int id) {
 	case SAND: name(ivec4(_S, _a, _n, _d)); look(0xe2b866); body(POWDER, 144.0, 0.9); heat(0.028, 2.0); above(1986.0, 1.0, GLASS); break;
 	case GRAVEL: name(ivec4(_G, _r, _a, _v), ivec4(_e, _l, 0, 0)); look(0x84888a); body(POWDER, 145.0, 0.8); heat(0.034, 2.1); above(1500.0, 800.0, LAVA); break;
 	case SALT: name(ivec4(_S, _a, _l, _t)); look(0xe9e4dc); body(POWDER, 135.0, 0.9); heat(0.034, 1.9); melts(1074.0, 550.0); wire(1074.0, 0.0); boils(1686.0, 3400.0); break;
-	case SODA: name(ivec4(_S, _o, _d, _a)); look(0xf4f1ea); body(POWDER, 135.0, 0.9); heat(0.032, 2.0); above(420.0, 0.05, ASH, CO2, 2); gains(-150.0); m.like = SALT; break;
+	case SODA: name(ivec4(_S, _o, _d, _a)); look(0xf4f1ea); body(POWDER, 135.0, 0.9); heat(0.032, 2.0); above(420.0, 0.05, ASH, CO2, 2); gains(-150.0); break;
 	case QUICKLIME: name(ivec4(_Q, _u, _i, _c), ivec4(_k, _l, _i, _m), ivec4(_e, 0, 0, 0)); look(0xefe9d2); body(POWDER, 154.0, 0.9); heat(0.042, 2.6); melts(2886.0, 1300.0); break;
 	case CEMENT: name(ivec4(_C, _e, _m, _e), ivec4(_n, _t, 0, 0)); look(0xa3a39b); body(POWDER, 151.0, 0.9); m.mixes = true; heat(0.028, 2.3); above(2000.0, 800.0, LAVA); m.like = QUICKLIME; break;
 	case SOIL: name(ivec4(_S, _o, _i, _l)); look(0x5b4231); body(POWDER, 118.0, 0.5); heat(0.037, 2.0); above(1500.0, 800.0, LAVA); break;
 	case SULFUR: name(ivec4(_S, _u, _l, _f), ivec4(_u, _r, 0, 0)); look(0xe6d23c); body(POWDER, 133.0, 0.9); heat(0.010, 1.5); melts(388.0, 75.0); boils(718.0, 400.0); burns(505.0, 0.3, 1500.0, 80, ACRID_SMOKE, ACRID_SMOKE); break;
-	case SALTPETER: name(ivec4(_S, _a, _l, _t), ivec4(_p, _e, _t, _e), ivec4(_r, 0, 0, 0)); look(0xe6eef0); body(POWDER, 134.0, 0.9); heat(0.034, 2.0); melts(607.0, 100.0); above(900.0, 0.01, OXYGEN, ASH, 2); gains(-100.0); m.like = SALT; break;
+	case SALTPETER: name(ivec4(_S, _a, _l, _t), ivec4(_p, _e, _t, _e), ivec4(_r, 0, 0, 0)); look(0xe6eef0); body(POWDER, 134.0, 0.9); heat(0.034, 2.0); melts(607.0, 100.0); above(900.0, 0.01, OXYGEN, ASH, 2); gains(-100.0); break;
 	case RUST: name(ivec4(_R, _u, _s, _t)); look(0xa04a26); body(POWDER, 175.0, 0.8); heat(0.037, 3.4); above(1812.0, 300.0, SLAG); break;
 	case CARBIDE: name(ivec4(_C, _a, _r, _b), ivec4(_i, _d, _e, 0)); look(0x6b6660); body(POWDER, 136.0, 0.8); heat(0.046, 2.1); melts(2433.0, 500.0); break;
 	case PHOSPHORUS: name(ivec4(_P, _h, _o, _s), ivec4(_p, _h, _o, _r), ivec4(_u, _s, 0, 0)); look(0xf1e6b0); body(POWDER, 127.0, 0.7); heat(0.010, 1.4); melts(317.0, 30.0); boils(554.0, 400.0); burns(307.0, 1.0, 1900.0, 112, ACRID_SMOKE, ACRID_SMOKE); break;
@@ -180,7 +180,8 @@ Material material(int id) {
 	case DETONATOR: name(ivec4(_D, _e, _t, _o), ivec4(_n, _a, _t, _o), ivec4(_r, 0, 0, 0)); look(0xd98a2b); body(SOLID, 131.0, 1.0); heat(0.034, 2.0); above(450.0, 1.0, BLAST); gains(2500.0, 3000.0); breaks(0.15, BLAST); wire(0.0, 300.0); break;
 
 	// Power. A device is what it is made of, and what melted or burst works no more.
-	// A steel can with zinc and lye (en.wikipedia.org/wiki/Alkaline_battery): the lye boils and bursts it.
+	// A steel can with zinc and lye (en.wikipedia.org/wiki/Alkaline_battery): the lye boils and bursts it. No source
+	// was found for the 430 K.
 	case BATTERY: name(ivec4(_B, _a, _t, _t), ivec4(_e, _r, _y, 0)); look(0x5d9c59); body(SOLID, 149.0, 1.0); heat(0.046, 3.4); above(430.0, 0.02, LYE, STEEL, 2); breaks(0.4, LYE); wire(0.0, 0.0); m.like = STEEL; break;
 	// Copper contacts and a steel spring in nylon, which melts at 537 K.
 	case SWITCH: name(ivec4(_S, _w, _i, _t), ivec4(_c, _h, 0, 0)); look(0x4f7f8a); body(SOLID, 149.0, 1.0); heat(0.046, 2.0); above(537.0, 0.03, PLASTIC, COPPER, 3); breaks(0.3, PLASTIC); wire(0.0, 0.0); break;
@@ -189,7 +190,7 @@ Material material(int id) {
 	// Nichrome wire, which melts at 1673 K, in magnesia.
 	case HEATER: name(ivec4(_H, _e, _a, _t), ivec4(_e, _r, 0, 0)); look(0x8d4a3e); body(SOLID, 149.0, 1.0); heat(0.263, 2.0); above(1673.0, 800.0, STEEL, SLAG, 2); breaks(0.6, SLAG); wire(0.0, 60.0); break;
 	// Bismuth telluride between plates of alumina (a Peltier element); its solder melts at 456 K.
-	case COOLER: name(ivec4(_C, _o, _o, _l), ivec4(_e, _r, 0, 0)); look(0x47709c); body(SOLID, 149.0, 1.0); heat(0.263, 2.0); above(456.0, 0.02, SLAG, LEAD, 3); breaks(0.3, SLAG); wire(0.0, -60.0); break;
+	case COOLER: name(ivec4(_C, _o, _o, _l), ivec4(_e, _r, 0, 0)); look(0x47709c); body(SOLID, 149.0, 1.0); heat(0.263, 2.0); above(456.0, 0.02, SLAG, LEAD, 3); breaks(0.3, SLAG); wire(0.0, -60.0); m.like = HEATER; break;
 	// Sintered oxides of manganese, iron and nickel.
 	case THERMISTOR: name(ivec4(_T, _h, _e, _r), ivec4(_m, _i, _s, _t), ivec4(_o, _r, 0, 0)); look(0x7d6b9a); body(SOLID, 149.0, 1.0); heat(0.087, 2.0); above(1812.0, 300.0, SLAG); breaks(0.3, SLAG); wire(400.0, 0.0); m.like = RUST; break;
 	case SILICON_P: name(ivec4(_S, _i, _l, _i), ivec4(_c, _o, _n, _SPACE), ivec4(_P, 0, 0, 0)); look(0x5a6f9e); body(SOLID, 138.0, 1.0); heat(0.337, 1.7); melts(1687.0, 2000.0); boils(3538.0, 4000.0); wire(0.0, 0.0); break;
