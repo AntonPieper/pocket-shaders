@@ -4,7 +4,7 @@
 #define ROWS_GLSL
 
 const int LOOK = 0; // colour, glow
-const int BODY = 1; // kind / 3, density / 255, runny
+const int BODY = 1; // kind / 3, density / 255, runny, density / 255 of a gas that became a liquid
 const int HEAT = 2; // root of conduct, capacity, wire / 16, warms + 128
 const int START = 3; // start, dim, mixes
 const int BREAK = 4; // strength, shards, flash as gainOf reads it, root of push
