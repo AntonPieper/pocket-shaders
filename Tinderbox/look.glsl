@@ -1,29 +1,51 @@
 // How a cell looks and how it shines, in the room and on the toolbox.
 
-// The colour of something that hot: nothing below 800 kelvin, then red,
-// yellow, white.
+// The light of something that hot: none below 800 kelvin, then a dull red,
+// orange, yellow and white.
 vec3 embers(float kelvin) {
-	float t = clamp((kelvin - 800.0) / 2200.0, 0.0, 1.0);
-	return vec3(min(1.0, 3.2 * t), t * (1.7 - 0.6 * t), 1.1 * t * t);
+	float t = clamp((kelvin - 780.0) / 2400.0, 0.0, 1.0);
+	return vec3(3.6 * t, 3.2 * pow(t, 1.5), 3.0 * pow(t, 2.8));
 }
 
-// The light a cell gives.
+// The light a cell gives. A hot gas gives none, unless it burns.
 vec3 shine(Cell c, vec4 look) {
-	if (c.id == AIR) {
-		return vec3(0.0);
+	vec3 light = look.rgb * look.a;
+	if (c.id == FIRE) {
+		light = mix(vec3(0.95, 0.33, 0.06), vec3(1.8, 1.05, 0.3), smoothstep(700.0, 1500.0, float(c.heat)));
+	} else if (c.id == SPARK) {
+		light *= 2.0;
+	} else if (c.kind == LIQUID) { // a skin of darker flecks drifts on a melt
+		float fleck = float(c.shade) / 15.0;
+		light = (light + embers(float(c.heat))) * (1.1 - 0.5 * fleck * fleck);
+	} else if (c.kind != GAS || look.a > 0.0) {
+		light += embers(float(c.heat));
 	}
-	vec3 light = look.rgb * look.a + 0.9 * embers(float(c.heat));
 	if (c.lit) {
-		light += vec3(0.9, 0.42, 0.1);
+		light += vec3(1.3, 0.55, 0.12);
 	} else if (c.id == LAMP) {
-		light += vec3(1.1, 0.85, 0.5) * float(c.data) / 60.0;
+		light += vec3(2.4, 1.9, 1.15) * min(float(c.data) / 25.0, 1.0);
 	} else if (c.data > 0 && about(c.id, HEAT).z > 0.0) {
-		light += vec3(0.25, 0.4, 0.5) * float(c.data) / 6.0;
+		light += vec3(0.1, 0.17, 0.22) * float(c.data) / 6.0;
 	}
 	return light;
 }
 
-// Its colour, and how much it hides what is behind it. `open` says whether
+// How much light a cell swallows on the way through, for red, green and
+// blue: its own colour gets through best. 0 is clear, 1 a wall.
+vec3 dims(Cell c, vec4 look) {
+	float dark = c.kind == GAS ? 0.02 : c.kind == LIQUID ? 0.035 : 1.0;
+	switch (c.id) {
+	case AIR: return vec3(0.0);
+	case GLASS: dark = 0.02; break;
+	case ICE: dark = 0.05; break;
+	case SMOKE: dark = 0.06; break;
+	case FIRE: case SPARK: case BLAST: return vec3(0.08);
+	case LAVA: case MOLTEN: case MELT: case MERCURY: dark = 1.0; break;
+	}
+	return dark == 1.0 ? vec3(1.0) : dark * (1.6 - 1.3 * look.rgb / max(look.r, max(look.g, look.b)));
+}
+
+// Its colour in white light, and how much it hides what is behind it. `open` says whether
 // there is air above it and below it.
 vec4 looks(Cell c, ivec2 at, bvec2 open) {
 	vec4 look = about(c.id, LOOK), body = about(c.id, BODY);
@@ -39,7 +61,7 @@ vec4 looks(Cell c, ivec2 at, bvec2 open) {
 		rgb *= open.x ? 1.22 : open.y ? 0.8 : 1.0;
 	}
 	switch (c.id) {
-	case FIRE: return vec4(mix(vec3(0.85, 0.22, 0.05), vec3(1.0, 0.78, 0.3), smoothstep(700.0, 1500.0, float(c.heat))), 0.75);
+	case FIRE: hides = 0.5; break;
 	case STONE: rgb *= 0.94 + 0.16 * roll(at / 3, 1).x + 0.06 * grain; break;
 	case WOOD: rgb *= 0.86 + 0.24 * roll(ivec2(at.x / 11, at.y / 2), 2).x + 0.06 * grain; break;
 	case PLANT: rgb = c.data == 1 && c.shade == 15 ? vec3(0.95, 0.62, 0.72) : rgb * (1.0 + 0.5 * grain); break;
@@ -52,5 +74,5 @@ vec4 looks(Cell c, ivec2 at, bvec2 open) {
 	case SPRING: rgb = c.data > 0 && (at.x + at.y) % 3 != 0 ? mix(rgb, about(c.data, LOOK).rgb, 0.85) : rgb; break;
 	case DRAIN: rgb *= 0.8 + 1.2 * roll(at, 4).x; break;
 	}
-	return vec4(min(rgb, 1.0) + shine(c, look), hides);
+	return vec4(min(rgb, 1.0), hides);
 }
