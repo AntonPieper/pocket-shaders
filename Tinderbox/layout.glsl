@@ -9,7 +9,7 @@
 const float SHORT = 400.0;
 const float BELOW = 206.0; // height of the toolbox upright
 const float BESIDE = 268.0; // width of the toolbox in landscape
-const vec2 CELLS = vec2(448.0, 576.0); // the size= of matter.frag and world.frag
+const vec2 CELLS = vec2(320.0, 408.0); // the size= of matter.frag and world.frag; of air, light and haze a quarter
 const float NEAREST = 20.0; // units to a cell, when one is closest
 
 // The parts one can touch; those with a + come in several, one after
