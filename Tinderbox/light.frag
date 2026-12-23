@@ -8,7 +8,7 @@ precision highp int;
 // one distance, the farthest first, and adds what the run before it found
 // further out. The last one sums up. So it costs the same whatever shines.
 // All of it takes two frames, half in each; lamp.frag waits for the end.
-#pragma se target size=224x288 fps=60 steps=3
+#pragma se target size=128x160 fps=60 steps=3
 
 #pragma se input "light.frag" frame=previous filter=linear
 uniform sampler2D farther;
@@ -16,11 +16,15 @@ uniform sampler2D farther;
 uniform sampler2D lamps;
 #pragma se input "glow.frag" output=walls filter=linear mipmap=linear
 uniform sampler2D walls;
+#pragma se input "controls.frag"
+uniform sampler2D controls;
 
 uniform int frame; // runs since the start
 
 #include "rays.glsl"
 #include "sky.glsl"
+#include "layout.glsl"
+#include "controls.glsl"
 
 out vec4 pixel;
 
@@ -35,22 +39,22 @@ vec3 found(vec2 uv, int n, int way) {
 }
 
 // The light that comes to `at` from between `from` and `from + far`, in cells.
-vec3 ray(vec2 at, vec2 way, float from, float far, out vec3 clear) {
+vec3 ray(vec2 at, vec2 way, float from, float far, bool day, out vec3 clear) {
 	vec2 cells = vec2(textureSize(walls, 0));
-	float stride = far / float(STRIDES);
+	float stride = far / float(STRIDES), air = open(day);
 	float blur = max(log2(stride) - 0.5, 0.0);
 	vec3 light = vec3(0.0);
 	clear = vec3(1.0);
 	for (int i = 0; i < STRIDES; ++i) {
 		vec2 p = (at + way * (from + (float(i) + 0.5) * stride)) / cells;
 		if (any(lessThan(p, vec2(0.0))) || any(greaterThan(p, vec2(1.0)))) {
-			light += clear * sky(way, DAY);
+			light += clear * sky(way, day);
 			clear = vec3(0.0);
 			break;
 		}
-		vec3 dim = textureLod(walls, p, blur).rgb * DENSE + OPEN;
+		vec3 dim = textureLod(walls, p, blur).rgb * DENSE + air;
 		vec3 past = exp(-dim * stride);
-		vec3 gives = textureLod(lamps, p, blur).rgb * GLARE * DENSE + OPEN * sky(way, DAY);
+		vec3 gives = textureLod(lamps, p, blur).rgb * GLARE * DENSE + air * sky(way, day);
 		light += clear * gives / dim * (1.0 - past);
 		clear *= past;
 	}
@@ -100,6 +104,7 @@ vec3 sun(vec2 uv) {
 void main() {
 	ivec2 size = textureSize(farther, 0), at = ivec2(gl_FragCoord.xy);
 	vec2 cells = vec2(textureSize(walls, 0));
+	bool day = readControls().day;
 	int level = LEVELS - 1 - frame % (LEVELS + 1);
 	if (level < 0) {
 		vec2 uv = gl_FragCoord.xy / vec2(size);
@@ -107,7 +112,7 @@ void main() {
 		for (int i = 0; i < 4; ++i) {
 			sum += 0.25 * found(uv, 2, i);
 		}
-		pixel = packLight(DAY ? sum + sun(uv) : sum);
+		pixel = packLight(day ? sum + sun(uv) : sum);
 		return;
 	}
 	int n = 2 << level;
@@ -119,7 +124,7 @@ void main() {
 	float far = near * float(1 << 2 * level);
 	vec2 heading = vec2(cos(angle), sin(angle));
 	vec3 clear;
-	vec3 light = ray(uv * cells, heading, (far - near) / 3.0, far, clear);
+	vec3 light = ray(uv * cells, heading, (far - near) / 3.0, far, day, clear);
 	if (level < LEVELS - 1 && clear.g > 0.01) {
 		light += clear * further(uv, 2 * n, way, uv * cells + heading * (far + (far - near) / 3.0));
 	}

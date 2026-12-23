@@ -20,6 +20,7 @@ const int SLOT = 30; // + 0..5
 const int VIEWS = 40; // + 0..2
 const int SPEEDS = 50; // + 0..2
 const int PULLS = 60; // + 0..1
+const int LIGHTS = 70; // + 0..1
 
 struct Spot {
 	int part;
@@ -87,12 +88,12 @@ bool block(vec2 p, vec2 corner, vec2 size, ivec2 count, int first, inout Spot sp
 	return true;
 }
 
+const vec2 SHEET_SIZE = vec2(376.0, 290.0);
+
 // The lower left corner of the menu's sheet.
 vec2 sheetIn(vec2 screen) {
-	return screen.y >= screen.x ? vec2(12.0, BELOW + 8.0) : vec2(screen.x - BESIDE - 384.0, 20.0);
+	return screen.y >= screen.x ? vec2(12.0, min(BELOW, screen.y - SHEET_SIZE.y - 12.0) + 8.0) : vec2(screen.x - BESIDE - 384.0, 20.0);
 }
-
-const vec2 SHEET_SIZE = vec2(376.0, 236.0);
 
 // The button that folds the toolbox away and back, in the lower right corner.
 bool foldAt(vec2 p, vec2 screen, inout Spot spot) {
@@ -116,7 +117,8 @@ Spot spotAt(vec2 p, vec2 screen, bool menu, bool folded, bool isWhole) {
 		vec2 q = p - sheetIn(screen);
 		if (all(greaterThan(q, vec2(0.0))) && all(lessThan(q, SHEET_SIZE))) {
 			spot = Spot(SHEET, q, SHEET_SIZE);
-			block(q, vec2(88.0, 226.0), vec2(92.0, 52.0), ivec2(3, 1), VIEWS, spot)
+			block(q, vec2(88.0, 280.0), vec2(92.0, 52.0), ivec2(3, 1), VIEWS, spot)
+				|| block(q, vec2(88.0, 226.0), vec2(138.0, 52.0), ivec2(2, 1), LIGHTS, spot)
 				|| block(q, vec2(88.0, 172.0), vec2(92.0, 52.0), ivec2(3, 1), SPEEDS, spot)
 				|| block(q, vec2(88.0, 118.0), vec2(138.0, 52.0), ivec2(2, 1), PULLS, spot)
 				|| block(q, vec2(12.0, 60.0), vec2(176.0, 50.0), ivec2(2, 1), WIPE, spot);

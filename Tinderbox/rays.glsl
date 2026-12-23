@@ -1,9 +1,9 @@
 // How light is kept in a pixel, and how it goes through the world.
 
 const float DENSE = 2.5; // what a wall swallows, a cell
-const float POWER = 5.0; // a lamp lights more than it dazzles
-const float GLARE = 15.0; // the most light a cell gives
-const float BRIGHT = 12.0; // the most light there is at a place
+const float POWER = 8.0; // a lamp lights more than it dazzles
+const float GLARE = 24.0; // the most light a cell gives
+const float BRIGHT = 16.0; // the most light there is at a place
 
 // Less than one step of 8 bits, another for each pixel: it hides the steps.
 float grain8() {

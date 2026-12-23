@@ -56,7 +56,7 @@ vec4 looks(Cell c, ivec2 at, bvec2 open) {
 		rgb *= 1.0 + 0.36 * grain;
 	} else if (isLiquid(body)) {
 		hides = 0.9;
-		rgb *= open.x ? 1.35 : 1.0;
+		rgb *= !open.x ? 1.0 : open.y ? 0.85 : 1.35; // a drop is darker than a surface
 	} else if (isSolid(body)) {
 		rgb *= open.x ? 1.22 : open.y ? 0.8 : 1.0;
 	}

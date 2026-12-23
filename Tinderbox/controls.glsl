@@ -15,6 +15,7 @@ struct Controls {
 	int held; // the part of the screen that is held, NOTHING for none
 	int command;
 	int fingers;
+	bool day; // the light: day or night
 	bool folded, isWhole; // the toolbox is folded; the whole world is seen
 	int turn; // how the display is turned: 0 upright, 1 left, -1 right
 	vec2 pull; // where down is in the world, as long as the sine of the tilt
@@ -41,7 +42,7 @@ vec2 pairAt(int i) {
 Controls readControls() {
 	ivec4 a = stateAt(0), b = stateAt(1), c = stateAt(2), d = stateAt(4);
 	return Controls(a.x, a.y, a.z, float(a.w), b.x > 0, b.y, b.z, b.w > 0, c.x > 0, c.y, c.z, c.w,
-		(d.x & 1) > 0, (d.x & 2) > 0, (d.x >> 2) - 1, pairAt(11) * 2.0 - 1.0, d.y, d.z, d.w > 0, View(pairAt(5) * CELLS, pairAt(6).x * NEAREST));
+		(d.x & 16) > 0, (d.x & 1) > 0, (d.x & 2) > 0, (d.x >> 2 & 3) - 1, pairAt(11) * 2.0 - 1.0, d.y, d.z, d.w > 0, View(pairAt(5) * CELLS, pairAt(6).x * NEAREST));
 }
 
 // Where the finger is now, and where it was a frame before, in cells.

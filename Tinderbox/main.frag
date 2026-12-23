@@ -31,7 +31,6 @@ uniform sampler2D controls;
 #include "labels.glsl"
 #include "icons.glsl"
 #include "rays.glsl"
-#include "sky.glsl"
 #include "shade.glsl"
 
 uniform vec2 resolution; // size of the screen in pixels
@@ -62,7 +61,7 @@ float text(vec2 p, int word, float high) {
 }
 
 // The world, at uv 0..1; beside it the screen is bare.
-vec3 roomAt(vec2 uv, int look) {
+vec3 roomAt(vec2 uv, int look, bool day) {
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThanEqual(uv, vec2(1.0)))) {
 		return PANEL * 0.45;
 	}
@@ -71,7 +70,7 @@ vec3 roomAt(vec2 uv, int look) {
 		return here.rgb;
 	}
 	Cell c = unpack(texelFetch(matter, ivec2(uv * CELLS), 0));
-	return shade(uv, here, shine(c, about(c.id, LOOK)));
+	return shade(uv, here, shine(c, about(c.id, LOOK)), day);
 }
 
 // A piece of a material, made of the same grains as in the room.
@@ -172,21 +171,24 @@ void sheet(inout vec3 rgb, vec2 p, vec2 screen, Controls c) {
 		return;
 	}
 	paint(rgb, PANEL, cover(d));
-	for (int row = 0; row < 3; ++row) { // what the choices lie in
-		paint(rgb, RAISED * 1.12, cover(box(q - vec2(226.0, 200.0 - 54.0 * float(row)), vec2(139.0, 19.0), 10.0)));
+	for (int row = 0; row < 4; ++row) { // what the choices lie in
+		paint(rgb, RAISED * 1.12, cover(box(q - vec2(226.0, 254.0 - 54.0 * float(row)), vec2(139.0, 19.0), 10.0)));
 	}
 	Spot s = spotAt(p, screen, true, false, true);
 	if (s.part >= VIEWS && s.part < SPEEDS) {
 		choice(rgb, s, VIEW + 1 + s.part - VIEWS, c.look == s.part - VIEWS);
 	} else if (s.part >= SPEEDS && s.part < PULLS) {
 		choice(rgb, s, SPEED + 1 + s.part - SPEEDS, c.speed == s.part - SPEEDS);
+	} else if (s.part >= LIGHTS) {
+		choice(rgb, s, LIGHT + 1 + s.part - LIGHTS, c.day == s.part > LIGHTS);
 	} else if (s.part >= PULLS) {
 		choice(rgb, s, GRAVITY + 1 + s.part - PULLS, c.tilts == s.part > PULLS);
 	} else if (s.part == WIPE || s.part == AGAIN) {
 		paint(rgb, RAISED * 1.12, cover(box(s.at, s.size * 0.5 - vec2(4.0, 4.0), 10.0)));
 		paint(rgb, TEXT, text(s.at, s.part == WIPE ? CLEAR : DEMO, 9.4));
 	}
-	paint(rgb, QUIET, text(q - vec2(46.0, 200.0), VIEW, 9.4));
+	paint(rgb, QUIET, text(q - vec2(46.0, 254.0), VIEW, 9.4));
+	paint(rgb, QUIET, text(q - vec2(46.0, 200.0), LIGHT, 9.4));
 	paint(rgb, QUIET, text(q - vec2(46.0, 146.0), SPEED, 9.4));
 	paint(rgb, QUIET, text(q - vec2(46.0, 92.0), GRAVITY, 9.4));
 }
@@ -222,7 +224,7 @@ void main() {
 	Spot s = spotAt(p, screen, false, c.folded, c.isWhole);
 	vec3 rgb = PANEL;
 	if (s.part == ROOM || s.part == WHOLE || c.folded) {
-		rgb = roomAt(toCells(c.view, screen, p) / CELLS, c.look);
+		rgb = roomAt(toCells(c.view, screen, p) / CELLS, c.look, c.day);
 		found(rgb, p - vec2(12.0, screen.y - 58.0));
 		if (c.hand == WAITS || c.hand == STROKES) {
 			float ring = distance(p, fromCells(c.view, screen, strokeOf().xy)) - c.size;
