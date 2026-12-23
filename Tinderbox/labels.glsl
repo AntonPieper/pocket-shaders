@@ -1,5 +1,5 @@
 // The words of the toolbox and the menu, by their numbers in words.frag.
-const int GROUPS = 100, VIEW = 110, SPEED = 114, GRAVITY = 118, CLEAR = 121, DEMO = 122, DIGITS = 124, MINUS = 134, CELSIUS = 135, LIGHT = 136;
+const int GROUPS = 100, VIEW = 110, SPEED = 114, GRAVITY = 118, CLEAR = 121, DEMO = 122, NEW_CAVES = 123, DIGITS = 124, MINUS = 134, CELSIUS = 135, LIGHT = 136, SWITCH_IS = 139;
 
 ivec4[3] label(int id) {
 	ivec4 no = ivec4(0);
@@ -29,7 +29,11 @@ ivec4[3] label(int id) {
 	case LIGHT + 2: return ivec4[3](ivec4(_D, _a, _y, 0), no, no);
 	case CLEAR: return ivec4[3](ivec4(_C, _l, _e, _a), ivec4(_r, 0, 0, 0), no);
 	case DEMO: return ivec4[3](ivec4(_D, _e, _m, _o), no, no);
+	case NEW_CAVES: return ivec4[3](ivec4(_C, _a, _v, _e), ivec4(_s, 0, 0, 0), no);
 	case MINUS: return ivec4[3](ivec4(_MINUS, 0, 0, 0), no, no);
+	case SWITCH_IS: return ivec4[3](ivec4(_S, _w, _i, _t), ivec4(_c, _h, _COLON, 0), no);
+	case SWITCH_IS + 1: return ivec4[3](ivec4(_o, _p, _e, _n), no, no);
+	case SWITCH_IS + 2: return ivec4[3](ivec4(_c, _l, _o, _s), ivec4(_e, _d, 0, 0), no);
 	case CELSIUS: return ivec4[3](ivec4(_DEGREE, _C, 0, 0), no, no);
 	}
 	return ivec4[3](ivec4(id >= DIGITS && id < DIGITS + 10 ? _0 + id - DIGITS : 0, 0, 0, 0), no, no);

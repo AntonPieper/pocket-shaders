@@ -20,6 +20,10 @@ uniform sampler2D table;
 uniform sampler2D pairs;
 #pragma se input "controls.frag"
 uniform sampler2D controls;
+#pragma se input "caves.frag"
+uniform sampler2D dug; // the caves, in the run that asks for them
+#pragma se input "caves.frag" output=way
+uniform sampler2D dugWays;
 
 uniform int frame; // runs since the start
 
@@ -47,20 +51,20 @@ Cell cellAt(ivec2 at) {
 	return unpack(texelFetch(cells, at, 0), texelFetch(ways, at, 0));
 }
 
-// A new cell of a material, as hot as it is by nature. A spring keeps in its
-// shade and data what it gives.
-Cell fresh(int id, float luck) {
-	return Cell(id, kindOf(id), two(about(id, START).xy), 0, id == SPRING ? 0 : int(luck * 16.0), vec2(0.0), 0.0);
-}
-
+#include "fresh.glsl"
 #include "move.glsl"
+#include "switch.glsl"
+#include "spread.glsl"
 #include "react.glsl"
 #include "draw.glsl"
 #include "scene.glsl"
 
 Cell next(ivec2 at, Controls c) {
 	int run = frame % RUNS;
-	if (frame == 0 || run == 0 && c.command == BEGIN) {
+	if (frame == 0 || run == 0 && c.command == CAVES) {
+		return unpack(texelFetch(dug, at, 0), texelFetch(dugWays, at, 0));
+	}
+	if (run == 0 && c.command == BEGIN) {
 		return scene(at);
 	}
 	if (run == 0 && c.command == EMPTY) {
@@ -93,6 +97,9 @@ void main() {
 	ivec2 at = ivec2(gl_FragCoord.xy);
 	Controls c = readControls();
 	Cell cell = next(at, c);
+	if (cell.id == SWITCH) { // also while paused
+		cell = spread(at, cell);
+	}
 	if (frame % RUNS == 0) {
 		cell = draw(at, cell, c);
 	}

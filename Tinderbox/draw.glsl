@@ -8,6 +8,9 @@ float toLine(vec2 p, vec2 a, vec2 b) {
 Cell draw(ivec2 at, Cell here, Controls c) {
 	vec4 stroke = strokeOf();
 	float reach = max(reachOf(c), stroke.xy == stroke.zw ? 0.0 : 0.5); // a line has no gaps
+	if (c.hand == SWITCHES && here.id == SWITCH && at == ivec2(floor(stroke.xy))) {
+		return operated(here);
+	}
 	bool touched = (c.hand == STROKES || c.hand == LEAVES) && !c.over
 		&& (toLine(vec2(at) + 0.5, stroke.xy, stroke.zw) < reach || at == ivec2(floor(stroke.xy)));
 	if (!touched || c.tool == INSPECTS || c.tool == DRAWS && c.material == BLOW) { // air.frag blows

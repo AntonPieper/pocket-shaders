@@ -198,7 +198,8 @@ Material material(int id) {
 
 	// Life
 	case SEED: name(ivec4(_S, _e, _e, _d)); look(0xc7a86b); body(POWDER, 102.0, 0.9); heat(0.008, 1.5); above(600.0, 0.002, CHARCOAL, METHANE, 2); burns(540.0, 0.45, 1300.0, 48, SMOKE, SMOKE); m.like = PLANT; break;
-	case PLANT: name(ivec4(_P, _l, _a, _n), ivec4(_t, 0, 0, 0)); look(0x4f9e4b); body(SOLID, 84.0, 1.0); heat(0.013, 3.0); above(600.0, 0.002, CHARCOAL, STEAM, 2); below(265.0, 0.002, SAWDUST); burns(560.0, 0.3, 1300.0, 80, SMOKE, SMOKE); breaks(0.12, SAWDUST); break;
+	// Hardy wood freezes to death only at about 233 K, the limit of supercooled water.
+	case PLANT: name(ivec4(_P, _l, _a, _n), ivec4(_t, 0, 0, 0)); look(0x4f9e4b); body(SOLID, 84.0, 1.0); heat(0.013, 3.0); above(600.0, 0.002, CHARCOAL, STEAM, 2); below(233.0, 0.002, SAWDUST); burns(560.0, 0.3, 1300.0, 80, SMOKE, SMOKE); breaks(0.12, SAWDUST); break;
 	case ALGAE: name(ivec4(_A, _l, _g, _a), ivec4(_e, 0, 0, 0)); look(0x3c8a5a); body(LIQUID, 101.0, 0.3); m.mixes = true; heat(0.037, 4.0); above(330.0, 0.02, WATER, SOIL, 5); below(271.0, 64.0, ICE, SOIL, 5); break;
 	case YEAST: name(ivec4(_Y, _e, _a, _s), ivec4(_t, 0, 0, 0)); look(0xd8c69a); body(POWDER, 104.0, 0.6); m.mixes = true; heat(0.032, 3.0); above(330.0, 0.02, SOIL); m.like = PLANT; break;
 	case FUNGUS: name(ivec4(_F, _u, _n, _g), ivec4(_u, _s, 0, 0)); look(0xb98fa6); body(SOLID, 90.0, 1.0); heat(0.028, 3.0); above(330.0, 0.02, SOIL); breaks(0.1, SOIL); m.like = PLANT; break;

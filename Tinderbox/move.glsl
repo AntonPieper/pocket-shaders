@@ -7,16 +7,7 @@
 // ends look at the same cells and come to the same result, so nothing is
 // ever made or lost.
 
-const float PULL = 0.1; // the weight, in cells a frame, faster every frame
-
 ivec2 down; // the way that is most downwards, for all cells
-
-// The hotter a gas, the lighter. The vapour of a metal is a gas too. In whole
-// numbers, so that all who compare two cells find the same.
-float weightOf(Cell c) {
-	vec4 body = about(c.id, BODY);
-	return c.kind == GAS ? float((isGas(body) ? whole(body.y) : 20) * 293 * 64 / max(c.heat, 60)) / 16320.0 : max(body.y, body.w);
-}
 
 float runny(Cell c) {
 	return about(c.id, BODY).z;
