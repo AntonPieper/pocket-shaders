@@ -173,7 +173,7 @@ Material material(int id) {
 	case PLASTIQUE: name(ivec4(_P, _l, _a, _s), ivec4(_t, _i, _q, _u), ivec4(_e, 0, 0, 0)); look(0xd9cfae); body(SOLID, 121.0, 1.0); heat(0.011, 1.9); burns(520.0, 0.3, 1300.0, 128, CO2, CO2); breaks(0.5, BLAST); break;
 	case NITRO: name(ivec4(_N, _i, _t, _r), ivec4(_o, 0, 0, 0)); look(0xd6d27a); body(LIQUID, 121.0, 0.8); heat(0.024, 2.4); above(491.0, 1.0, BLAST); gains(2800.0, 3200.0); breaks(0.05, BLAST); break;
 	case FIREWORK: name(ivec4(_F, _i, _r, _e), ivec4(_w, _o, _r, _k)); look(0x7a4fc2); body(SOLID, 121.0, 1.0); heat(0.05, 1.6); above(600.0, 0.1, BLAST, FLAME, 2); gains(1500.0, 2300.0); break;
-	case FUSE: name(ivec4(_F, _u, _s, _e)); look(0xb99b78); body(SOLID, 95.0, 1.0); heat(0.05, 1.0); above(480.0, 0.02, FLAME, ASH, 8); gains(900.0, 1300.0); break;
+	case FUSE: name(ivec4(_F, _u, _s, _e)); look(0xb99b78); body(SOLID, 95.0, 1.0); heat(0.014, 1.0); above(480.0, 0.02, FLAME, ASH, 8); gains(900.0, 1300.0); break;
 	case DETONATOR: name(ivec4(_D, _e, _t, _o), ivec4(_n, _a, _t, _o), ivec4(_r, 0, 0, 0)); look(0xd98a2b); body(SOLID, 131.0, 1.0); heat(0.034, 2.0); above(450.0, 1.0, BLAST); gains(2500.0, 3000.0); breaks(0.15, BLAST); wire(0.0, 300.0); break;
 
 	// Power

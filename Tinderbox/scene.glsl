@@ -28,10 +28,11 @@ Cell scene(ivec2 at) {
 	vec4 dice = roll(at, 1);
 	int id = AIR;
 
-	// The kettle: glass on a heater, a battery under it.
+	// The kettle: glass with a bottom of steel on a heater, a battery under it.
 	vec2 k = p - vec2(0.27 * size.x, 0.0);
 	if (inside(k, vec2(-56.0, 46.0), vec2(56.0, 130.0))) id = GLASS;
 	if (inside(k, vec2(-50.0, 52.0), vec2(50.0, 131.0))) id = k.y < 104.0 ? WATER : AIR;
+	if (inside(k, vec2(-50.0, 46.0), vec2(50.0, 52.0))) id = STEEL;
 	if (inside(k, vec2(-46.0, 36.0), vec2(46.0, 46.0))) id = HEATER;
 	if (inside(k, vec2(-56.0, 0.0), vec2(-46.0, 46.0)) || inside(k, vec2(46.0, 0.0), vec2(56.0, 46.0))) id = STONE;
 	if (inside(k, vec2(-20.0, 0.0), vec2(20.0, 22.0))) id = BATTERY;
@@ -77,6 +78,6 @@ Cell scene(ivec2 at) {
 	Cell cell = fresh(id, dice.y);
 	if (id == SPRING) cell.data = WATER;
 	if (isFuse && distance(d, vec2(20.0, 52.0)) < 4.0) cell.heat = 700;
-	if (id == WATER && k.x < 60.0) cell.heat = 350; // the kettle is nearly there
+	if (id == WATER && k.x < 60.0) cell.heat = 372; // the kettle is nearly there
 	return cell;
 }
