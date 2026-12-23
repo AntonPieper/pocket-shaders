@@ -30,20 +30,23 @@ void burning(int fuel, int air) {
 }
 
 // The rule for a and b, in this order.
-bool finds(int a, int b) {
+void finds(int a, int b) {
 	pair = ivec2(a, b);
 	rules();
 	burning(a, b);
-	return r.isKnown;
 }
 
 void main() {
 	int me = int(gl_FragCoord.x) % 100, other = int(gl_FragCoord.y);
 	int like = material(me).like, others = material(other).like;
+	// First the two themselves, then what they are like. A loop, so that the
+	// rules are compiled once and not six times.
+	ivec2 asks[6] = ivec2[6](ivec2(me, other), ivec2(other, me), ivec2(like, other), ivec2(me, others), ivec2(other, like), ivec2(others, me));
+	bool isFirst = false;
 	r.isKnown = false;
-	bool isFirst = finds(me, other) || !finds(other, me) && (finds(like, other) || finds(me, others));
-	if (!r.isKnown) {
-		finds(other, like) || finds(others, me);
+	for (int i = 0; i < 6 && !r.isKnown; ++i) {
+		isFirst = i == 0 || i == 2 || i == 3;
+		finds(asks[i].x, asks[i].y);
 	}
 	if (!r.isKnown) {
 		pixel = vec4(0.0);
