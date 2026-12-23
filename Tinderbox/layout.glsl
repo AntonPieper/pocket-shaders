@@ -15,11 +15,12 @@ const float NEAREST = 20.0; // units to a cell, when one is closest
 // The parts one can touch; those with a + come in several, one after
 // the other.
 const int NOTHING = 0, ROOM = 1, ERASE = 2, INSPECT = 3, SIZE = 4, STEP = 5, PAUSE = 6, MENU = 7, FOLD = 8, SHEET = 9, WIPE = 10, AGAIN = 11, WHOLE = 12;
-const int TAB = 20; // + 0..5
-const int SLOT = 30; // + 0..5
+const int ROW = 13, BAR = 14; // the tiles and the groups, while a finger slides them
 const int VIEWS = 40; // + 0..2
 const int SPEEDS = 50; // + 0..2
 const int PULLS = 60; // + 0..1
+const int GROUP = 100; // + 0..9
+const int SLOT = 110; // + 0..96
 
 struct Spot {
 	int part;
@@ -87,6 +88,74 @@ bool block(vec2 p, vec2 corner, vec2 size, ivec2 count, int first, inout Spot sp
 	return true;
 }
 
+// All materials lie in one long row, or sideways in two lines, in ten groups.
+// The first is the last eight used; then come the materials from 1 on, as
+// materials.glsl has them. So the place of a material is its number + 7.
+const int MARKS = 10, RECENT = 8;
+const int FIRST[11] = int[11](0, 8, 25, 36, 45, 57, 66, 75, 83, 89, 97); // the place each group starts with
+const vec2 TILE = vec2(72.0, 76.0), MARK = vec2(64.0, 44.0); // a material, the name of a group
+const float RIM = 8.0; // free before the first tile and after the last
+
+int linesIn(vec2 screen) {
+	return screen.y >= screen.x ? 1 : 2;
+}
+
+// How wide a group is, in tiles. Each starts with a new column.
+int columns(int group, int lines) {
+	return (FIRST[group + 1] - FIRST[group] + lines - 1) / lines;
+}
+
+// Where a group starts in the row; the one after the last is the row's end.
+float startOf(int group, int lines) {
+	int n = 0;
+	for (int i = 0; i < group; ++i) {
+		n += columns(i, lines);
+	}
+	return float(n) * TILE.x;
+}
+
+// In which group x of the row lies, and with the fraction how far in it.
+float groupAt(float x, int lines) {
+	int i = 0;
+	while (i < MARKS - 1 && x >= startOf(i + 1, lines)) {
+		++i;
+	}
+	float start = startOf(i, lines);
+	return float(i) + clamp((x - start) / (startOf(i + 1, lines) - start), 0.0, 0.99);
+}
+
+// The left end and the width of what one sees of the row.
+vec2 windowIn(vec2 screen) {
+	return screen.y >= screen.x ? vec2(0.0, screen.x) : vec2(screen.x - BESIDE, BESIDE);
+}
+
+// The group one is at, when the row is moved by `row`.
+float shownGroup(float row, vec2 screen) {
+	return groupAt(row + 0.35 * windowIn(screen).y, linesIn(screen));
+}
+
+// How far the names of the groups are moved: they follow the row.
+float barOf(float row, vec2 screen) {
+	float wide = windowIn(screen).y;
+	return clamp(shownGroup(row, screen) * MARK.x - 0.5 * wide, 0.0, float(MARKS) * MARK.x - wide);
+}
+
+// The tile at p, with the upper edge of the row at `top`.
+bool tileAt(vec2 p, vec2 screen, float row, float top, inout Spot spot) {
+	int lines = linesIn(screen);
+	float x = p.x - windowIn(screen).x + row;
+	int group = int(groupAt(x, lines));
+	Spot s;
+	if (!block(vec2(x, p.y), vec2(startOf(group, lines), top), TILE, ivec2(columns(group, lines), lines), 0, s)) {
+		return false;
+	}
+	int wide = columns(group, lines), place = FIRST[group] + s.part % wide * lines + s.part / wide; // down, then right
+	if (place < FIRST[group + 1]) {
+		spot = Spot(SLOT + place, s.at, s.size);
+	}
+	return true;
+}
+
 // The lower left corner of the menu's sheet.
 vec2 sheetIn(vec2 screen) {
 	return screen.y >= screen.x ? vec2(12.0, BELOW + 8.0) : vec2(screen.x - BESIDE - 384.0, 20.0);
@@ -103,7 +172,7 @@ bool foldAt(vec2 p, vec2 screen, inout Spot spot) {
 
 // What is at p of the screen. The button that shows the whole world is there
 // only while one does not see it, below the app's line.
-Spot spotAt(vec2 p, vec2 screen, bool menu, bool folded, bool isWhole) {
+Spot spotAt(vec2 p, vec2 screen, float row, bool menu, bool folded, bool isWhole) {
 	Spot spot = Spot(ROOM, vec2(0.0), vec2(0.0));
 	if (!isWhole) {
 		block(p, vec2((folded ? screen.x : freeIn(screen).z) - 60.0, screen.y - 40.0), vec2(48.0), ivec2(1), WHOLE, spot);
@@ -131,17 +200,17 @@ Spot spotAt(vec2 p, vec2 screen, bool menu, bool folded, bool isWhole) {
 	if (foldAt(p, screen, spot)) {
 		return spot;
 	}
+	vec2 names = vec2(windowIn(screen).x - barOf(row, screen), upright ? 202.0 : 372.0);
+	if (block(p, names, MARK, ivec2(MARKS, 1), GROUP, spot) || tileAt(p, screen, row, names.y - 46.0, spot)) {
+		return spot;
+	}
 	if (upright) {
-		block(p, vec2(8.0, 202.0), vec2(64.0, 44.0), ivec2(6, 1), TAB, spot)
-			|| block(p, vec2(8.0, 156.0), vec2(64.0, 76.0), ivec2(6, 1), SLOT, spot)
-			|| block(p, vec2(8.0, 74.0), vec2(46.0, 50.0), ivec2(2, 1), ERASE, spot)
+		block(p, vec2(8.0, 74.0), vec2(46.0, 50.0), ivec2(2, 1), ERASE, spot)
 			|| block(p, vec2(100.0, 74.0), vec2(108.0, 50.0), ivec2(1), SIZE, spot)
 			|| block(p, vec2(208.0, 74.0), vec2(46.0, 50.0), ivec2(3, 1), STEP, spot);
 	} else {
 		float left = screen.x - BESIDE + 8.0;
-		block(p, vec2(left, 380.0), vec2(80.0, 44.0), ivec2(3, 2), TAB, spot)
-			|| block(p, vec2(left, 288.0), vec2(80.0, 76.0), ivec2(3, 2), SLOT, spot)
-			|| block(p, vec2(left, 130.0), vec2(192.0, 48.0), ivec2(1), SIZE, spot)
+		block(p, vec2(left, 130.0), vec2(192.0, 48.0), ivec2(1), SIZE, spot)
 			|| block(p, vec2(left + 192.0, 130.0), vec2(48.0, 48.0), ivec2(1), MENU, spot)
 			|| block(p, vec2(left, 78.0), vec2(48.0, 50.0), ivec2(2, 1), ERASE, spot)
 			|| block(p, vec2(left + 96.0, 78.0), vec2(48.0, 50.0), ivec2(2, 1), STEP, spot);

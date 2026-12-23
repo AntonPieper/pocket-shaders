@@ -38,6 +38,9 @@ float icon(int part, vec2 p, bool paused) {
 		vec2 q = 8.0 - abs(p);
 		return min(edge(q, vec2(0.0), vec2(5.0, 0.0)), edge(q, vec2(0.0), vec2(0.0, 5.0))) - STROKE;
 	}
+	if (part == GROUP) { // a clock: what was used last
+		return min(abs(length(p) - 8.0), min(edge(p, vec2(0.0), vec2(0.0, 4.8)), edge(p, vec2(0.0), vec2(3.4, -2.0)))) - STROKE;
+	}
 	// The menu: two sliders.
 	vec2 q = p.y > 0.0 ? p - vec2(0.0, 4.5) : -p - vec2(0.0, 4.5);
 	float knob = length(q - vec2(3.5, 0.0));

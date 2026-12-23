@@ -4,7 +4,7 @@ precision highp int;
 
 // The memory of the toolbox: what is chosen and what the fingers do, a
 // few pixels that this file hands on to itself from frame to frame.
-#pragma se target size=12x1 fps=60
+#pragma se target size=17x1 fps=60
 
 #pragma se input "controls.frag" frame=previous
 uniform sampler2D controls;
@@ -15,7 +15,7 @@ uniform sampler2D shape; // a quarter the width and height of the screen
 
 #include "layout.glsl"
 #include "controls.glsl"
-#include "cell.glsl"
+#include "materials.glsl"
 
 uniform vec2 resolution; // size of this picture
 uniform int frame;
@@ -34,17 +34,12 @@ int among(int part, int first, int count) {
 void press(inout Controls c, int part) {
 	bool wasOpen = c.menu;
 	c.held = part;
-	c.menu = wasOpen && part >= SHEET && !(part >= TAB && part < VIEWS);
+	c.menu = wasOpen && part >= SHEET && part < GROUP;
 	if (wasOpen && part == ROOM) {
 		c.held = SHEET; // a touch beside the menu only closes it
 	}
 	int i;
-	if ((i = among(part, TAB, 6)) >= 0) {
-		c.tab = i;
-	} else if ((i = among(part, SLOT, 6)) >= 0) {
-		c.material = 1 + c.tab * 6 + i;
-		c.tool = DRAWS;
-	} else if ((i = among(part, VIEWS, 3)) >= 0) {
+	if ((i = among(part, VIEWS, 3)) >= 0) {
 		c.look = i;
 	} else if ((i = among(part, SPEEDS, 3)) >= 0) {
 		c.speed = i;
@@ -68,6 +63,72 @@ void press(inout Controls c, int part) {
 	} else if (part == WIPE || part == AGAIN) {
 		c.command = part == WIPE ? EMPTY : BEGIN;
 		c.menu = false;
+	}
+}
+
+// The row of materials: a finger slides it, and let go it runs on and slows.
+// What is under the finger is chosen only as it leaves, if it did not slide.
+struct Row {
+	float at, runs; // how far it is moved, and how fast, in units a frame
+	float grip; // where the finger was
+	int last[RECENT]; // the materials used last
+};
+
+const float KEEPS = 0.951; // of its speed, each frame: in a third of a second it slows to a third
+const float SLIDES = 8.0; // units a finger moves before it slides the row
+
+void choose(inout Controls c, inout Row row, int place) {
+	c.material = materialAt(place);
+	c.tool = DRAWS;
+	if (place < RECENT) { // these stay where they are, or they would jump under the finger
+		return;
+	}
+	int i = 0;
+	while (i < RECENT - 1 && row.last[i] != c.material) {
+		++i;
+	}
+	for (; i > 0; --i) {
+		row.last[i] = row.last[i - 1];
+	}
+	row.last[0] = c.material;
+}
+
+void slide(inout Controls c, inout Row row, float finger, vec2 screen) {
+	int lines = linesIn(screen);
+	if (lines != c.lines) { // the display turned: the same group
+		row.at = startOf(int(groupAt(row.at + 0.35 * TILE.x * 5.0 / float(c.lines), c.lines)), lines) - RIM;
+		c.lines = lines;
+	}
+	float end = startOf(MARKS, lines) + RIM - windowIn(screen).y;
+	if (mouse.w > 0.0 && c.held >= GROUP) {
+		if (abs(row.runs) > 0.5) {
+			c.held = ROW; // a touch on a running row only stops it
+		}
+		row.runs = 0.0;
+		row.grip = finger;
+	} else if (pointerCount == 0 && c.held >= SLOT) {
+		choose(c, row, c.held - SLOT);
+	} else if (pointerCount == 0 && c.held >= GROUP) {
+		// All it will run is speed / (1 - KEEPS), so it comes to rest just there.
+		row.runs = (min(startOf(c.held - GROUP, lines) - RIM, end) - row.at) * (1.0 - KEEPS);
+	} else if (c.held >= GROUP && abs(finger - row.grip) > SLIDES) {
+		c.held = c.held >= SLOT ? ROW : BAR;
+		row.grip = finger;
+	}
+	float inside = clamp(row.at, -RIM, end);
+	if (pointerCount > 0 && (c.held == ROW || c.held == BAR)) {
+		float way = row.grip - finger;
+		if (c.held == BAR) {
+			way *= startOf(MARKS, lines) / (float(MARKS) * MARK.x); // from end to end, as the row
+		}
+		way *= row.at == inside ? 1.0 : 0.4; // past the ends it goes heavily
+		row.at += way;
+		row.runs = mix(row.runs, way, 0.4);
+		row.grip = finger;
+	} else {
+		row.at = mix(row.at, inside, 0.2) + row.runs;
+		row.runs *= row.at == clamp(row.at, -RIM, end) ? KEEPS : 0.6;
+		row.runs = abs(row.runs) < 0.01 ? 0.0 : row.runs;
 	}
 }
 
@@ -100,7 +161,7 @@ vec2 fingerAt(int k, vec2 screen) {
 }
 
 int partAt(vec2 p, vec2 screen, Controls c) {
-	return spotAt(p, screen, c.menu, c.folded, c.isWhole).part;
+	return spotAt(p, screen, rowAt(), c.menu, c.folded, c.isWhole).part;
 }
 
 void main() {
@@ -108,11 +169,14 @@ void main() {
 	Controls c = readControls();
 	vec2 pixels = vec2(textureSize(shape, 0)), screen = screenIn(pixels);
 	vec4 stroke = strokeOf();
+	Row row = Row(rowAt(), numberAt(13), numberAt(14), int[RECENT](materialAt(0), materialAt(1), materialAt(2), materialAt(3),
+		materialAt(4), materialAt(5), materialAt(6), materialAt(7)));
 	vec2 grips[2] = vec2[2](pairAt(9) * CELLS, pairAt(10) * CELLS);
 	if (frame == 0) {
 		// A nearly square screen has no room for both: it starts folded.
 		bool square = max(pixels.x, pixels.y) < 1.2 * min(pixels.x, pixels.y);
-		c = Controls(1, 0, DRAWS, 12.0, false, NORMAL, 2, false, false, NOTHING, 0, 0, square, false, 0, vec2(0.0, -1.0), RESTS, 0, false,
+		row = Row(-RIM, 0.0, 0.0, int[RECENT](SAND, WATER, WOOD, FLAME, TNT, COPPER, BATTERY, LAMP));
+		c = Controls(SAND, linesIn(screen), DRAWS, 12.0, false, NORMAL, 2, false, false, NOTHING, 0, 0, square, false, 0, vec2(0.0, -1.0), RESTS, 0, false,
 			View(vec2(0.5 * CELLS.x, 0.0), scaleOf(screen, false)));
 	}
 	c.turn = turnOf(pixels, c.turn);
@@ -127,7 +191,9 @@ void main() {
 		c.hand = c.held == ROOM ? WAITS : RESTS;
 		c.waited = 0;
 		stroke = toCells(c.view, screen, finger).xyxy;
-	} else if (pointerCount == 0) {
+	}
+	slide(c, row, finger.x, screen);
+	if (mouse.w <= 0.0 && pointerCount == 0) {
 		c.held = NOTHING;
 		c.hand = c.hand == WAITS ? LEAVES : RESTS; // a tap was too short to be anything but a dot
 	}
@@ -180,7 +246,7 @@ void main() {
 
 	ivec4 state;
 	switch (i) {
-	case 0: state = ivec4(c.material, c.tab, c.tool, c.size); break;
+	case 0: state = ivec4(c.material, c.lines, c.tool, c.size); break;
 	case 1: state = ivec4(c.paused, c.look, c.speed, c.tilts); break;
 	case 2: state = ivec4(c.menu, c.held, c.command, c.fingers); break;
 	case 3: state = found; break;
@@ -192,6 +258,11 @@ void main() {
 	case 9: state = stateOf(grips[0] / CELLS); break;
 	case 10: state = stateOf(grips[1] / CELLS); break;
 	case 11: state = stateOf(c.pull * 0.5 + 0.5); break;
+	case 12: state = bytesOf(row.at); break;
+	case 13: state = bytesOf(row.runs); break;
+	case 14: state = bytesOf(row.grip); break;
+	case 15: state = ivec4(row.last[0], row.last[1], row.last[2], row.last[3]); break;
+	case 16: state = ivec4(row.last[4], row.last[5], row.last[6], row.last[7]); break;
 	}
 	pixel = vec4(state) / 255.0;
 }

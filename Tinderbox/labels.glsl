@@ -1,15 +1,18 @@
 // The words of the toolbox and the menu, by their numbers in words.frag.
-const int GROUPS = 64, VIEW = 70, SPEED = 74, GRAVITY = 78, CLEAR = 81, DEMO = 82, DIGITS = 84, MINUS = 94, CELSIUS = 95;
+const int GROUPS = 100, VIEW = 110, SPEED = 114, GRAVITY = 118, CLEAR = 121, DEMO = 122, DIGITS = 124, MINUS = 134, CELSIUS = 135;
 
 ivec4[3] label(int id) {
 	ivec4 no = ivec4(0);
 	switch (id) {
-	case GROUPS: return ivec4[3](ivec4(_P, _o, _w, _d), ivec4(_e, _r, _s, 0), no);
-	case GROUPS + 1: return ivec4[3](ivec4(_L, _i, _q, _u), ivec4(_i, _d, _s, 0), no);
-	case GROUPS + 2: return ivec4[3](ivec4(_G, _a, _s, _e), ivec4(_s, 0, 0, 0), no);
-	case GROUPS + 3: return ivec4[3](ivec4(_S, _o, _l, _i), ivec4(_d, _s, 0, 0), no);
-	case GROUPS + 4: return ivec4[3](ivec4(_P, _o, _w, _e), ivec4(_r, 0, 0, 0), no);
-	case GROUPS + 5: return ivec4[3](ivec4(_E, _x, _t, _r), ivec4(_a, _s, 0, 0), no);
+	case GROUPS + 1: return ivec4[3](ivec4(_P, _o, _w, _d), ivec4(_e, _r, _s, 0), no);
+	case GROUPS + 2: return ivec4[3](ivec4(_L, _i, _q, _u), ivec4(_i, _d, _s, 0), no);
+	case GROUPS + 3: return ivec4[3](ivec4(_G, _a, _s, _e), ivec4(_s, 0, 0, 0), no);
+	case GROUPS + 4: return ivec4[3](ivec4(_S, _o, _l, _i), ivec4(_d, _s, 0, 0), no);
+	case GROUPS + 5: return ivec4[3](ivec4(_M, _e, _t, _a), ivec4(_l, _s, 0, 0), no);
+	case GROUPS + 6: return ivec4[3](ivec4(_B, _l, _a, _s), ivec4(_t, _s, 0, 0), no);
+	case GROUPS + 7: return ivec4[3](ivec4(_P, _o, _w, _e), ivec4(_r, 0, 0, 0), no);
+	case GROUPS + 8: return ivec4[3](ivec4(_L, _i, _f, _e), no, no);
+	case GROUPS + 9: return ivec4[3](ivec4(_T, _o, _o, _l), ivec4(_s, 0, 0, 0), no);
 	case VIEW: return ivec4[3](ivec4(_V, _i, _e, _w), no, no);
 	case VIEW + 1: return ivec4[3](ivec4(_N, _o, _r, _m), ivec4(_a, _l, 0, 0), no);
 	case VIEW + 2: return ivec4[3](ivec4(_H, _e, _a, _t), no, no);

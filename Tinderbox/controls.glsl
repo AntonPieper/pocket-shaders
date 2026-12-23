@@ -6,7 +6,7 @@ const int ONE_STEP = 1, EMPTY = 2, BEGIN = 3; // commands, for a single frame
 const int RESTS = 0, WAITS = 1, STROKES = 2, LEAVES = 3, MOVES = 4; // what the hand does in the room
 
 struct Controls {
-	int material, tab, tool;
+	int material, lines, tool; // lines: of the row of materials
 	float size; // radius of the brush in units of the screen
 	bool paused;
 	int look, speed; // speed: 0 slow, 1 half, 2 full
@@ -31,6 +31,27 @@ ivec4 stateAt(int i) {
 ivec4 stateOf(vec2 p) {
 	ivec2 n = ivec2(clamp(p * 0.5 + 0.25, 0.0, 1.0) * 65535.0 + 0.5);
 	return ivec4(n.x >> 8, n.x & 255, n.y >> 8, n.y & 255);
+}
+
+// A number as the four bytes it is.
+ivec4 bytesOf(float x) {
+	uint n = floatBitsToUint(x);
+	return ivec4(n >> 24, n >> 16 & 255u, n >> 8 & 255u, n & 255u);
+}
+
+float numberAt(int i) {
+	uvec4 s = uvec4(stateAt(i));
+	return uintBitsToFloat(s.x << 24 | s.y << 16 | s.z << 8 | s.w);
+}
+
+// How far the row of materials is moved, in units.
+float rowAt() {
+	return numberAt(12);
+}
+
+// The material at a place of the row.
+int materialAt(int place) {
+	return place < RECENT ? stateAt(15 + place / 4)[place % 4] : place + 1 - RECENT;
 }
 
 vec2 pairAt(int i) {
