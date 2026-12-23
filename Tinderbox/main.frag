@@ -62,12 +62,12 @@ float text(vec2 p, int word, float high) {
 }
 
 // The world, at uv 0..1; beside it the screen is bare.
-vec3 roomAt(vec2 uv, int view) {
+vec3 roomAt(vec2 uv, int look) {
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThanEqual(uv, vec2(1.0)))) {
 		return PANEL * 0.45;
 	}
 	vec4 here = texelFetch(world, ivec2(uv * CELLS), 0);
-	if (view != NORMAL) {
+	if (look != NORMAL) {
 		return here.rgb;
 	}
 	Cell c = unpack(texelFetch(matter, ivec2(uv * CELLS), 0));
@@ -175,9 +175,9 @@ void sheet(inout vec3 rgb, vec2 p, vec2 screen, Controls c) {
 	for (int row = 0; row < 3; ++row) { // what the choices lie in
 		paint(rgb, RAISED * 1.12, cover(box(q - vec2(226.0, 200.0 - 54.0 * float(row)), vec2(139.0, 19.0), 10.0)));
 	}
-	Spot s = spotAt(p, screen, true, false);
+	Spot s = spotAt(p, screen, true, false, true);
 	if (s.part >= VIEWS && s.part < SPEEDS) {
-		choice(rgb, s, VIEW + 1 + s.part - VIEWS, c.view == s.part - VIEWS);
+		choice(rgb, s, VIEW + 1 + s.part - VIEWS, c.look == s.part - VIEWS);
 	} else if (s.part >= SPEEDS && s.part < PULLS) {
 		choice(rgb, s, SPEED + 1 + s.part - SPEEDS, c.speed == s.part - SPEEDS);
 	} else if (s.part >= PULLS) {
@@ -216,25 +216,26 @@ void found(inout vec3 rgb, vec2 p) {
 
 void main() {
 	Controls c = readControls();
-	Frame f = frameOf(resolution, c.turn, c.folded);
-	vec2 p = gl_FragCoord.xy / resolution * f.window;
-	dot_ = f.window.x / resolution.x;
-	float unit = f.span.x / WORLD.x; // a unit of the world on the screen
-	Spot s = spotAt(p, f.window, false, c.folded);
+	vec2 screen = screenIn(resolution);
+	vec2 p = gl_FragCoord.xy / resolution * screen;
+	dot_ = screen.x / resolution.x;
+	Spot s = spotAt(p, screen, false, c.folded, c.isWhole);
 	vec3 rgb = PANEL;
-	if (s.part == ROOM || c.folded) {
-		vec2 uv = toWorld(f, p);
-		rgb = roomAt(uv, c.view);
-		found(rgb, p - vec2(12.0, f.window.y - 58.0));
-		if (c.held == ROOM && c.command == 0) {
-			float ring = distance(p, fromWorld(f, strokeOf(0).xy)) - c.size * unit;
+	if (s.part == ROOM || s.part == WHOLE || c.folded) {
+		rgb = roomAt(toCells(c.view, screen, p) / CELLS, c.look);
+		found(rgb, p - vec2(12.0, screen.y - 58.0));
+		if (c.hand == WAITS || c.hand == STROKES) {
+			float ring = distance(p, fromCells(c.view, screen, strokeOf().xy)) - c.size;
 			paint(rgb, TEXT, 0.6 * cover(abs(ring) - 0.6));
 		}
 		if (c.held == SIZE) {
-			vec2 middle = 0.5 * (f.window.y >= f.window.x ? vec2(f.window.x, f.window.y + BELOW) : vec2(f.window.x - BESIDE, f.window.y));
-			float ring = distance(p, middle) - c.size * unit;
+			vec4 free = freeIn(screen);
+			float ring = distance(p, 0.5 * (free.xy + free.zw)) - c.size;
 			paint(rgb, TEXT, 0.25 * cover(ring) + 0.75 * cover(abs(ring) - 0.8));
 		}
+	}
+	if (s.part == WHOLE) {
+		paint(rgb, PANEL, 0.9 * cover(box(s.at, vec2(21.0), 10.0)));
 	}
 	if (s.part == FOLD) {
 		if (c.folded) {
@@ -253,7 +254,7 @@ void main() {
 		button(rgb, s, c);
 	}
 	if (c.menu) {
-		sheet(rgb, p, f.window, c);
+		sheet(rgb, p, screen, c);
 	}
 	pixel = vec4(rgb, 1.0);
 }

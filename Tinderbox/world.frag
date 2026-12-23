@@ -22,6 +22,7 @@ uniform sampler2D controls;
 #include "table.glsl"
 #include "look.glsl"
 #include "air.glsl"
+#include "layout.glsl"
 #include "controls.glsl"
 
 out vec4 pixel;
@@ -45,7 +46,7 @@ void main() {
 	Cell c = cellAt(at);
 	bvec2 open = bvec2(isGas(about(cellAt(at + ivec2(0, 1)).id, BODY)), isGas(about(cellAt(at - ivec2(0, 1)).id, BODY)));
 	pixel = looks(c, at, open);
-	int view = readControls().view;
+	int view = readControls().look;
 	if (view == SEES_HEAT) {
 		float grey = c.id == AIR || isHaze(c.id) ? 0.0 : 0.05 + 0.2 * dot(min(pixel.rgb, 1.0), vec3(0.3, 0.5, 0.2));
 		pixel = vec4(thermal(float(c.heat)) + grey, 1.0);

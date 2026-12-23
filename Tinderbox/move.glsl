@@ -80,7 +80,7 @@ ivec2 cameFrom(ivec2 at, Cell me, ivec2 way, int stride) {
 	}
 	ivec2 hop = way * stride;
 	// How long a train can be: not the same in every line, or one saw where it ends.
-	int most = 12 + int(12.0 * roll(at * ivec2(abs(way.yx)), frame).x);
+	int most = 8 + int(8.0 * roll(at * ivec2(abs(way.yx)), frame).x);
 	int ahead = 0; // how far before me the train ends
 	if (heads(me, way, stride)) {
 		Cell last = me;
@@ -141,6 +141,13 @@ Cell slide(ivec2 at, ivec2 way) {
 	return c;
 }
 
+// The wind, and in z the pressure of the air there.
+const float WEIGHS = 3.0; // a pressure of the air of 1, as press of a liquid
+vec3 skyAt(ivec2 at) {
+	vec4 sky = isRoom(at) ? texelFetch(air, at / 4, 0) : vec4(0.0);
+	return sky == vec4(0.0) ? vec3(0.0) : vec3(windOf(sky), pressureOf(sky));
+}
+
 // The liquids: where they are squeezed the press rises, and they go from
 // where it is high to where it is low. So a flood spreads, a jet leaves a
 // deep hole faster, and vessels that are connected stand equally high.
@@ -151,7 +158,7 @@ Cell flow(ivec2 at) {
 	}
 	float weight = weightOf(c) * 2.55; // water has 1
 	vec4 press, speed; // right, left, above, below
-	ivec4 kinds;
+	ivec4 kinds; // of the four beside it
 	vec2 all = vec2(0.0);
 	for (int i = 0; i < 4; ++i) {
 		ivec2 way = i < 2 ? ivec2(1 - 2 * i, 0) : ivec2(0, 5 - 2 * i);
@@ -159,7 +166,7 @@ Cell flow(ivec2 at) {
 		kinds[i] = b.kind;
 		// A gap of one cell is not the end of the liquid.
 		bool isEnd = b.kind == GAS && cellAt(at + 2 * way).kind != LIQUID;
-		press[i] = b.kind == LIQUID ? b.press : isEnd ? 0.0 : c.press;
+		press[i] = b.kind == LIQUID ? b.press : isEnd ? WEIGHS * skyAt(at + 2 * way).z : c.press;
 		speed[i] = b.kind >= POWDER ? 0.0 : along(b.kind == LIQUID ? b.speed : c.speed, abs(way));
 		all += b.id == c.id ? b.speed : c.speed;
 	}
@@ -171,13 +178,14 @@ Cell flow(ivec2 at) {
 	c.speed -= 0.25 / weight * vec2(press.x - press.y, press.z - press.w);
 	c.speed *= mix(0.9, 0.995, runny(c)); // what is thick, is slow
 	float fall = along(c, down);
-	int under = cellAt(at + down).kind, over = cellAt(at - down).kind;
+	int to = down.x > 0 ? 0 : down.x < 0 ? 1 : down.y > 0 ? 2 : 3;
+	int under = kinds[to], over = kinds[to ^ 1];
 	if (abs(fall) < 0.2 && under == GAS && over == LIQUID) { // a bubble rises
 		c.speed += vec2(down) * (2.0 * runny(c) - fall);
 	}
 	// The last step of a surface runs off along it, until it falls or meets another.
 	ivec2 side = abs(down.yx);
-	bool right = cellAt(at + side).kind == GAS, left = cellAt(at - side).kind == GAS;
+	bool right = kinds[(to ^ 2) & 2] == GAS, left = kinds[(to ^ 2) & 2 | 1] == GAS;
 	if (over == GAS && under == LIQUID && left != right && roll(at, frame).x < 0.03) {
 		c.speed += vec2(side) * ((right ? 1.5 : -1.5) * runny(c) - along(c, side));
 	}
@@ -186,8 +194,7 @@ Cell flow(ivec2 at) {
 
 // The weight, the wind and what brakes: once a frame. `b` lies below.
 void push(inout Cell c, Cell b, ivec2 at, vec2 pull, vec4 dice) {
-	vec4 sky = texelFetch(air, at / 4, 0);
-	vec2 wind = sky == vec4(0.0) ? vec2(0.0) : 3.0 * windOf(sky);
+	vec2 wind = 3.0 * skyAt(at).xy;
 	float weight = weightOf(c) * 255.0;
 	if (c.kind == GAS) {
 		float lift = 1.6 * (AIR_WEIGHT - weight) / AIR_WEIGHT;
@@ -227,8 +234,11 @@ void land(inout Cell c, Cell b, vec4 dice) {
 
 // When the ground of a heap goes, the whole heap goes with it.
 void follow(inout Cell c, ivec2 at, int stride) {
+	if (c.kind != POWDER) {
+		return;
+	}
 	float more = along(cellAt(at + down * stride), down) - along(c, down);
-	if (c.kind != POWDER || more < 0.05) {
+	if (more < 0.05) {
 		return;
 	}
 	for (int i = 1; i <= stride; ++i) {
