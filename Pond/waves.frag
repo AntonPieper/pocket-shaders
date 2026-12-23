@@ -7,8 +7,9 @@ precision mediump float;
 // The water: a height for every cell. Red and green hold it now, blue
 // and alpha hold it one step ago; from the two follows the next.
 // One step a draw, so fps= is the speed of the waves.
-#pragma se target scale=0.083333 fps=30 initial="first.frag"
-#pragma se input "waves.frag" frame=previous
+#pragma se pass scale=0.083333 fps=30
+#pragma se output initial="first.frag"
+#pragma se input self frame=previous
 uniform sampler2D water;
 
 #include "height.glsl"

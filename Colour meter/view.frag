@@ -6,7 +6,7 @@ precision mediump float;
 
 // The camera's picture, held still while a finger is down: then this
 // pass draws its own picture of the frame before once more.
-#pragma se input "view.frag" frame=previous
+#pragma se input self frame=previous
 uniform sampler2D held;
 uniform samplerExternalOES cameraBack;
 uniform vec2 cameraAddent; // these two turn the picture upright;

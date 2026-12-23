@@ -3,8 +3,9 @@
 // the frame before; every pass may read them.
 //
 //   // state.frag
-//   #pragma se target size=16x1 format=rgba16f
-//   #pragma se input "state.frag" frame=previous
+//   #pragma se pass size=16x1
+//   #pragma se output format=rgba16f
+//   #pragma se input self frame=previous
 //   uniform sampler2D last;
 //   #pragma se input "main.frag" frame=previous   // only for its size
 //   uniform sampler2D screen;

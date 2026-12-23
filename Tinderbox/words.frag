@@ -6,7 +6,7 @@ precision highp int;
 // in 256 x 32 pixels, 20 to the height of a capital. A pixel holds how
 // far the nearest stroke is, so main.frag can draw it sharp at any size.
 // The names of the materials come first, by their numbers.
-#pragma se target size=1280x1024
+#pragma se pass size=1280x1024
 #include "materials.glsl"
 #include "labels.glsl"
 

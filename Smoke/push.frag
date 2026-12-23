@@ -7,7 +7,7 @@ precision mediump float;
 // How fast the air moves after this step, before pressure had its say:
 // it carries its own speed along, warm smoke rises, and a finger drags
 // the air with it. An eighth of the screen is fine enough for air.
-#pragma se target scale=0.125 fps=60
+#pragma se pass scale=0.125 fps=60
 #pragma se input "flow.frag" frame=previous filter=linear
 uniform sampler2D flow;
 #pragma se input "smoke.frag" frame=previous filter=linear

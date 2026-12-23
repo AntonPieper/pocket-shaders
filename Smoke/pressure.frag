@@ -10,8 +10,9 @@ precision mediump float;
 // frame, each run from what the run before left, and the first from the
 // pressure of the frame before, so the next frame goes on from this one.
 // Red and green hold the pressure, blue and alpha the air piling up.
-#pragma se target scale=0.125 fps=60 steps=4 initial="still.frag"
-#pragma se input "pressure.frag" frame=previous
+#pragma se pass scale=0.125 fps=60 steps=4
+#pragma se output initial="still.frag"
+#pragma se input self frame=previous
 uniform sampler2D last;
 #pragma se input "push.frag"
 uniform sampler2D push;

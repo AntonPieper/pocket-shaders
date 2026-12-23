@@ -4,11 +4,11 @@ precision highp int;
 
 // The memory of the toolbox: what is chosen and what the fingers do, a
 // few pixels that this file hands on to itself from frame to frame.
-#pragma se target size=17x1 fps=60
+#pragma se pass size=17x1 fps=60
 
-#pragma se input "controls.frag" frame=previous
+#pragma se input self frame=previous
 uniform sampler2D controls;
-#pragma se input "matter.frag" frame=previous
+#pragma se input "matter.frag" frame=previous output=what
 uniform sampler2D matter;
 #pragma se input "shape.frag"
 uniform sampler2D shape; // a quarter the width and height of the screen

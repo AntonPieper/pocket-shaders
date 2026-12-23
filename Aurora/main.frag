@@ -8,7 +8,7 @@ precision mediump float;
 // and come from curtains.frag at a quarter of the size; scene.frag has what
 // must be sharp but never moves. Only the lake is made here.
 // Change first: GLOW, and SWAY in curtains.frag.
-#pragma se target fps=12
+#pragma se pass fps=12
 #pragma se input "curtains.frag" filter=linear
 uniform sampler2D curtains;
 #pragma se input "scene.frag" filter=linear

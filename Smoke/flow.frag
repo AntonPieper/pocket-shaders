@@ -7,7 +7,8 @@ precision mediump float;
 // The flow: the pushed air, turned aside by the pressure. This is what
 // makes it a fluid. Without this pass, smoke would only be shoved along;
 // with it, it curls.
-#pragma se target scale=0.125 fps=60 initial="still.frag"
+#pragma se pass scale=0.125 fps=60
+#pragma se output initial="still.frag"
 #pragma se input "push.frag"
 uniform sampler2D push;
 #pragma se input "pressure.frag"

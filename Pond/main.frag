@@ -10,7 +10,7 @@ precision mediump float;
 // 3. slopes.frag  how steep it is there, for this file to read;
 // 4. this file    bends the ground by the slope and adds the light.
 // Touch the water. Change first: BEND here, CALM in waves.frag.
-#pragma se target fps=30
+#pragma se pass fps=30
 #pragma se input "ground.frag" filter=linear
 uniform sampler2D pebbles;
 #pragma se input "slopes.frag" filter=linear

@@ -6,7 +6,7 @@ precision mediump float;
 
 // The finger, in a picture of one pixel: where it was in this frame, for
 // the next one to know how far it moved. 0, 0 without a finger.
-#pragma se target size=1x1 fps=60
+#pragma se pass size=1x1 fps=60
 #include "../lib/pack.glsl"
 
 uniform vec2 resolution; // size of this picture: 1, 1

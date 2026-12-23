@@ -6,7 +6,7 @@ precision highp int;
 // neighbour. The left half says when they react and what becomes of the
 // cell, the right half the rest, which is read only when they do. It reads
 // nothing that changes, so the app draws it once.
-#pragma se target size=200x100
+#pragma se pass size=200x100
 #include "materials.glsl"
 #include "rows.glsl"
 #include "rules.glsl"

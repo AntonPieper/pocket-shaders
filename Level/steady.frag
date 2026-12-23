@@ -7,9 +7,9 @@ precision mediump float;
 // What makes the level calm: the mean of gravity over about SETTLE
 // seconds, kept in three pixels, one for each axis. The sensor trembles
 // by a tenth of a degree even on a table; the mean does not.
-#pragma se target size=3x1
+#pragma se pass size=3x1
 // This pass's own picture of the frame before: the mean so far.
-#pragma se input "steady.frag" frame=previous
+#pragma se input self frame=previous
 uniform sampler2D before;
 
 #include "../lib/pack.glsl"

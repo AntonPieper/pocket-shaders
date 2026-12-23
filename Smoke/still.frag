@@ -6,7 +6,7 @@ precision mediump float;
 
 // Still air before the first frame: no speed and no pressure. A picture
 // starts black, and black unpacks to the lowest number, not to 0.
-#pragma se target size=1x1
+#pragma se pass size=1x1
 #include "../lib/pack.glsl"
 
 void main(void) {

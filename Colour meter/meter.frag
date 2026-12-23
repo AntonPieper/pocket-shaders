@@ -9,10 +9,10 @@ precision mediump float;
 // view, kept in three pixels, red, green and blue. A camera's picture
 // trembles, so each frame goes only a part of the way to the new value,
 // and the digits stand still. GLSL ES 3.00 for textureSize.
-#pragma se target size=3x1
+#pragma se pass size=3x1
 #pragma se input "view.frag" filter=linear
 uniform sampler2D view;
-#pragma se input "meter.frag" frame=previous
+#pragma se input self frame=previous
 uniform sampler2D before;
 
 #include "../lib/pack.glsl"

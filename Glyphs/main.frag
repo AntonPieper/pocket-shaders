@@ -8,7 +8,7 @@ precision mediump float;
 // sign, how bright it is and which; this file draws it with a few
 // strokes of its own, no font. A finger lights the signs around it.
 // Change first: COLOUR and ACROSS here, SPEED in columns.frag.
-#pragma se target fps=15
+#pragma se pass fps=15
 // One pixel of this is one sign; read without blending.
 #pragma se input "columns.frag"
 uniform sampler2D columns;

@@ -6,7 +6,7 @@ precision mediump float;
 
 // Where the brightness jumps, a pencil draws an outline. Two rows and
 // two columns around the pixel are compared (Sobel's operator).
-#pragma se target scale=0.5 fps=30
+#pragma se pass scale=0.5 fps=30
 #pragma se input "tone.frag" filter=linear
 uniform sampler2D tone;
 

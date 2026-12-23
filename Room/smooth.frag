@@ -7,7 +7,7 @@ precision highp int;
 // neighbours on the same thing, facing the same way and lit about alike
 // count, so edges and shadows stay. After Dammertz 2010 ("a-trous") and
 // Schied 2017 (SVGF).
-#pragma se target scale=0.5 format=rgba16f steps=4
+#pragma se pass scale=0.5 steps=4
 #pragma se input "light.frag" output=lit
 uniform sampler2D lit;
 #pragma se input "light.frag" output=place
@@ -15,6 +15,7 @@ uniform sampler2D place;
 uniform sampler2D backbuffer; // what the run before drew
 
 uniform int frame; // runs since load, not frames
+#pragma se output format=rgba16f
 out vec4 smoothed;
 
 const float ALIKE = 4.0; // more blurs shadows, less leaves specks

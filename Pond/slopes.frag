@@ -7,7 +7,7 @@ precision mediump float;
 // What the picture needs of the water: red and green, the slope; blue,
 // how much it bulges. Once for each cell here, instead of once for each
 // of its 144 pixels on the screen. 0.5 stands for zero.
-#pragma se target scale=0.083333 fps=30
+#pragma se pass scale=0.083333 fps=30
 #pragma se input "waves.frag"
 uniform sampler2D water;
 

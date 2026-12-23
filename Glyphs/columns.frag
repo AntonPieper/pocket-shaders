@@ -8,7 +8,7 @@ precision mediump float;
 // green: which of 256 signs; blue: 1 at the head of a column. All of it
 // follows from the time, nothing is remembered: that costs less than a
 // second picture, and the first one is already full of signs.
-#pragma se target size=64x64 fps=15
+#pragma se pass size=64x64 fps=15
 
 #include "../lib/noise.glsl"
 
