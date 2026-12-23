@@ -15,7 +15,7 @@ ivec2 down; // the way that is most downwards, for all cells
 // numbers, so that all who compare two cells find the same.
 float weightOf(Cell c) {
 	vec4 body = about(c.id, BODY);
-	return c.kind == GAS ? float((isGas(body) ? whole(body.y) : 20) * 293 * 64 / max(c.heat, 60)) / 16320.0 : body.y;
+	return c.kind == GAS ? float((isGas(body) ? whole(body.y) : 20) * 293 * 64 / max(c.heat, 60)) / 16320.0 : isGas(body) ? 5.0 * body.y : body.y; // a gas that became a liquid
 }
 
 float runny(Cell c) {

@@ -204,7 +204,7 @@ Cell react(ivec2 at, int step_) {
 	// It alone
 	vec4 limits = about(c.id, LIMITS), states = about(c.id, STATES), stress = about(c.id, BREAK);
 	int above = two(limits.xy), below = two(limits.zw), melts = two(states.xy), boils = two(states.zw);
-	if (stress.x > 0.0 && isBroken(at, stress.x, own)) {
+	if (stress.x > 0.0 && c.kind >= kindOf(c.id) && isBroken(at, stress.x, own)) {
 		return become(c, whole(stress.y), stress.z, 1.0, own.w);
 	}
 	if (c.heat > above) {

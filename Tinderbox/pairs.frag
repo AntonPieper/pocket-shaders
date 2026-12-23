@@ -39,13 +39,15 @@ void finds(int a, int b) {
 void main() {
 	int me = int(gl_FragCoord.x) % 100, other = int(gl_FragCoord.y);
 	int like = material(me).like, others = material(other).like;
-	// First the two themselves, then what they are like. A loop, so that the
-	// rules are compiled once and not six times.
-	ivec2 asks[6] = ivec2[6](ivec2(me, other), ivec2(other, me), ivec2(like, other), ivec2(me, others), ivec2(other, like), ivec2(others, me));
+	// First the two themselves, then what they are like. Both ask in the same
+	// order, so that both find the same rule. A loop, so that the rules are
+	// compiled once and not six times.
+	ivec2 it = ivec2(me, like), that = ivec2(other, others), a = me < other ? it : that, b = me < other ? that : it;
+	ivec2 asks[6] = ivec2[6](ivec2(a.x, b.x), ivec2(b.x, a.x), ivec2(a.y, b.x), ivec2(a.x, b.y), ivec2(b.x, a.y), ivec2(b.y, a.x));
 	bool isFirst = false;
 	r.isKnown = false;
 	for (int i = 0; i < 6 && !r.isKnown; ++i) {
-		isFirst = i == 0 || i == 2 || i == 3;
+		isFirst = (i == 0 || i == 2 || i == 3) == (me <= other);
 		finds(asks[i].x, asks[i].y);
 	}
 	if (!r.isKnown) {
