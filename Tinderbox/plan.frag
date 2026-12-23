@@ -80,14 +80,11 @@ Room roomOf(int i, int j) {
 	int stratum = stratumOf(i, j);
 	r.like = likeOf(i, j, stratum);
 	// Hot air goes from a room with lava to the next and up: there nothing lies that burns, melts or boils.
-	// A lamp is warm: none where ice is near.
-	bool isCalm = true, isByFrost = false;
+	bool isCalm = true;
 	bvec3 isJoined = bvec3(goesRight(i - 1, j), goesUp(i, j + 1), goesRight(i, j));
 	for (int k = 0; k < 3; ++k) {
 		ivec2 other = ivec2(i, j) + ivec2(k - 1, k == 1);
-		int beside = likeOf(other.x, other.y, stratumOf(other.x, other.y));
-		isCalm = isCalm && !(isJoined[k] && beside == FORGE);
-		isByFrost = isByFrost || isJoined[k] && beside == FROST;
+		isCalm = isCalm && !(isJoined[k] && likeOf(other.x, other.y, stratumOf(other.x, other.y)) == FORGE);
 	}
 	if (!isCalm && (r.like == FROST || r.like == MINE)) {
 		r.like = VAULT;
@@ -105,7 +102,7 @@ Room roomOf(int i, int j) {
 	r.fills = r.like == GARDEN || r.like == CELLAR ? WATER : r.like == FROST ? ICE : r.like == FORGE ? LAVA
 		: r.like == MINE ? pick(ivec4(OIL, WATER, AIR, SALTWATER), size.w)
 		: pick(!isCalm ? ivec4(MERCURY, AIR, MERCURY, AIR) : stratum < 2 ? ivec4(ACID, OIL, PETROL, ACID) : ivec4(ACID, MERCURY, LYE, ACID), size.w);
-	r.hasLamp = !isByFrost && (r.like == MINE || r.like != FROST && r.like != FORGE && dice.z < 0.4);
+	r.hasLamp = r.like == MINE || r.like != FROST && r.like != FORGE && dice.z < 0.4;
 	r.heap = r.like == GARDEN ? pick(ivec4(SAND, SOIL, GRAVEL, SOIL), dice.y) : r.like == FROST ? SNOW : r.like == CELLAR ? SOIL
 		: r.like == FORGE ? pick(ivec4(OBSIDIAN, GRAVEL, OBSIDIAN, SAND), dice.y)
 		: pick(isCalm ? ivec4(SULFUR, COAL, SALTPETER, SAND) : ivec4(SAND, GRAVEL, SALT, RUST), dice.y);
