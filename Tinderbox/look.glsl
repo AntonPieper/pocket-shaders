@@ -27,17 +27,10 @@ bool isHaze(Cell c) {
 	return c.kind == GAS && c.id != AIR && c.id != NITROGEN && c.id != SPARK && !isFlame(c);
 }
 
-// How a switch looks, one of two ways. SLATS: closed a bright plate, open cut
-// into slanted slats with the wall between them. FRAME: closed a filled
-// brass plate, open only its rim (world.frag empties it).
-const int SLATS = 0, FRAME = 1, SWITCH_LOOK = SLATS;
-
+// How a switch looks: closed a bright plate, open cut into slanted slats with
+// the wall between them, also where it is one cell thin.
 vec4 switchLook(Cell c, ivec2 at) {
-	bool isOpen = isCut(c);
-	if (SWITCH_LOOK == FRAME) {
-		return vec4(isOpen ? vec3(0.62, 0.42, 0.2) : vec3(1.0, 0.8, 0.36), 1.0);
-	}
-	if (!isOpen) {
+	if (!isCut(c)) {
 		return vec4(0.66, 0.96, 0.92, 1.0);
 	}
 	return vec4(0.3, 0.55, 0.6, (at.x + 2 * at.y) % 9 < 4 ? 1.0 : 0.0);
