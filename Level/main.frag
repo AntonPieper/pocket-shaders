@@ -117,8 +117,3 @@ void main(void) {
 	color += (hash21(gl_FragCoord.xy) - 0.5) / 255.0; // against banding
 	gl_FragColor = vec4(color, 1.0);
 }
-// Trial of the community build, 1.
-// Trial of the community build, 2.
-// Trial of the community build, 3.
-// Trial of the community build, 4.
-// Trial of the community build, 5.
