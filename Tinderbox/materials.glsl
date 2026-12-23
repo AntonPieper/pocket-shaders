@@ -154,7 +154,7 @@ Material material(int id) {
 	case PLASTIC: name(ivec4(_P, _l, _a, _s), ivec4(_t, _i, _c, 0)); look(0x58a6a0); body(SOLID, 98.0, 0.3); heat(0.013, 2.0); melts(400.0, 90.0); above(700.0, 0.02, OIL, METHANE, 2); gains(-60.0); burns(620.0, 0.45, 1400.0, 128, SMOKE, SMOKE); break;
 	case ICE: name(ivec4(_I, _c, _e, 0)); look(0xa6d8ee); body(SOLID, 96.0, 1.0); m.dim = 0.05; heat(0.062, 2.0); m.start = 250.0; above(275.0, 176.0, WATER); breaks(0.12, SNOW); break;
 	case ROCKWOOL: name(ivec4(_R, _o, _c, _k), ivec4(_w, _o, _o, _l)); look(0xb9a45c); body(SOLID, 51.0, 1.0); heat(0.013, 0.25); above(1450.0, 300.0, AIR, LAVA, 16); breaks(0.1, GRAVEL); break;
-	case DIAMOND: name(ivec4(_D, _i, _a, _m), ivec4(_o, _n, _d, 0)); look(0xd9f2f7); body(SOLID, 157.0, 1.0); heat(0.5, 1.8); burns(1050.0, 0.15, 1700.0, 255, CO2, CO2); m.needsOxygen = true; break;
+	case DIAMOND: name(ivec4(_D, _i, _a, _m), ivec4(_o, _n, _d, 0)); look(0xd9f2f7); body(SOLID, 157.0, 1.0); heat(0.5, 1.8); above(2000.0, 0.02, CHARCOAL); burns(1050.0, 0.15, 1700.0, 255, CO2, CO2); m.needsOxygen = true; break;
 
 	// Metals
 	case IRON: name(ivec4(_I, _r, _o, _n)); look(0x8b8784); body(SOLID, 193.0, 0.6); heat(0.263, 3.5); melts(1811.0, 380.0); boils(3134.0, 4000.0); burns(1150.0, 0.75, 3000.0, 48, NITROGEN, RUST); m.needsOxygen = true; wire(0.0, 1.0); break;

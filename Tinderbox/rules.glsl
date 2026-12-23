@@ -69,6 +69,8 @@ void rules() {
 	rule(IRON, CHLORINE, 500.0, 0.2, ACRID_SMOKE, ACRID_SMOKE); warms(600.0, 600.0, 1800.0); // burns in it, brown fumes
 	rule(STEEL, CHLORINE, 500.0, 0.2, ACRID_SMOKE, ACRID_SMOKE); warms(600.0, 600.0, 1800.0); // burns in it, brown fumes
 	rule(ALUMINIUM, CHLORINE, 400.0, 0.3, ACRID_SMOKE, ACRID_SMOKE); warms(900.0, 900.0, 2000.0); // burns in it, white fumes
+	rule(MAGNESIUM, CHLORINE, 750.0, 0.3, ACRID_SMOKE, ACRID_SMOKE); warms(900.0, 900.0, 2000.0); // the same
+	rule(COPPER, CHLORINE, 600.0, 0.2, ACRID_SMOKE, ACRID_SMOKE); warms(300.0, 300.0, 1400.0); // glows in it, brown fumes
 	rule(IRON, CHARCOAL, 1811.0, 0.03, STEEL, CHARCOAL); seldomB(SMOKE, 12); // takes up carbon
 	rule(IRON, ACID, 0.0, 0.05, IRON, HYDROGEN); seldomA(SALTWATER, 3); warms(12.0, 0.0); // dissolves
 	rule(STEEL, ACID, 0.0, 0.04, STEEL, HYDROGEN); seldomA(SALTWATER, 3); warms(12.0, 0.0); // dissolves
