@@ -35,7 +35,7 @@ float along(Cell c, ivec2 way) {
 int strides(Cell c, ivec2 way) {
 	bool isAcross = way != down && way != -down; // right and left take turns
 	float v = along(c, way) * (isAcross ? 2.0 : 1.0);
-	return v < (way == -down && c.kind == LIQUID ? 0.5 : 0.15) ? 0 : // a pool at rest does not simmer
+	return v < (way == -down && c.kind == LIQUID ? 0.2 : 0.15) ? 0 : // a pool at rest does not simmer
 		 min(int(v + fract(float(frame / RUNS) * 0.618034)), way == -down ? 3 : 7);
 }
 
@@ -179,7 +179,7 @@ Cell flow(ivec2 at) {
 		c.speed = mix(c.speed, 0.25 * all, mix(0.7, 0.4, runny(c)));
 	}
 	c.speed -= 0.25 / weight * vec2(press.x - press.y, press.z - press.w);
-	c.speed *= mix(0.9, 0.995, runny(c)); // what is thick, is slow
+	c.speed *= mix(0.9, length(c.speed) < 0.3 ? 0.98 : 1.0, runny(c)); // what is thick is slow, and slow water comes to rest
 	float fall = along(c, down);
 	int to = down.x > 0 ? 0 : down.x < 0 ? 1 : down.y > 0 ? 2 : 3;
 	int under = kinds[to], over = kinds[to ^ 1];
