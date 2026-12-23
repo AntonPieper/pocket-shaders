@@ -11,7 +11,7 @@ precision highp int;
 uniform sampler2D matter;
 #pragma se input "world.frag"
 uniform sampler2D world;
-#pragma se input "light.frag" filter=linear
+#pragma se input "light.frag" filter=linear mipmap=linear
 uniform sampler2D lamp;
 #pragma se input "haze.frag" filter=linear
 uniform sampler2D haze;
@@ -30,6 +30,8 @@ uniform sampler2D controls;
 #include "controls.glsl"
 #include "labels.glsl"
 #include "icons.glsl"
+#include "rays.glsl"
+#include "shade.glsl"
 
 uniform vec2 resolution; // size of the screen in pixels
 
@@ -67,13 +69,8 @@ vec3 roomAt(vec2 uv, int view) {
 	if (view != NORMAL) {
 		return here.rgb;
 	}
-	vec3 glow = texture(lamp, uv).rgb;
-	vec4 mist = texture(haze, uv);
-	vec3 air = mix(vec3(0.045, 0.075, 0.095), vec3(0.075, 0.13, 0.16), uv.y);
-	vec3 rgb = mix(air, here.rgb, here.a);
-	rgb = rgb * (0.88 + 0.75 * glow) + 0.34 * glow * (1.0 - 0.6 * here.a);
-	float veil = min(1.5 * mist.a, 0.85);
-	return mix(rgb, mist.rgb / max(mist.a, 0.01) * (0.72 + 0.8 * glow), veil * (1.0 - 0.45 * here.a));
+	Cell c = unpack(texelFetch(matter, ivec2(uv * CELLS), 0));
+	return shade(uv, here, shine(c, about(c.id, LOOK), about(c.id, BODY)));
 }
 
 // A piece of a material, made of the same grains as in the room.
@@ -86,6 +83,7 @@ vec3 sample_(int id, vec2 p) {
 		return about(id, LOOK).rgb * (fract(wave / 9.0) < 0.45 ? 1.0 : 0.45);
 	}
 	vec4 seen = looks(c, at, bvec2(p.y > 14.0, p.y < -14.0));
+	seen.rgb += shine(c, about(id, LOOK), about(id, BODY));
 	if (isGas(about(id, BODY))) {
 		float cloud = dice.y < 0.75 - 0.028 * length(p) ? 1.0 : 0.3;
 		return mix(PANEL * 0.6, seen.rgb, cloud);
