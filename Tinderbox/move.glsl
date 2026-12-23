@@ -116,7 +116,7 @@ ivec2 cameFrom(ivec2 at, Cell me, ivec2 way, int stride) {
 // that its heap is steep.
 bool canSlip(ivec2 at, ivec2 way) {
 	Cell c = cellAt(at), b = cellAt(at + down);
-	if (c.kind == SOLID || c.kind == GAS || along(b, down) > 0.15 // the ground falls too
+	if (c.kind == SOLID || c.kind == GAS || along(b, down) > 2.0 // the ground falls too
 		|| c.kind == POWDER && roll(at, 11).x > 1.6 * runny(c)) {
 		return false;
 	}
@@ -224,6 +224,8 @@ void land(inout Cell c, Cell b, vec4 dice) {
 	float ahead = b.kind == SOLID ? 0.0 : max(along(b, down), 0.0);
 	vec2 beside = c.speed - fall * vec2(down);
 	if (ahead > 0.0) {
+		// It runs into something slower: off to a side, or all would queue in a pillar.
+		beside += vec2(-down.yx) * (dice.x - 0.5) * max(fall - ahead - 0.2, 0.0);
 		fall = min(fall, ahead) + PULL;
 	} else if (fall > 0.6) {
 		beside += vec2(-down.yx) * sign(dice.x - 0.5) * fall * 0.35 * dice.y * runny(c);
