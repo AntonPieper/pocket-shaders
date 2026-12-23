@@ -77,7 +77,7 @@ vec3 roomAt(vec2 uv, int look, bool day) {
 vec3 sample_(int id, vec2 p) {
 	ivec2 at = ivec2(floor(p / 2.0)) + 40;
 	vec4 dice = roll(at, id);
-	Cell c = Cell(id, kindOf(id), id == LAVA ? 1450 : id == FLAME ? 1300 : 293, id == LAMP ? 25 : id == PLANT ? 1 : id == SPRING ? WATER : 0, int(dice.x * 16.0), vec2(0.0), 0.0);
+	Cell c = Cell(id, kindOf(id), id == LAVA ? 1450 : id == FLAME ? 1300 : 293, id == LAMP ? 25 : id == PLANT ? 1 : id == SPRING ? WATER : 0, id == SWITCH ? 0 : int(dice.x * 16.0), vec2(0.0), 0.0);
 	if (id == WARM || id == CHILL) {
 		float wave = p.y + 2.5 * sin(0.35 * p.x);
 		return about(id, LOOK).rgb * (fract(wave / 9.0) < 0.45 ? 1.0 : 0.45);
@@ -221,8 +221,14 @@ void found(inout vec3 rgb, vec2 p) {
 		return;
 	}
 	paint(rgb, PANEL, 0.92 * cover(d));
-	paint(rgb, TEXT, text(p - vec2(48.0, 0.0), it.x, 10.0));
-	int celsius = it.y + it.z * 256 - 273;
+	if (it.x == SWITCH) { // "Switch: open" or "Switch: closed"
+		bool isOpen = it.z > 15;
+		paint(rgb, TEXT, text(p - vec2(isOpen ? 32.5 : 28.0, 0.0), SWITCH_IS, 10.0));
+		paint(rgb, TEXT, text(p - vec2(76.8, 0.0), SWITCH_IS + (isOpen ? 1 : 2), 10.0));
+	} else {
+		paint(rgb, TEXT, text(p - vec2(48.0, 0.0), it.x, 10.0));
+	}
+	int celsius = it.y + (it.z & 15) * 256 - 273;
 	int left = abs(celsius);
 	vec2 q = p - vec2(130.0, 0.0);
 	paint(rgb, CHOSEN, text(q - vec2(19.0, 0.0), CELSIUS, 10.0));

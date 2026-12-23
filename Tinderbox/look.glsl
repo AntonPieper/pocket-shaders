@@ -1,4 +1,5 @@
 // How a cell looks and how it shines, in the room and on the toolbox.
+#include "switch.glsl"
 
 // The light of something that hot: none below 800 kelvin, then a dull red,
 // orange, yellow and white.
@@ -26,6 +27,15 @@ bool isHaze(Cell c) {
 	return c.kind == GAS && c.id != AIR && c.id != NITROGEN && c.id != SPARK && !isFlame(c);
 }
 
+// How a switch looks: closed a bright plate, open cut into slanted slats with
+// the wall showing through between them.
+vec4 switchLook(Cell c, ivec2 at) {
+	if (!isCut(c)) {
+		return vec4(0.66, 0.96, 0.92, 1.0);
+	}
+	return vec4(0.3, 0.55, 0.6, (at.x + 2 * at.y) % 9 < 4 ? 1.0 : 0.3); // the gaps keep a shadow of it: no thin one vanishes
+}
+
 // The light a cell gives. A hot gas gives none, unless it burns.
 vec3 shine(Cell c, vec4 look) {
 	vec3 light = look.rgb * look.a;
@@ -38,6 +48,9 @@ vec3 shine(Cell c, vec4 look) {
 		light = (light + embers(float(c.heat))) * (1.1 - 0.5 * fleck * fleck);
 	} else if (c.kind != GAS || look.a > 0.0) {
 		light += embers(float(c.heat));
+	}
+	if (c.id == SWITCH && !isCut(c)) { // closed is seen in the dark
+		light += 0.22 * switchLook(c, ivec2(0)).rgb;
 	}
 	if (c.id == LAMP) {
 		light += vec3(2.4, 1.9, 1.15) * min(float(c.data) / 25.0, 1.0);
@@ -79,6 +92,12 @@ vec4 looks(Cell c, ivec2 at, bvec2 open) {
 		return flame(c);
 	}
 	switch (c.id) {
+	case SWITCH: {
+		vec4 face = switchLook(c, at);
+		rgb = face.rgb * (open.x ? 1.15 : open.y ? 0.85 : 1.0);
+		hides = face.a;
+		break;
+	}
 	case STONE: rgb *= 0.94 + 0.16 * roll(at / 3, 1).x + 0.06 * grain; break;
 	case WOOD: rgb *= 0.86 + 0.24 * roll(ivec2(at.x / 11, at.y / 2), 2).x + 0.06 * grain; break;
 	case PLANT: rgb = c.data == 0 && c.shade == 15 ? vec3(0.95, 0.62, 0.72) : rgb * (1.0 + 0.5 * grain); break;

@@ -18,7 +18,7 @@ int charge(int id) {
 }
 
 // A new cell of a material, as hot as it is by nature. A spring keeps in its
-// shade and data what it gives.
+// shade and data what it gives. A switch is new when closed.
 Cell fresh(int id, float luck) {
-	return Cell(id, kindOf(id), two(about(id, START).xy), 0, id == SPRING ? 0 : int(luck * 16.0), vec2(0.0), 0.0);
+	return Cell(id, kindOf(id), two(about(id, START).xy), 0, id == SPRING || id == SWITCH ? 0 : int(luck * 16.0), vec2(0.0), 0.0);
 }

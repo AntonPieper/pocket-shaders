@@ -53,6 +53,8 @@ Cell cellAt(ivec2 at) {
 
 #include "fresh.glsl"
 #include "move.glsl"
+#include "switch.glsl"
+#include "spread.glsl"
 #include "react.glsl"
 #include "draw.glsl"
 #include "scene.glsl"
@@ -95,6 +97,9 @@ void main() {
 	ivec2 at = ivec2(gl_FragCoord.xy);
 	Controls c = readControls();
 	Cell cell = next(at, c);
+	if (cell.id == SWITCH) { // also while paused
+		cell = spread(at, cell);
+	}
 	if (frame % RUNS == 0) {
 		cell = draw(at, cell, c);
 	}

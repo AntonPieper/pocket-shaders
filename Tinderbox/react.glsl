@@ -82,7 +82,7 @@ Cell changed(Cell c, int point, int row, vec4 dice) {
 }
 
 bool carries(Cell c, float wire) {
-	return whole(wire) < 255 && c.heat >= whole(wire) * 16;
+	return !isCut(c) && whole(wire) < 255 && c.heat >= whole(wire) * 16;
 }
 
 bool isCharged(Cell c) {
