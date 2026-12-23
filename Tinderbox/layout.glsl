@@ -2,8 +2,8 @@
 // same question here, so what is seen is what is touched.
 //
 // The world never changes: CELLS big, upright on the phone's glass, drawn
-// whole. The toolbox is laid out for how the phone is held, so that one can
-// read it. Lengths are in units, 400 to the short side of the screen, which
+// whole. The toolbox follows the window, so it turns when the display does
+// and never by itself. Lengths are in units, 400 to the short side of the screen, which
 // makes one about a dp of a phone. y points up.
 #ifndef LAYOUT_GLSL
 #define LAYOUT_GLSL
@@ -40,25 +40,21 @@ vec2 turned(vec2 p, vec2 size, int turn) {
 	return turn > 0 ? vec2(size.y - p.y, p.x) : turn < 0 ? vec2(p.y, size.x - p.x) : p;
 }
 
-// The screen as the app shows it (window), the phone's glass held upright,
-// and as the person holding it sees it (user). All in units.
+// The screen as the app shows it (window) and the phone's glass held
+// upright. All in units.
 struct Frame {
-	vec2 window, glass, user;
-	int toGlass, toUser; // quarter turns from the window
+	vec2 window, glass;
+	int toGlass; // quarter turns from the window
 	vec2 corner, span; // where the world lies on the glass
 };
 
-// `turn` is how the phone is held: 0 upright, 1 turned left, -1 right. Only
-// the glass of a phone turns: a tablet or a browser stays as it is.
+// `turn` is how the display is turned: 0 upright, 1 left, -1 right.
 Frame frameOf(vec2 pixels, int turn, bool folded) {
 	Frame f;
 	f.window = screenIn(pixels);
-	bool lies = turn != 0 && f.window.x >= PHONE * f.window.y; // the app turned too
-	f.glass = lies ? f.window.yx : f.window;
+	f.glass = turn != 0 ? f.window.yx : f.window;
 	bool phone = f.glass.y >= PHONE * f.glass.x;
-	f.toGlass = lies ? -turn : 0;
-	f.toUser = lies || !phone ? 0 : turn;
-	f.user = f.toUser == 0 ? f.window : f.window.yx;
+	f.toGlass = -turn;
 	// On a phone the toolbox lies over the world; elsewhere beside it.
 	vec2 low = vec2(0.0), high = f.glass;
 	if (!folded && !phone) {

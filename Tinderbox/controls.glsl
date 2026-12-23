@@ -16,7 +16,7 @@ struct Controls {
 	int command;
 	int fingers; // how many draw in the room
 	bool folded;
-	int turn; // how the phone is held: 0 upright, 1 turned left, -1 right
+	int turn; // how the display is turned: 0 upright, 1 left, -1 right
 	int born, over; // a bit a finger: began on the toolbox, is on it now
 	int draws; // a bit a finger that draws now
 	int floor; // of the scene, in cells

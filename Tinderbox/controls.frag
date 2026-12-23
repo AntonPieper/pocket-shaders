@@ -69,22 +69,20 @@ void press(inout Controls c, int part) {
 	}
 }
 
-// Which way up the phone is held. Nearly flat, upside down and in between it
-// stays as it was, so that nothing flutters.
-int heldAs(int was) {
-	vec2 g = gravity.xy;
-	if (dot(g, g) < 25.0) {
-		return was;
+// Which way the display is turned. That it is, the window's shape says;
+// gravity only tells left from right, and what is unclear changes nothing.
+// Without the sensor, as in a browser, a wide window is no turned phone.
+int turnOf(vec2 pixels, int was) {
+	if (pixels.x < PHONE * pixels.y) {
+		return 0;
 	}
-	if (abs(g.x) > 1.4 * abs(g.y)) {
-		return g.x > 0.0 ? 1 : -1;
-	}
-	return g.y > 1.4 * abs(g.x) ? 0 : was;
+	bool isClear = abs(gravity.x) > max(4.0, 1.4 * abs(gravity.y));
+	return was == 0 || isClear ? int(sign(gravity.x)) : was;
 }
 
 // Is this place of the window on the toolbox?
 bool onToolbox(Frame f, vec2 at, Controls c) {
-	int part = spotAt(turned(at, f.window, f.toUser), f.user, c.menu, c.folded).part;
+	int part = spotAt(at, f.window, c.menu, c.folded).part;
 	return part != ROOM;
 }
 
@@ -104,23 +102,23 @@ void main() {
 	}
 	int was = c.turn;
 	bool wasFolded = c.folded;
-	c.turn = heldAs(c.turn);
+	c.turn = turnOf(pixels, c.turn);
 	Frame f = frameOf(pixels, c.turn, c.folded);
 	vec2 finger = mouse.xy / resolution;
 
 	c.command = 0;
 	if (mouse.w > 0.0) {
-		press(c, spotAt(turned(finger * f.window, f.window, f.toUser), f.user, c.menu, c.folded).part);
+		press(c, spotAt(finger * f.window, f.window, c.menu, c.folded).part);
 		f = frameOf(pixels, c.turn, c.folded);
 	} else if (pointerCount == 0) {
 		c.held = NOTHING;
 	}
 	if (c.held == SIZE) {
 		// The knob takes the middle of the finger, along the whole track.
-		bool upright = f.user.y >= f.user.x;
-		float track = upright ? 154.0 : f.user.x - BESIDE + 104.0;
+		bool upright = f.window.y >= f.window.x;
+		float track = upright ? 154.0 : f.window.x - BESIDE + 104.0;
 		float reach = upright ? 36.0 : 72.0;
-		float along = clamp((turned(finger * f.window, f.window, f.toUser).x - track) / reach * 0.5 + 0.5, 0.0, 1.0);
+		float along = clamp((finger.x * f.window.x - track) / reach * 0.5 + 0.5, 0.0, 1.0);
 		c.size = floor(mix(2.0, 40.0, along * along) + 0.5);
 	}
 	int before = frame == 0 ? 0 : c.fingers;
