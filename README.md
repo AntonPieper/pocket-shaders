@@ -10,6 +10,8 @@ They need a version of ShaderEditor that can open folders and run shaders with s
 
 In the app's Full screen the top left of the screen belongs to the app, which keeps a line there, so Lantern's score stands at the right.
 
+The app doesn't tell a shader where the status bar and its own bar lie. Behind the code, with the phone on its side, they cover the top of Tinderbox's toolbox: play it in Full screen. One finger draws there, two move the world and zoom.
+
 Copy a shader's folder together with `lib` and `textures` into one folder on your phone, then choose "Open folder" in the app and pick it.
 
 In the browser, the [community gallery](https://antonpieper.github.io/shadereditor-community/) runs them without an app.

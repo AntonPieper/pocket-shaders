@@ -34,6 +34,10 @@ float icon(int part, vec2 p, bool paused) {
 	if (part == PAUSE) {
 		return paused ? playing(p) : box(vec2(abs(p.x) - 4.0, p.y), vec2(1.8, 7.5), 1.0);
 	}
+	if (part == WHOLE) { // four corners
+		vec2 q = 8.0 - abs(p);
+		return min(edge(q, vec2(0.0), vec2(5.0, 0.0)), edge(q, vec2(0.0), vec2(0.0, 5.0))) - STROKE;
+	}
 	// The menu: two sliders.
 	vec2 q = p.y > 0.0 ? p - vec2(0.0, 4.5) : -p - vec2(0.0, 4.5);
 	float knob = length(q - vec2(3.5, 0.0));

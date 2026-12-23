@@ -1,10 +1,8 @@
 // Where everything on the screen is. The drawing and the finger ask the
 // same question here, so what is seen is what is touched.
 //
-// The world never changes: CELLS big, upright on the phone's glass, drawn
-// whole. The toolbox follows the window, so it turns when the display does
-// and never by itself. Lengths are in units, 400 to the short side of the screen, which
-// makes one about a dp of a phone. y points up.
+// Lengths are in units, 400 to the short side of the screen, which makes
+// one about a dp of a phone. y points up.
 #ifndef LAYOUT_GLSL
 #define LAYOUT_GLSL
 
@@ -12,13 +10,11 @@ const float SHORT = 400.0;
 const float BELOW = 206.0; // height of the toolbox upright
 const float BESIDE = 268.0; // width of the toolbox in landscape
 const vec2 CELLS = vec2(448.0, 576.0); // the size= of matter.frag and world.frag
-const float UNIT = SHORT / CELLS.x; // units to a cell
-const vec2 WORLD = CELLS * UNIT;
-const float PHONE = 1.65; // long to short side from which a screen is a phone
+const float NEAREST = 20.0; // units to a cell, when one is closest
 
 // The parts one can touch; those with a + come in several, one after
 // the other.
-const int NOTHING = 0, ROOM = 1, ERASE = 2, INSPECT = 3, SIZE = 4, STEP = 5, PAUSE = 6, MENU = 7, FOLD = 8, SHEET = 9, WIPE = 10, AGAIN = 11;
+const int NOTHING = 0, ROOM = 1, ERASE = 2, INSPECT = 3, SIZE = 4, STEP = 5, PAUSE = 6, MENU = 7, FOLD = 8, SHEET = 9, WIPE = 10, AGAIN = 11, WHOLE = 12;
 const int TAB = 20; // + 0..5
 const int SLOT = 30; // + 0..5
 const int VIEWS = 40; // + 0..2
@@ -35,60 +31,47 @@ vec2 screenIn(vec2 pixels) {
 	return pixels * SHORT / min(pixels.x, pixels.y);
 }
 
-// p of a rectangle of `size`, after a quarter turn: 1, -1 or none.
-vec2 turned(vec2 p, vec2 size, int turn) {
-	return turn > 0 ? vec2(size.y - p.y, p.x) : turn < 0 ? vec2(p.y, size.x - p.x) : p;
+// The part of the screen the toolbox leaves free: its lower left and upper
+// right corner. The view keeps to it also while the toolbox is folded, so
+// that nothing jumps.
+vec4 freeIn(vec2 screen) {
+	return screen.y >= screen.x ? vec4(0.0, BELOW, screen) : vec4(0.0, 0.0, screen - vec2(BESIDE, 0.0));
 }
 
-// The screen as the app shows it (window) and the phone's glass held
-// upright. All in units.
-struct Frame {
-	vec2 window, glass;
-	int toGlass; // quarter turns from the window
-	vec2 corner, span; // where the world lies on the glass
+// Which part of the world one sees, and how large.
+struct View {
+	vec2 middle; // the cell in the middle of the free part of the screen
+	float scale; // units to a cell
 };
 
-// `turn` is how the display is turned: 0 upright, 1 left, -1 right.
-Frame frameOf(vec2 pixels, int turn, bool folded) {
-	Frame f;
-	f.window = screenIn(pixels);
-	f.glass = turn != 0 ? f.window.yx : f.window;
-	bool phone = f.glass.y >= PHONE * f.glass.x;
-	f.toGlass = -turn;
-	// On a phone the toolbox lies over the world; elsewhere beside it.
-	vec2 low = vec2(0.0), high = f.glass;
-	if (!folded && !phone) {
-		if (f.glass.y >= f.glass.x) {
-			low.y = BELOW;
-		} else {
-			high.x -= BESIDE;
-		}
-	}
-	vec2 free = high - low;
-	f.span = WORLD * min(free.x / WORLD.x, free.y / WORLD.y);
-	f.corner = 0.5 * (low + high - f.span);
-	return f;
+// As large as it can be with the whole world on the screen, or as small as
+// it can be with no bare rim beside it.
+float scaleOf(vec2 screen, bool whole) {
+	vec4 free = freeIn(screen);
+	vec2 k = (free.zw - free.xy) / CELLS;
+	return whole ? min(k.x, k.y) : max(k.x, k.y);
 }
 
-// A place of the window in the world, 0..1 inside it.
-vec2 toWorld(Frame f, vec2 window) {
-	return (turned(window, f.window, f.toGlass) - f.corner) / f.span;
+// Within what makes sense: there is no bare rim where the world is larger
+// than the screen; where it is smaller it stands on the ground, in the middle.
+View kept(View v, vec2 screen) {
+	vec4 free = freeIn(screen);
+	v.scale = clamp(v.scale, scaleOf(screen, true), NEAREST);
+	vec2 half_ = 0.5 * (free.zw - free.xy) / v.scale;
+	v.middle = mix(clamp(v.middle, half_, max(CELLS - half_, half_)), vec2(0.5 * CELLS.x, half_.y),
+		vec2(greaterThan(2.0 * half_, CELLS)));
+	return v;
 }
 
-vec2 fromWorld(Frame f, vec2 uv) {
-	return turned(f.corner + uv * f.span, f.glass, -f.toGlass);
+// A place of the screen as a cell and back. Beside the world the count goes on.
+vec2 toCells(View v, vec2 screen, vec2 p) {
+	vec4 free = freeIn(screen);
+	return v.middle + (p - 0.5 * (free.xy + free.zw)) / v.scale;
 }
 
-// The floor the scene stands on, in cells: where the toolbox of an upright
-// phone ends.
-int floorOf(vec2 pixels) {
-	vec2 glass = SHORT * vec2(1.0, max(pixels.x, pixels.y) / min(pixels.x, pixels.y));
-	float high = BELOW;
-	if (glass.y >= PHONE * glass.x) {
-		float k = min(1.0, glass.y / WORLD.y);
-		high = max(0.0, (BELOW - 0.5 * (glass.y - WORLD.y * k)) / k);
-	}
-	return int(high / UNIT + 0.5);
+vec2 fromCells(View v, vec2 screen, vec2 cell) {
+	vec4 free = freeIn(screen);
+	return 0.5 * (free.xy + free.zw) + (cell - v.middle) * v.scale;
 }
 
 // Is p in a block of columns x rows equal parts, counted from the upper
@@ -118,9 +101,13 @@ bool foldAt(vec2 p, vec2 screen, inout Spot spot) {
 		: block(p, vec2(screen.x - 68.0, 78.0), vec2(48.0, 50.0), ivec2(1), FOLD, spot);
 }
 
-// What is at p of the user's screen.
-Spot spotAt(vec2 p, vec2 screen, bool menu, bool folded) {
+// What is at p of the screen. The button that shows the whole world is there
+// only while one does not see it, below the app's line.
+Spot spotAt(vec2 p, vec2 screen, bool menu, bool folded, bool isWhole) {
 	Spot spot = Spot(ROOM, vec2(0.0), vec2(0.0));
+	if (!isWhole) {
+		block(p, vec2((folded ? screen.x : freeIn(screen).z) - 60.0, screen.y - 40.0), vec2(48.0), ivec2(1), WHOLE, spot);
+	}
 	if (folded) {
 		foldAt(p, screen, spot);
 		return spot;

@@ -1,10 +1,12 @@
-// The world at the start, in units from the left end of its floor, a shelf
-// where the toolbox of an upright phone ends: folded away, there is room
-// below it. It lives by itself: a kettle that boils on a battery, lamps, a fall that
+// The world at the start, in units from the left end of its floor. It lives
+// by itself: a kettle that boils on a battery, lamps, a fall that
 // waters a garden, and a fuse that burns towards some dynamite.
 
 // Is p on the line from a to b, `thick` to each side? A line has two
 // cells at least, so that a charge finds its way along a slant.
+const float UNIT = 400.0 / CELLS.x; // to a cell
+const int FLOOR = 3; // cells
+
 bool on(vec2 p, vec2 a, vec2 b, float thick) {
 	return toLine(p, a, b) < max(thick, UNIT);
 }
@@ -13,16 +15,16 @@ bool inside(vec2 p, vec2 low, vec2 high) {
 	return all(greaterThan(p, low)) && all(lessThan(p, high));
 }
 
-bool isFloor(ivec2 at, int floor_) {
-	return at.y < floor_ && at.y >= floor_ - 3;
+bool isFloor(ivec2 at) {
+	return at.y < FLOOR;
 }
 
-Cell scene(ivec2 at, int floor_) {
-	if (at.y < floor_) {
-		return fresh(isFloor(at, floor_) ? STONE : AIR, roll(at, 1).y);
+Cell scene(ivec2 at) {
+	if (isFloor(at)) {
+		return fresh(STONE, roll(at, 1).y);
 	}
-	vec2 p = (vec2(at - ivec2(0, floor_)) + 0.5) * UNIT;
-	vec2 size = (CELLS - vec2(0.0, floor_)) * UNIT;
+	vec2 p = (vec2(at - ivec2(0, FLOOR)) + 0.5) * UNIT;
+	vec2 size = (CELLS - vec2(0.0, FLOOR)) * UNIT;
 	vec4 dice = roll(at, 1);
 	int id = AIR;
 

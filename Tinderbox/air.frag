@@ -4,7 +4,9 @@ precision highp int;
 
 // The air: its pressure and its wind, a pixel for 4 x 4 cells. Where the
 // pressure falls the wind blows, and where the wind piles up the pressure
-// rises: that makes a bang a wave, which walls throw back.
+// rises: that makes a bang a wave, which walls throw back. What is hot wants
+// more room: in the open the air rises from it, a shut room comes under
+// pressure and keeps it. At the rim of the world the air goes in and out.
 #pragma se target size=112x144 fps=60 steps=4
 
 #pragma se input "air.frag" frame=previous
@@ -26,24 +28,44 @@ uniform int frame; // runs since the start
 
 out vec4 pixel;
 
-// How much of the pixel is solid, and the pressure that is made in it.
-vec2 inside(ivec2 at) {
-	vec2 scale = vec2(textureSize(matter, 0)) / vec2(textureSize(air, 0));
-	vec2 sum = vec2(0.0);
+const float HEATS = 0.3; // pressure for each 293 kelvin more
+
+// What the cells of a pixel do to its air.
+struct Inside {
+	bool wall; // a row or a column of solid cells shuts it, or half of them do
+	float heat; // the pressure its heat gives when it is shut in
+	float push; // and what is set free in it
+};
+
+Inside inside(ivec2 at) {
+	Inside a = Inside(false, 0.0, 0.0);
+	int solids = 0, count = 0; // a bit for each solid cell
+	float gases = 0.0;
 	for (int i = 0; i < 16; ++i) {
-		ivec2 cell = ivec2((vec2(at) + (vec2(i & 3, i >> 2) + 0.5) / 4.0) * scale);
-		Cell c = unpack(texelFetch(matter, cell, 0));
-		sum.x += float(c.kind == SOLID);
+		Cell c = unpack(texelFetch(matter, at * 4 + ivec2(i & 3, i >> 2), 0));
+		if (c.kind == SOLID) {
+			solids |= 1 << i;
+			++count;
+		} else if (c.kind == GAS) {
+			gases += 1.0;
+			a.heat += float(c.heat) / 293.0 - 1.0;
+		}
 		float root = about(c.id, BREAK).w;
-		sum.y += root * root;
+		a.push += root * root / 16.0;
 	}
-	return sum / 16.0;
+	a.wall = count > 7;
+	for (int i = 0; i < 4; ++i) {
+		a.wall = a.wall || (solids >> 4 * i & 15) == 15 || (solids >> i & 0x1111) == 0x1111;
+	}
+	a.heat = HEATS * a.heat / max(gases, 1.0);
+	return a;
 }
 
-// The air beside a pixel. A wall gives back the pressure it gets.
+// The air beside a pixel. A wall gives back the pressure it gets; outside
+// the world there is none.
 vec3 beside(ivec2 at, vec3 here) {
 	if (any(lessThan(at, ivec2(0))) || any(greaterThanEqual(at, textureSize(air, 0)))) {
-		return vec3(0.0, 0.0, here.z);
+		return vec3(here.xy, 0.0);
 	}
 	vec4 there = texelFetch(air, at, 0);
 	return there == vec4(0.0) ? vec3(0.0, 0.0, here.z) : vec3(windOf(there), pressureOf(there));
@@ -51,15 +73,16 @@ vec3 beside(ivec2 at, vec3 here) {
 
 void main() {
 	ivec2 at = ivec2(gl_FragCoord.xy);
-	vec2 filled = inside(at);
-	if (filled.x > 0.7) {
-		pixel = vec4(0.0); // a wall
+	Controls c = readControls();
+	Inside a = inside(at);
+	if (a.wall) {
+		pixel = vec4(0.0);
 		return;
 	}
 	vec4 old = texelFetch(air, at, 0);
-	bool isNew = frame < 4 || readControls().command > ONE_STEP || old == vec4(0.0);
+	bool isNew = frame < 4 || c.command > ONE_STEP || old == vec4(0.0);
 	vec3 here = isNew ? vec3(0.0) : vec3(windOf(old), pressureOf(old));
-	if (readControls().paused && readControls().command != ONE_STEP) {
+	if (c.paused && c.command != ONE_STEP) {
 		pixel = packAir(here.xy, here.z);
 		return;
 	}
@@ -69,9 +92,9 @@ void main() {
 	vec3 next = mix(here, 0.25 * (l + r + d + u), 0.5);
 	next.xy -= 0.25 * vec2(r.z - l.z, u.z - d.z);
 	next.z -= 0.25 * (r.x - l.x + u.y - d.y);
-	next *= 0.992;
-	if (frame % 4 == 0) {
-		next.z += 8.0 * filled.y; // once a frame
+	next.xy = 0.99 * next.xy - 0.02 * a.heat * c.pull;
+	if (frame % 4 == 0) { // once a frame
+		next.z += 8.0 * a.push + (a.heat > next.z ? 0.02 : 0.002) * (a.heat - next.z);
 	}
 	pixel = packAir(next.xy, next.z);
 }
