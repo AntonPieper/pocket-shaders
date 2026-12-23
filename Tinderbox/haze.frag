@@ -26,9 +26,8 @@ void main() {
 	for (int i = 0; i < 16; ++i) {
 		vec2 part = (vec2(i & 3, i >> 2) + 0.5) / 4.0;
 		Cell c = unpack(texelFetch(matter, ivec2((floor(gl_FragCoord.xy) + part) / size * cells), 0));
-		if (isHaze(c) || isFlame(c)) {
-			sum += vec4(about(c.id, LOOK).rgb, 1.0) / 16.0;
-		}
+		vec4 seen = isFlame(c) ? flame(c) : isHaze(c) ? vec4(about(c.id, LOOK).rgb, 1.0) : vec4(0.0);
+		sum += vec4(seen.rgb * seen.a, seen.a) / 16.0;
 	}
 	pixel = mix(texelFetch(haze, ivec2(gl_FragCoord.xy), 0), sum, 0.25);
 }

@@ -42,10 +42,10 @@ void rules() {
 	rule(SUGAR, WATER, 0.0, 0.1, SUGAR, SUGAR_WATER); seldomA(SUGAR_WATER, 3); warms(-1.0, -1.0); // dissolves
 	rule(SUGAR_WATER, YEAST, 285.0, 0.006, ALCOHOL, YEAST); seldomA(CO2, 2); warms(2.0, 2.0, 320.0); // brews
 	rule(ASH, SOIL, 0.0, 0.002, SOIL, SOIL); // the ground takes it up
-	rule(QUICKLIME, WATER, 0.0, 0.05, SLAKED_LIME, SLAKED_LIME); warms(400.0, 250.0, 800.0); // slaking: 64 kJ/mol, a third of it kept
+	rule(QUICKLIME, WATER, 0.0, 0.3, SLAKED_LIME, SLAKED_LIME); seldomB(STEAM, 2); warms(400.0, 250.0, 800.0); // hisses: 64 kJ/mol, a third of it kept
 	rule(SLAKED_LIME, CO2, 0.0, 0.02, LIMESTONE, NITROGEN); seldomB(STEAM, 2); warms(60.0, 60.0); // sets to stone again
-	rule(LIMESTONE, ACID, 0.0, 0.04, LIMESTONE, CO2); seldomA(SALTWATER, 2); warms(8.0, 0.0); // fizzes
-	rule(CONCRETE, ACID, 0.0, 0.004, CONCRETE, WATER); seldomA(SALTWATER, 3); warms(5.0, 5.0); // is eaten slowly
+	rule(LIMESTONE, ACID, 0.0, 0.15, LIMESTONE, CO2); seldomA(SALTWATER, 2); warms(8.0, 0.0); // fizzes
+	rule(CONCRETE, ACID, 0.0, 0.02, CONCRETE, WATER); seldomA(SALTWATER, 3); warms(5.0, 5.0); // is eaten slowly
 	rule(SODA, ACID, 0.0, 0.3, SALTWATER, CO2); warms(-15.0, 0.0); // foams, gets cold
 	rule(LYE, ACID, 0.0, 0.3, SALTWATER, WATER); warms(60.0, 60.0, 373.0); // both undone
 	rule(LYE, CO2, 0.0, 0.03, SODA, NITROGEN); warms(30.0, 0.0); // washes CO2 out
@@ -55,12 +55,12 @@ void rules() {
 	rule(QUICKLIME, CLAY, 1723.0, 0.02, CEMENT, CEMENT); warms(-50.0, -50.0); // clinker
 	rule(RUST, CHARCOAL, 1000.0, 0.01, IRON, CHARCOAL); seldomB(CO2, 2); warms(-150.0, -50.0); // the smelter
 	rule(RUST, ALUMINIUM, 1200.0, 0.3, IRON, SLAG); warms(1900.0, 1900.0, 3135.0); // thermite made on the spot
-	rule(RUST, ACID, 0.0, 0.02, SALTWATER, WATER); warms(10.0, 10.0); // clean again
+	rule(RUST, ACID, 0.0, 0.1, SALTWATER, WATER); warms(10.0, 10.0); // clean again
 	rule(IRON, SALTWATER, 0.0, 0.0006, RUST, SALTWATER); warms(2.0, 0.0); // rusts, a minute or two
 	rule(IRON, WATER, 0.0, 0.0001, RUST, WATER); warms(2.0, 0.0); // rusts, five times slower than in salt
 	rule(IRON, CHARCOAL, 1811.0, 0.03, STEEL, CHARCOAL); seldomB(SMOKE, 12); // takes up carbon
-	rule(IRON, ACID, 0.0, 0.01, IRON, HYDROGEN); seldomA(SALTWATER, 3); warms(12.0, 0.0); // dissolves
-	rule(STEEL, ACID, 0.0, 0.008, STEEL, HYDROGEN); seldomA(SALTWATER, 3); warms(12.0, 0.0); // dissolves
+	rule(IRON, ACID, 0.0, 0.05, IRON, HYDROGEN); seldomA(SALTWATER, 3); warms(12.0, 0.0); // dissolves
+	rule(STEEL, ACID, 0.0, 0.04, STEEL, HYDROGEN); seldomA(SALTWATER, 3); warms(12.0, 0.0); // dissolves
 	rule(ALUMINIUM, ACID, 0.0, 0.03, ALUMINIUM, HYDROGEN); seldomA(SALTWATER, 3); warms(30.0, 0.0); // dissolves
 	rule(MAGNESIUM, ACID, 0.0, 0.2, MAGNESIUM, HYDROGEN); seldomA(SALTWATER, 3); warms(60.0, 0.0); // dissolves, fast
 	rule(LEAD, ACID, 350.0, 0.002, LEAD, HYDROGEN); seldomA(SALTWATER, 3); warms(5.0, 0.0); // only warm acid, slowly
@@ -106,7 +106,7 @@ void rules() {
 	rule(SUGAR, SALTWATER, 0.0, 0.0, SUGAR, SALTWATER); // nothing: it is full
 	rule(SUGAR, SUGAR_WATER, 0.0, 0.0, SUGAR, SUGAR_WATER); // nothing: it is full
 	rule(LAVA, WATER, 0.0, 1.0, OBSIDIAN, STEAM); warms(-400.0, 100.0); // quenched
-	rule(WOOD, ACID, 0.0, 0.002, CHARCOAL, STEAM); warms(20.0, 60.0); // strong acid takes the water out
+	rule(WOOD, ACID, 0.0, 0.01, CHARCOAL, STEAM); warms(20.0, 60.0); // strong acid takes the water out
 	rule(SUGAR, ACID, 0.0, 0.05, CHARCOAL, STEAM); warms(150.0, 150.0, 450.0); // the black snake
 	rule(PLANT, ACID, 0.0, 0.03, SAWDUST, WATER); // withers
 	rule(SALT, SNOW, 252.0, 0.05, SALT, SALTWATER); seldomA(SALTWATER, 3); warms(-2.0, -20.0); // salted roads

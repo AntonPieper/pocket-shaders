@@ -26,6 +26,12 @@ bool isFlame(Cell c) {
 	return c.kind == GAS && c.id != AIR && c.heat > 800;
 }
 
+// Its colour, by its heat alone, and how much it hides.
+vec4 flame(Cell c) {
+	float t = smoothstep(850.0, 1550.0, float(c.heat));
+	return vec4(mix(vec3(0.8, 0.18, 0.04), vec3(1.0, 0.78, 0.3), t), 0.8 * t);
+}
+
 // A gas that is drawn as a haze. Nitrogen is as clear as air.
 bool isHaze(Cell c) {
 	return c.kind == GAS && c.id != AIR && c.id != NITROGEN && c.id != SPARK && !isFlame(c);
@@ -47,7 +53,7 @@ vec4 looks(Cell c, ivec2 at, bvec2 open) {
 		rgb *= open.x ? 1.22 : open.y ? 0.8 : 1.0;
 	}
 	if (isFlame(c)) {
-		return vec4(mix(vec3(0.85, 0.22, 0.05), vec3(1.0, 0.78, 0.3), smoothstep(700.0, 1500.0, float(c.heat))), 0.75);
+		return flame(c);
 	}
 	switch (c.id) {
 	case STONE: rgb *= 0.94 + 0.16 * roll(at / 3, 1).x + 0.06 * grain; break;
