@@ -4,10 +4,12 @@ precision highp int;
 
 // The colour of every cell, for the view that is chosen. Alpha is how
 // much a cell hides the air behind it.
-#pragma se target size=180x400 fps=60
+#pragma se target size=448x576 fps=60
 
 #pragma se input "matter.frag"
 uniform sampler2D matter;
+#pragma se input "matter.frag" output=way
+uniform sampler2D ways;
 #pragma se input "air.frag"
 uniform sampler2D air;
 #pragma se input "table.frag"
@@ -25,7 +27,8 @@ uniform sampler2D controls;
 out vec4 pixel;
 
 Cell cellAt(ivec2 at) {
-	return unpack(texelFetch(matter, clamp(at, ivec2(0), textureSize(matter, 0) - 1), 0));
+	at = clamp(at, ivec2(0), textureSize(matter, 0) - 1);
+	return unpack(texelFetch(matter, at, 0), texelFetch(ways, at, 0));
 }
 
 // Cold is blue, 20 degrees dark, fire yellow, lava white.

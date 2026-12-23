@@ -7,8 +7,6 @@ precision highp int;
 // happens is in matter.frag, and every material in materials.glsl.
 #pragma se target fps=60
 
-#pragma se input "matter.frag"
-uniform sampler2D matter;
 #pragma se input "world.frag"
 uniform sampler2D world;
 #pragma se input "light.frag" filter=linear
@@ -80,7 +78,7 @@ vec3 roomAt(vec2 uv, int view) {
 vec3 sample_(int id, vec2 p) {
 	ivec2 at = ivec2(floor(p / 2.0)) + 40;
 	vec4 dice = roll(at, id);
-	Cell c = Cell(id, id == LAVA ? 1050 : id == FIRE ? 1300 : 293, int(dice.x * 16.0), id == LAMP ? 25 : id == PLANT ? 1 : id == SPRING ? WATER : 0);
+	Cell c = Cell(id, kindOf(id), id == LAVA ? 1050 : id == FIRE ? 1300 : 293, id == LAMP ? 25 : id == PLANT ? 1 : id == SPRING ? WATER : 0, false, int(dice.x * 16.0), vec2(0.0), 0.0);
 	if (id == WARM || id == CHILL) {
 		float wave = p.y + 2.5 * sin(0.35 * p.x);
 		return about(id, LOOK).rgb * (fract(wave / 9.0) < 0.45 ? 1.0 : 0.45);

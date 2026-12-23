@@ -3,6 +3,7 @@
 // To add one: give it a number, and a case below. The numbers 1 to 36 are
 // the toolbox, six to a tab in this order; those after 36 only come about.
 #include "letters.glsl"
+#include "cell.glsl"
 
 const int AIR = 0;
 const int SAND = 1, SALT = 2, SNOW = 3, COAL = 4, GUNPOWDER = 5, THERMITE = 6;
@@ -13,8 +14,6 @@ const int SPARK = 25, BATTERY = 26, LAMP = 27, HEATER = 28, COOLER = 29, FUSE = 
 const int SEED = 31, PLANT = 32, SPRING = 33, DRAIN = 34, WARM = 35, CHILL = 36;
 const int BRINE = 37, MOLTEN = 38, MELT = 39, ASH = 40, GRAVEL = 41, BLAST = 42;
 const int EDGE = 63; // what is around the room
-
-const int GAS = 0, LIQUID = 1, POWDER = 2, SOLID = 3;
 
 struct Material {
 	ivec4 name[3];

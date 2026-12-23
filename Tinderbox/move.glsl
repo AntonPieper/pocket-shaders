@@ -1,118 +1,271 @@
-// How matter moves. The cells are cut into blocks of 2 x 2, and in a step
-// the four of a block only change places. All four look at the same four
-// and throw the same dice, so they agree on who goes where, and nothing is
-// ever made or lost. In the next step the blocks lie one cell further.
-// This is called a Margolus neighbourhood.
+// How matter moves. Every cell has a speed. A frame is cut into runs, and a
+// run carries everything that heads one way by one stride: 4, 2 and 1 cells
+// down make every fall of up to 7 cells, and so for the other ways.
+//
+// What lies in line and heads the same way moves as one, like the wagons of
+// a train, and what was before the train takes the place behind it. Both
+// ends look at the same cells and come to the same result, so nothing is
+// ever made or lost.
 
-// Where down is, as long as the sine of the tilt.
-vec2 downhill(bool tilts) {
-	if (!tilts || dot(gravity, gravity) < 1.0) {
-		return vec2(0.0, -1.0);
-	}
-	return -gravity.xy / 9.81; // the world lies on the glass, as the axes do
+const float PULL = 0.1; // the weight, in cells a frame, faster every frame
+
+ivec2 down; // the way that is most downwards, for all cells
+
+float weightOf(Cell c) {
+	return about(c.id, BODY).y;
 }
 
-// Does `a`, which lies above, change places with `b`?
-bool sinks(vec4 a, vec4 b, float dice) {
-	if (isSolid(a) || isSolid(b) || isPowder(a) && isPowder(b) || a.y <= b.y) {
+float runny(Cell c) {
+	return about(c.id, BODY).z;
+}
+
+float along(vec2 speed, ivec2 way) {
+	return dot(speed, vec2(way));
+}
+
+float along(Cell c, ivec2 way) {
+	return along(c.speed, way);
+}
+
+// How many cells it goes this frame along `way`. The same luck for all, so
+// that what is equally fast stays together.
+int strides(Cell c, ivec2 way) {
+	bool isAcross = way != down && way != -down; // right and left take turns
+	float v = along(c, way) * (isAcross ? 2.0 : 1.0);
+	return v < (way == -down && c.kind == LIQUID ? 0.5 : 0.15) ? 0 : // a pool at rest does not simmer
+		 min(int(v + fract(float(frame / RUNS) * 0.618034)), way == -down ? 3 : 7);
+}
+
+bool heads(Cell c, ivec2 way, int stride) {
+	return c.kind != SOLID && (strides(c, way) & stride) != 0;
+}
+
+// Can `a` take the place of `b`, going `way`? In a liquid the heavier goes
+// down and the lighter up.
+bool passes(Cell a, Cell b, ivec2 way) {
+	if (b.kind >= POWDER) {
 		return false;
 	}
-	float ease = isGas(a) ? a.z * b.z * min(1.0, 12.0 * (a.y - b.y) + 0.1) // both are gases
-		: isGas(b) ? (isLiquid(a) ? 1.0 : a.z) // lava creeps, but it falls like water
-		: 0.5 * a.z * b.z;
-	return dice < ease;
-}
-
-// Does the wind carry `a` into the place of `b`?
-bool carried(vec4 a, vec4 b, float dice) {
-	return !isSolid(a) && isGas(b) && a.y != b.y && dice > 0.6 * a.y;
-}
-
-// A liquid pushes aside gases, lighter liquids and what floats on it.
-bool flowsInto(vec4 a, vec4 b) {
-	return isGas(b) || !isSolid(b) && b.y < a.y;
-}
-
-// Do two that lie side by side change places? A liquid keeps its heading
-// (the lowest bit of its shade) until something is in its way; that lets
-// it find its level fast. Gases mix.
-bool spreads(Cell l, Cell r, vec4 a, vec4 b, float dice) {
-	if (isGas(a) && isGas(b)) {
-		return l.id != r.id && dice < 0.35;
+	if (b.kind == GAS && a.kind != GAS) {
+		return true;
 	}
-	float ease = isGas(a) || isGas(b) ? 1.0 : 0.6;
-	return isLiquid(a) && flowsInto(a, b) && (l.shade & 1) == 1 && dice < ease * a.z
-		|| isLiquid(b) && flowsInto(b, a) && (r.shade & 1) == 0 && dice < ease * b.z;
+	if (a.kind == GAS && b.kind == LIQUID) {
+		return way == -down;
+	}
+	float more = weightOf(a) - weightOf(b);
+	return b.kind == GAS || way != down && way != -down ? more != 0.0 : way == down ? more > 0.0 : more < 0.0;
 }
 
-Cell move(ivec2 at, bool tilts) {
-	int shift = frame % 3;
-	ivec2 origin = (at + shift) / 2 * 2 - shift;
-	vec4 dice = roll(origin, frame);
-	vec4 luck = roll(origin + 4096, frame);
-
-	// What pulls: the weight, or now and then the wind, as often as it is strong.
-	vec2 wind = windOf(texelFetch(air, (origin + 1) * textureSize(air, 0) / textureSize(cells, 0), 0));
-	bool blown = dice.x < 4.0 * length(wind) - 0.12;
-	vec2 pull = blown ? wind : downhill(tilts);
-	vec2 share = abs(pull);
-	if (!blown) {
-		if (dice.w > 3.0 * (share.x + share.y)) {
-			return cellAt(at); // flat on a table nothing falls
+// Is the way from `at` to the next stride free of what one cannot jump?
+bool isOpen(ivec2 at, ivec2 way, int stride) {
+	for (int i = 1; i < stride; ++i) {
+		Cell c = cellAt(at + way * i);
+		if (c.kind != GAS && !heads(c, way, stride)) {
+			return false;
 		}
-		share = max(share - 0.3 * share.yx, 0.0); // a small slant moves no heap
 	}
-	ivec2 low = dice.y * (share.x + share.y) < share.x
-		? ivec2(pull.x < 0.0 ? -1 : 1, 0) : ivec2(0, pull.y < 0.0 ? -1 : 1);
-	ivec2 side = ivec2(abs(low.y), abs(low.x));
+	return true;
+}
 
-	// The four: 0 and 1 above, 2 and 3 below them.
-	Cell four[4];
-	vec4 body[4];
-	int me = 0;
+// Can `a`, the first of a train, go where `b` is? Only the short stride
+// goes through a liquid.
+bool leads(Cell a, Cell b, ivec2 way, int stride) {
+	return (stride == 1 || b.kind == GAS) && passes(a, b, way);
+}
+
+// Where the matter that is at `at` after the run came from.
+ivec2 cameFrom(ivec2 at, Cell me, ivec2 way, int stride) {
+	if (me.kind == SOLID) {
+		return at;
+	}
+	ivec2 hop = way * stride;
+	// How long a train can be: not the same in every line, or one saw where it ends.
+	int most = 12 + int(12.0 * roll(at * ivec2(abs(way.yx)), frame).x);
+	int ahead = 0; // how far before me the train ends
+	if (heads(me, way, stride)) {
+		Cell last = me;
+		for (int i = 1; i <= most && ahead == 0; ++i) {
+			ivec2 to = at + hop * i;
+			Cell next = cellAt(to);
+			if (!isOpen(to - hop, way, stride)) {
+				return at;
+			}
+			if (heads(next, way, stride)) {
+				last = next;
+			} else if (leads(last, next, way, stride)) {
+				ahead = i;
+			} else {
+				return at;
+			}
+		}
+		if (ahead == 0) {
+			return at;
+		}
+	}
+	// I leave, or I am what lies before a train: does one follow?
+	ivec2 from = at - hop;
+	Cell next = cellAt(from);
+	if (ahead < most && heads(next, way, stride) && isOpen(from, way, stride) && (ahead > 0 || leads(next, me, way, stride))) {
+		return from;
+	}
+	return at + hop * ahead;
+}
+
+// Powder and liquid that rest on something slip off it, down to the side
+// `way`, if there is room. Powder that is not runny stays in some places, so
+// that its heap is steep.
+bool canSlip(ivec2 at, ivec2 way) {
+	Cell c = cellAt(at), b = cellAt(at + down);
+	if (c.kind == SOLID || c.kind == GAS || along(b, down) > 0.15 // the ground falls too
+		|| c.kind == POWDER && roll(at, 11).x > 1.6 * runny(c)) {
+		return false;
+	}
+	return !passes(c, b, down) && passes(c, cellAt(at + way), way) && passes(c, cellAt(at + way + down), down);
+}
+
+// Two that slip one after the other would meet: the lower goes first.
+bool slips(ivec2 at, ivec2 way) {
+	return canSlip(at, way) && !canSlip(at + way + down, way);
+}
+
+Cell slide(ivec2 at, ivec2 way) {
+	if (slips(at, way)) {
+		return cellAt(at + way + down);
+	}
+	ivec2 from = at - way - down;
+	if (!slips(from, way)) {
+		return cellAt(at);
+	}
+	Cell c = cellAt(from);
+	c.speed = 0.5 * c.speed + 0.7 * vec2(way) + 0.5 * vec2(down);
+	return c;
+}
+
+// The liquids: where they are squeezed the press rises, and they go from
+// where it is high to where it is low. So a flood spreads, a jet leaves a
+// deep hole faster, and vessels that are connected stand equally high.
+Cell flow(ivec2 at) {
+	Cell c = cellAt(at);
+	if (c.kind != LIQUID) {
+		return c;
+	}
+	float weight = weightOf(c) * 2.55; // water has 1
+	vec4 press, speed; // right, left, above, below
+	ivec4 kinds;
+	vec2 all = vec2(0.0);
 	for (int i = 0; i < 4; ++i) {
-		ivec2 place = origin + (low * ((i & 2) - 1) + side * ((i & 1) * 2 - 1) + 1) / 2;
-		four[i] = cellAt(place);
-		body[i] = about(four[i].id, BODY);
-		if (place == at) {
-			me = i;
-		}
+		ivec2 way = i < 2 ? ivec2(1 - 2 * i, 0) : ivec2(0, 5 - 2 * i);
+		Cell b = cellAt(at + way);
+		kinds[i] = b.kind;
+		// A gap of one cell is not the end of the liquid.
+		bool isEnd = b.kind == GAS && cellAt(at + 2 * way).kind != LIQUID;
+		press[i] = b.kind == LIQUID ? b.press : isEnd ? 0.0 : c.press;
+		speed[i] = b.kind >= POWDER ? 0.0 : along(b.kind == LIQUID ? b.speed : c.speed, abs(way));
+		all += b.id == c.id ? b.speed : c.speed;
 	}
+	c.press = mix(c.press, 0.25 * dot(press, vec4(1.0)), 0.5) - 0.25 * weight * (speed.x - speed.y + speed.z - speed.w);
+	bvec4 bare = equal(kinds, ivec4(GAS));
+	if (!(bare.x && bare.y)) {
+		c.speed = mix(c.speed, 0.25 * all, mix(0.7, 0.4, runny(c)));
+	}
+	c.speed -= 0.25 / weight * vec2(press.x - press.y, press.z - press.w);
+	c.speed *= mix(0.9, 0.995, runny(c)); // what is thick, is slow
+	float fall = along(c, down);
+	int under = cellAt(at + down).kind, over = cellAt(at - down).kind;
+	if (abs(fall) < 0.2 && under == GAS && over == LIQUID) { // a bubble rises
+		c.speed += vec2(down) * (2.0 * runny(c) - fall);
+	}
+	// The last step of a surface runs off along it, until it falls or meets another.
+	ivec2 side = abs(down.yx);
+	bool right = cellAt(at + side).kind == GAS, left = cellAt(at - side).kind == GAS;
+	if (over == GAS && under == LIQUID && left != right && roll(at, frame).x < 0.03) {
+		c.speed += vec2(side) * ((right ? 1.5 : -1.5) * runny(c) - along(c, side));
+	}
+	return c;
+}
 
-	ivec4 from = ivec4(0, 1, 2, 3); // who goes where
-	if (blown) {
-		if (carried(body[0], body[2], luck.x)) from.xz = from.zx;
-		if (carried(body[1], body[3], luck.y)) from.yw = from.wy;
-		return four[from[me]];
+// The weight, the wind and what brakes: once a frame. `b` lies below.
+void push(inout Cell c, Cell b, ivec2 at, vec2 pull, vec4 dice) {
+	vec4 sky = texelFetch(air, at / 4, 0);
+	vec2 wind = sky == vec4(0.0) ? vec2(0.0) : 3.0 * windOf(sky);
+	float weight = weightOf(c) * 255.0;
+	if (c.kind == GAS) {
+		float lift = 1.6 * (AIR_WEIGHT - weight) / AIR_WEIGHT;
+		c.speed = mix(c.speed, wind - pull * lift + (dice.xy - 0.5) * (1.5 + 4.0 * vec2(abs(down.yx))), 0.25);
+		return;
 	}
-	bool left = sinks(body[0], body[2], luck.x);
-	bool right = sinks(body[1], body[3], luck.y);
-	if (left) from.xz = from.zx;
-	if (right) from.yw = from.wy;
-	if (left || right) {
-		return four[from[me]];
+	Cell above = cellAt(at - down);
+	if (b.kind != LIQUID && above.kind == LIQUID && passes(c, above, -down)) {
+		b = above; // it lies on the ground and floats up
 	}
-	// Nobody could fall: slide off to the side.
-	if (dice.z < 0.8) {
-		left = !isGas(body[1]) && !isSolid(body[0]) && !isGas(body[3]) && sinks(body[1], body[2], luck.w);
-		right = !isGas(body[0]) && !isSolid(body[1]) && !isGas(body[2]) && sinks(body[0], body[3], luck.z);
-		if (left && (!right || dice.z < 0.4)) {
-			from.yz = from.zy;
-			return four[from[me]];
-		}
-		if (right) {
-			from.xw = from.wx;
-			return four[from[me]];
-		}
+	bool isDeep = b.kind == LIQUID && c.kind == POWDER;
+	float light = 60.0 / weight;
+	float drag = min(0.05 * light * light * light, 0.2) * (1.0 + dot(wind, wind));
+	c.speed = mix(c.speed, wind, min(drag, 0.5));
+	c.speed += PULL * pull * (isDeep ? 1.0 - weightOf(b) * 255.0 / weight : 1.0);
+	if (isDeep) {
+		c.speed *= 0.8;
 	}
-	if (spreads(four[0], four[1], body[0], body[1], luck.x)) from.xy = from.yx;
-	if (spreads(four[2], four[3], body[2], body[3], luck.y)) from.zw = from.wz;
-	Cell cell = four[from[me]];
+}
 
-	// A liquid that heads for something it cannot pass turns round.
-	bool isRight = (me & 1) == 1;
-	if (from[me] == me && isLiquid(body[me]) && (cell.shade & 1) == (isRight ? 0 : 1) && !flowsInto(body[me], body[me ^ 1])) {
-		cell.shade ^= 1;
+// Powder stopped by what lies below: a part of the fall goes to the sides.
+void land(inout Cell c, Cell b, vec4 dice) {
+	float fall = along(c, down);
+	float ahead = b.kind == SOLID ? 0.0 : max(along(b, down), 0.0);
+	vec2 beside = c.speed - fall * vec2(down);
+	if (ahead > 0.0) {
+		fall = min(fall, ahead) + PULL;
+	} else if (fall > 0.6) {
+		beside += vec2(-down.yx) * sign(dice.x - 0.5) * fall * 0.35 * dice.y * runny(c);
+		fall *= -0.12 * dice.z;
+	} else if (fall >= 0.0) {
+		fall = 0.0;
+		beside *= 0.75 * runny(c);
 	}
-	return cell;
+	c.speed = beside + fall * vec2(down);
+}
+
+// When the ground of a heap goes, the whole heap goes with it.
+void follow(inout Cell c, ivec2 at, int stride) {
+	float more = along(cellAt(at + down * stride), down) - along(c, down);
+	if (c.kind != POWDER || more < 0.05) {
+		return;
+	}
+	for (int i = 1; i <= stride; ++i) {
+		int link = cellAt(at + down * i).kind;
+		if (link == GAS || link == SOLID) {
+			return;
+		}
+	}
+	c.speed += more * vec2(down);
+}
+
+Cell move(ivec2 at, ivec2 way, int stride, vec2 pull) {
+	Cell me = cellAt(at);
+	ivec2 from = cameFrom(at, me, way, stride);
+	Cell c = cellAt(from);
+	if (c.id == AIR || c.kind == SOLID) {
+		return c;
+	}
+	bool stays = from == at;
+	if (way == down) {
+		if (stays) {
+			follow(c, at, stride);
+		}
+		if (stride == 1) {
+			Cell b = cellAt(at + down);
+			if (stays && c.kind == POWDER && !passes(c, b, down) && !passes(c, cellAt(at - down), -down)) {
+				land(c, b, roll(at, frame));
+			} else {
+				push(c, b, at, pull, roll(at + 4096, frame));
+			}
+		}
+	} else if (stays && stride == 1) {
+		float mine = along(c, way);
+		Cell next = cellAt(at + way);
+		if (mine > 0.0 && c.kind != GAS && next.kind >= POWDER) { // it hits something
+			c.speed -= vec2(way) * mine * (c.kind == LIQUID ? 1.3 : 1.0);
+		}
+	}
+	return c;
 }

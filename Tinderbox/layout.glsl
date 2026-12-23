@@ -11,7 +11,7 @@
 const float SHORT = 400.0;
 const float BELOW = 206.0; // height of the toolbox upright
 const float BESIDE = 268.0; // width of the toolbox in landscape
-const vec2 CELLS = vec2(180.0, 400.0); // the size= of matter.frag and world.frag
+const vec2 CELLS = vec2(448.0, 576.0); // the size= of matter.frag and world.frag
 const float UNIT = SHORT / CELLS.x; // units to a cell
 const vec2 WORLD = CELLS * UNIT;
 const float PHONE = 1.65; // long to short side from which a screen is a phone

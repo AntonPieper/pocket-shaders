@@ -74,7 +74,7 @@ Cell scene(ivec2 at, int floor_) {
 
 	Cell cell = fresh(id, dice.y);
 	if (id == SPRING) cell.data = WATER;
-	if (isFuse && distance(d, vec2(20.0, 52.0)) < 4.0) cell.data = LIT;
+	if (isFuse && distance(d, vec2(20.0, 52.0)) < 4.0) cell.lit = true;
 	if (id == WATER && k.x < 60.0) cell.heat = 350; // the kettle is nearly there
 	return cell;
 }

@@ -28,7 +28,7 @@ Cell draw(ivec2 at, Cell here, Controls c) {
 		if (id == SPARK && about(here.id, HEAT).z > 0.0 && here.id != BATTERY) {
 			here.data = charge(here.id);
 		} else if (about(here.id, BURN).x > 0.0) {
-			here.data = LIT;
+			here.lit = true;
 		}
 		return here;
 	}

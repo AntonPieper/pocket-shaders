@@ -13,7 +13,7 @@ vec3 shine(Cell c, vec4 look) {
 		return vec3(0.0);
 	}
 	vec3 light = look.rgb * look.a + 0.9 * embers(float(c.heat));
-	if (c.data >= LIT) {
+	if (c.lit) {
 		light += vec3(0.9, 0.42, 0.1);
 	} else if (c.id == LAMP) {
 		light += vec3(1.1, 0.85, 0.5) * float(c.data) / 60.0;
