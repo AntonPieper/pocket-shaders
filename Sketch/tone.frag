@@ -6,7 +6,7 @@ precision mediump float;
 
 // How bright the picture is, at half size: what the pencil draws from.
 // A camera gives about 30 pictures a second, so more would be in vain.
-#pragma se target scale=0.5 fps=30
+#pragma se pass scale=0.5 fps=30
 #include "still life.glsl"
 
 uniform vec2 resolution; // size of this picture in pixels

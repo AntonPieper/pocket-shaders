@@ -5,7 +5,7 @@ precision mediump float;
 #endif
 
 // The first seeds: a few spots in clear water.
-#pragma se target scale=0.25
+#pragma se pass scale=0.25
 #include "../lib/pack.glsl"
 #include "../lib/noise.glsl"
 

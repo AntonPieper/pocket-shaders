@@ -6,8 +6,8 @@ precision mediump float;
 
 // How much snow lies, 0..1 in red, at an eighth of the size: it grows
 // for minutes, and a finger takes it away.
-#pragma se target scale=0.125 fps=15
-#pragma se input "settled.frag" frame=previous
+#pragma se pass scale=0.125 fps=15
+#pragma se input self frame=previous
 uniform sampler2D before;
 
 #include "view.glsl"

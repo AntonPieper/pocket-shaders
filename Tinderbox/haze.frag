@@ -4,11 +4,11 @@ precision highp int;
 
 // Steam, smoke, flames and the other gases, a pixel for 4 x 4 cells: main.frag
 // shows them as a haze and not as dots.
-#pragma se target size=96x160 fps=60
+#pragma se pass size=96x160 fps=60
 
-#pragma se input "haze.frag" frame=previous
+#pragma se input self frame=previous
 uniform sampler2D haze;
-#pragma se input "matter.frag"
+#pragma se input "matter.frag" output=what
 uniform sampler2D matter;
 #pragma se input "table.frag"
 uniform sampler2D table;

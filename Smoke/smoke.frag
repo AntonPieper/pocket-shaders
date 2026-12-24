@@ -6,8 +6,9 @@ precision mediump float;
 
 // The smoke, carried along by the flow: red and green hold the white
 // smoke of the stick, blue and alpha the coloured smoke of the fingers.
-#pragma se target scale=0.5 fps=60 initial="seed.frag"
-#pragma se input "smoke.frag" frame=previous filter=linear
+#pragma se pass scale=0.5 fps=60
+#pragma se output initial="seed.frag"
+#pragma se input self frame=previous filter=linear
 uniform sampler2D smoke;
 #pragma se input "flow.frag" filter=linear
 uniform sampler2D flow;

@@ -10,7 +10,7 @@ precision mediump float;
 
 uniform vec2 resolution; // size of this pass's picture in pixels
 
-#pragma se target scale=0.083333
+#pragma se pass scale=0.083333
 
 float ring(float d, float r) {
 	float x = (d - r) / 2.2;

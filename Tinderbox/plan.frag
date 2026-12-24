@@ -5,7 +5,7 @@ precision highp int;
 // The plan of the caves (caves.glsl), a line of pixels for each room: its
 // place, its size, what it is like, the ways out of it and its basin. It holds
 // worlds of up to about 1200 x 1100 cells.
-#pragma se target size=12x256
+#pragma se pass size=12x256
 
 #pragma se input "controls.frag"
 uniform sampler2D controls;

@@ -7,11 +7,11 @@ precision highp int;
 // rises: that makes a bang a wave, which walls throw back. What is hot wants
 // more room: in the open the air rises from it, a shut room comes under
 // pressure and keeps it. At the rim of the world the air goes in and out.
-#pragma se target size=96x160 fps=60 steps=4
+#pragma se pass size=96x160 fps=60 steps=4
 
-#pragma se input "air.frag" frame=previous
+#pragma se input self frame=previous
 uniform sampler2D air;
-#pragma se input "matter.frag" frame=previous
+#pragma se input "matter.frag" frame=previous output=what
 uniform sampler2D matter;
 #pragma se input "table.frag"
 uniform sampler2D table;

@@ -6,7 +6,7 @@ precision mediump float;
 
 // The place around the fire. Its colour is the one it has by the light
 // of the stars; alpha says how much of the fire's light it takes.
-#pragma se target scale=0.1 fps=1
+#pragma se pass scale=0.1 fps=1
 
 #include "../lib/noise.glsl"
 

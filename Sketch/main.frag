@@ -9,7 +9,7 @@ precision mediump float;
 // darker it is, the more layers of strokes. The strokes belong to the
 // paper, so they stay where they are while the picture moves under them.
 // Change the spacing of the strokes first.
-#pragma se target fps=30
+#pragma se pass fps=30
 #pragma se input "tone.frag" filter=linear
 uniform sampler2D tone;
 #pragma se input "edges.frag" filter=linear

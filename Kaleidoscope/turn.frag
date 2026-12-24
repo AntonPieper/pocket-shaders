@@ -7,8 +7,8 @@ precision mediump float;
 // How far the tube is turned, in one pixel: red and green the angle, blue
 // and alpha the angle of the finger a frame ago. Both are 0..1 of a full
 // turn; 0 for the finger means that none was down.
-#pragma se target size=1x1
-#pragma se input "turn.frag" frame=previous
+#pragma se pass size=1x1
+#pragma se input self frame=previous
 uniform sampler2D before;
 
 #include "../lib/pack.glsl"

@@ -13,8 +13,9 @@ precision mediump float;
 // goes on from what the run before drew, and the first from the last run of
 // the frame before. Fingers plant in the first run of a frame. Before the
 // first frame the reef is what seed.frag plants.
-#pragma se target scale=0.25 fps=60 steps=6 initial="seed.frag"
-#pragma se input "grow.frag" frame=previous
+#pragma se pass scale=0.25 fps=60 steps=6
+#pragma se output initial="seed.frag"
+#pragma se input self frame=previous
 uniform sampler2D reef;
 #pragma se input "rocks.frag"
 uniform sampler2D rocks;

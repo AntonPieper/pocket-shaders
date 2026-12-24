@@ -6,7 +6,7 @@ precision mediump float;
 
 // The night behind the firs: a glow low in the sky, and two ridges of
 // forest lost in the haze. Soft, so a quarter of the size will do.
-#pragma se target scale=0.25 fps=1
+#pragma se pass scale=0.25 fps=1
 
 #include "../lib/noise.glsl"
 

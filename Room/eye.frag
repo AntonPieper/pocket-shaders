@@ -4,8 +4,8 @@ precision highp float;
 // Where the eye is (left pixel) and where the lamp hangs (right pixel,
 // with how far it has just moved). Both are passes' inputs rather than
 // uniforms so that light.frag can also ask for those of the last frame.
-#pragma se target size=2x1 format=rgba16f
-#pragma se input "eye.frag" frame=previous
+#pragma se pass size=2x1
+#pragma se input self frame=previous
 uniform sampler2D before;
 
 #include "room.glsl"
@@ -17,6 +17,7 @@ uniform vec3 gravity; // m/s^2 along the phone's axes; 0 without the sensor
 uniform vec3 linear; // m/s^2, the phone's own movement
 uniform vec2 mouse; // last touch, 0..1 of the screen
 uniform int pointerCount; // fingers on the screen now
+#pragma se output format=rgba16f
 out vec4 place;
 
 void main() {

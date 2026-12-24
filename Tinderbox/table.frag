@@ -5,7 +5,7 @@ precision highp int;
 // The materials as a picture that every pass can look into: a column for
 // each, a row for each four numbers. It reads nothing that changes, so
 // the app draws it once. table.glsl reads it.
-#pragma se target size=100x10
+#pragma se pass size=100x10
 #include "materials.glsl"
 #include "rows.glsl"
 

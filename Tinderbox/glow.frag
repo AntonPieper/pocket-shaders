@@ -5,11 +5,11 @@ precision highp int;
 // What light meets, a pixel for a cell: the light a cell gives, and how
 // much it swallows. light.frag looks into the smaller pictures of both too:
 // from afar, many cells are one.
-#pragma se target size=384x640 fps=60
+#pragma se pass size=384x640 fps=60
 
-#pragma se input "glow.frag" frame=previous output=lamps
+#pragma se input self frame=previous output=lamps
 uniform sampler2D before;
-#pragma se input "matter.frag"
+#pragma se input "matter.frag" output=what
 uniform sampler2D matter;
 #pragma se input "table.frag"
 uniform sampler2D table;

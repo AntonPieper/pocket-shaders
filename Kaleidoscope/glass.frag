@@ -7,7 +7,7 @@ precision mediump float;
 // What lies at the end of the tube: a handful of broken glass, lit from
 // behind. Drawn once, small; the mirrors in main.frag show it again and
 // again, which is far cheaper than drawing the glass behind each mirror.
-#pragma se target size=720x624
+#pragma se pass size=720x624
 #pragma se input "turn.frag"
 uniform sampler2D turned; // how far the tube is turned, see there
 

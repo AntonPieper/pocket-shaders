@@ -8,7 +8,7 @@ precision mediump float;
 // craters where they are (map.glsl). Change first: SIZE and TURN.
 // It changes by half a degree an hour, so one picture a second is plenty,
 // and the dear work on seas and craters costs next to nothing.
-#pragma se target fps=1
+#pragma se pass fps=1
 
 #include "../lib/noise.glsl"
 #include "map.glsl"

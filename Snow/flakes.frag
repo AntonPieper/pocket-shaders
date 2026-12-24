@@ -6,7 +6,7 @@ precision mediump float;
 
 // The falling snow, white in red: layers from far to near, each larger,
 // faster, fewer and further out of focus.
-#pragma se target scale=0.5 fps=30
+#pragma se pass scale=0.5 fps=30
 
 #include "../lib/noise.glsl"
 #include "view.glsl"

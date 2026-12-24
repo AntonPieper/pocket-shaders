@@ -12,7 +12,7 @@ precision mediump float;
 // 3. this file, the light of 2 on 1, and the sparks.
 // Poke the fire with a finger. Change first: scale= in all three files
 // (smaller, larger pixels) and FLAME.
-#pragma se target scale=0.1 fps=15 present=nearest
+#pragma se pass scale=0.1 fps=15 present=nearest
 #pragma se input "camp.frag"
 uniform sampler2D camp;
 #pragma se input "fire.frag"

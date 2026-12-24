@@ -8,8 +8,9 @@ precision mediump float;
 // pebbles.frag paints it once, at the start and when the screen
 // turns, and this pass only hands its own picture on. Once a second is
 // the slowest a pass can be asked for.
-#pragma se target fps=1 initial="pebbles.frag"
-#pragma se input "ground.frag" frame=previous
+#pragma se pass fps=1
+#pragma se output initial="pebbles.frag"
+#pragma se input self frame=previous
 uniform sampler2D kept;
 
 uniform vec2 resolution; // size of this pass's picture in pixels

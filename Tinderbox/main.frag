@@ -5,9 +5,9 @@ precision highp int;
 // Tinderbox: a box of sand, water, fire, wires and dynamite. Choose a
 // material below and draw. This file puts the picture together; what
 // happens is in matter.frag, and every material in materials.glsl.
-#pragma se target fps=60
+#pragma se pass fps=60
 
-#pragma se input "matter.frag"
+#pragma se input "matter.frag" output=what
 uniform sampler2D matter;
 #pragma se input "world.frag"
 uniform sampler2D world;

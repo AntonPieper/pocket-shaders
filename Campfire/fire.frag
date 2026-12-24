@@ -8,8 +8,9 @@ precision mediump float;
 // little below it in the picture before, and loses some: that is all.
 // Which one, and how much it loses, is left to chance, and that makes
 // the tongues. One step a draw: fps= is the speed of the fire.
-#pragma se target scale=0.1 fps=15 initial="first.frag"
-#pragma se input "fire.frag" frame=previous
+#pragma se pass scale=0.1 fps=15
+#pragma se output initial="first.frag"
+#pragma se input self frame=previous
 uniform sampler2D before;
 
 #include "../lib/noise.glsl"

@@ -9,7 +9,7 @@ precision mediump float;
 // how much snow lies where, and this file puts them together.
 // Tilt the phone or turn the home screen's pages: what is near moves
 // more. Sweep the snow off with a finger; it comes back in minutes.
-#pragma se target fps=30
+#pragma se pass fps=30
 #pragma se input "sky.frag" filter=linear
 uniform sampler2D sky;
 #pragma se input "forest.frag" filter=linear

@@ -8,7 +8,7 @@ precision mediump float;
 // above the ground along a winding line. Where that line comes near, we see
 // the hem high over us; where it runs away, the hem sinks to the horizon.
 // So one wavy distance makes the hem, the rays and the bright folds.
-#pragma se target scale=0.25 fps=12
+#pragma se pass scale=0.25 fps=12
 
 #include "../lib/noise.glsl"
 

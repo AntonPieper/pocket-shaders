@@ -8,7 +8,7 @@ precision mediump float;
 // pass of their own, which the others only read.
 // Red and green: how high they are, domes with 1 at the top. Blue: 1 on a
 // rock, 0 in the sand. Alpha: how large the branches grow there.
-#pragma se target scale=0.25
+#pragma se pass scale=0.25
 #include "../lib/pack.glsl"
 #include "../lib/noise.glsl"
 

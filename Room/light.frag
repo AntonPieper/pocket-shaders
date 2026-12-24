@@ -5,14 +5,14 @@ precision highp int;
 // One path a pixel, added to what the paths before have found. Not the
 // colour of a thing but the light on it: that is smooth, and the tiles of
 // the floor stay sharp, because main.frag paints them last.
-#pragma se target scale=0.5 format=rgba16f
+#pragma se pass scale=0.5
 #pragma se input "eye.frag"
 uniform sampler2D eye;
 #pragma se input "eye.frag" frame=previous
 uniform sampler2D eyeBefore;
-#pragma se input "light.frag" frame=previous output=lit
+#pragma se input self frame=previous output=lit
 uniform sampler2D litBefore;
-#pragma se input "light.frag" frame=previous output=place
+#pragma se input self frame=previous output=place
 uniform sampler2D placeBefore;
 
 #include "room.glsl"
@@ -20,7 +20,9 @@ uniform sampler2D placeBefore;
 uniform vec2 resolution; // size of this picture in pixels
 uniform int frame; // frames drawn since load
 
+#pragma se output format=rgba16f
 layout(location = 0) out vec4 lit; // and how many frames are in it
+#pragma se output format=rgba16f
 layout(location = 1) out vec4 place; // the normal, and the thing's number
 
 const float LONGEST = 32.0; // frames the light is the mean of; with more, 16 bits round it darker
