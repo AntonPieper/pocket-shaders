@@ -77,6 +77,7 @@ struct Row {
 	int last[RECENT]; // the materials used last
 };
 
+const int AT_FIRST[RECENT] = int[RECENT](SAND, WATER, WOOD, FLAME, TNT, COPPER, BATTERY, LAMP);
 const float KEEPS = 0.951; // of its speed, each frame: in a third of a second it slows to a third
 const float SLIDES = 8.0; // units a finger moves before it slides the row
 
@@ -200,13 +201,20 @@ void main() {
 	Controls c = readControls();
 	vec2 pixels = vec2(textureSize(shape, 0)), screen = screenIn(pixels);
 	vec4 stroke = strokeOf();
-	Row row = Row(rowAt(), numberAt(13), numberAt(14), int[RECENT](materialAt(0), materialAt(1), materialAt(2), materialAt(3),
-		materialAt(4), materialAt(5), materialAt(6), materialAt(7)));
+	// Field by field: PowerVR compiles no constructor of a struct that holds an array.
+	Row row;
+	row.at = rowAt(); row.runs = numberAt(13); row.grip = numberAt(14);
+	for (int i = 0; i < RECENT; ++i) {
+		row.last[i] = materialAt(i);
+	}
 	vec2 grips[2] = vec2[2](pairAt(9) * CELLS, pairAt(10) * CELLS);
 	if (frame == 0) {
 		// A nearly square screen has no room for both: it starts folded.
 		bool square = max(pixels.x, pixels.y) < 1.2 * min(pixels.x, pixels.y);
-		row = Row(-RIM, 0.0, 0.0, int[RECENT](SAND, WATER, WOOD, FLAME, TNT, COPPER, BATTERY, LAMP));
+		row.at = -RIM; row.runs = 0.0; row.grip = 0.0;
+		for (int i = 0; i < RECENT; ++i) {
+			row.last[i] = AT_FIRST[i];
+		}
 		c = Controls(SAND, linesIn(screen), DRAWS, 12.0, false, NORMAL, 2, false, false, NOTHING, 0, 0, false, square, false, 0, vec2(0.0, -1.0), RESTS, 0, false,
 			View(vec2(0.5 * CELLS.x, 0.0), scaleOf(screen, false)));
 	}

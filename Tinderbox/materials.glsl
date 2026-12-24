@@ -93,9 +93,13 @@ void wire(float from, float warms) { m.wire = from; m.warms = warms; }
 
 Material material(int id) {
 	ivec4 no = ivec4(0);
-	m = Material(ivec4[3](no, no, no), vec3(0.0), SOLID, 149.0, 1.0, 0.0, 1.0, 293.0,
-		Change(NEVER, 0.0, id, id, 1), Change(0.0, 0.0, id, id, 1), 0.0, HOTTEST, 0.0, 0.0, 0.0, 0.0,
-		0.0, 0.0, 0.0, 1, id, id, false, 0.0, id, 0.0, NEVER, 0.0, 0.0, false, 1.0, id);
+	// Field by field: PowerVR compiles no constructor of a struct that holds an array.
+	m.name[0] = no; m.name[1] = no; m.name[2] = no; m.colour = vec3(0.0); m.kind = SOLID; m.density = 149.0;
+	m.runny = 1.0; m.conduct = 0.0; m.capacity = 1.0; m.start = 293.0;
+	m.hot = Change(NEVER, 0.0, id, id, 1); m.cold = Change(0.0, 0.0, id, id, 1); m.gain = 0.0; m.most = HOTTEST;
+	m.melts = 0.0; m.melting = 0.0; m.boils = 0.0; m.boiling = 0.0; m.ignites = 0.0; m.chance = 0.0; m.flame = 0.0;
+	m.cells = 1; m.gas = id; m.residue = id; m.needsOxygen = false; m.strength = 0.0; m.shards = id; m.flash = 0.0;
+	m.wire = NEVER; m.warms = 0.0; m.push = 0.0; m.mixes = false; m.dim = 1.0; m.like = id;
 	switch (id) {
 	case AIR: name(ivec4(_A, _i, _r, 0)); look(0x0c181d); body(GAS, 20.0, 1.0); m.dim = 0.0; heat(0.011, 0.25); break;
 
