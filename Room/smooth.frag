@@ -2,12 +2,14 @@
 precision highp float;
 precision highp int;
 
-// Takes the mean with the neighbours, four times over: those 1 pixel
-// away, then 2, 4 and 8. Nine looks a run reach 15 pixels far. Only
-// neighbours on the same thing, facing the same way and lit about alike
-// count, so edges and shadows stay. After Dammertz 2010 ("a-trous") and
-// Schied 2017 (SVGF).
-#pragma se pass scale=0.5 steps=4
+/// The light without its specks: the mean with the neighbours, three times over.
+///
+/// First those 1 pixel away, then 2 and 4: nine looks a run reach 7 pixels
+/// far. Only neighbours on the same thing, facing the same way and lit
+/// about alike count, so edges and shadows stay. After Dammertz 2010
+/// ("a-trous") and Schied 2017 (SVGF).
+
+#pragma se pass scale=0.5 steps=3
 #pragma se input "light.frag" output=lit
 uniform sampler2D lit;
 #pragma se input "light.frag" output=place
@@ -26,7 +28,7 @@ vec4 lightAt(ivec2 pixel, int run) {
 }
 
 void main() {
-	int run = frame % 4; // as many as `steps` above
+	int run = frame % 3; // as many as `steps` above
 	ivec2 here = ivec2(gl_FragCoord.xy), last = textureSize(lit, 0) - 1;
 	vec4 mine = lightAt(here, run), me = texelFetch(place, here, 0);
 	const vec3 GREEN = vec3(0.2126, 0.7152, 0.0722); // how bright a colour is

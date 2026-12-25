@@ -2,13 +2,18 @@
 precision highp float;
 precision highp int;
 
-// A room lit by one lamp, and by what its walls throw back: the red one
-// tints what stands beside it. Tilt to look around, drag the lamp.
-// 1. eye.frag    where the eye and the lamp are, now and a frame ago;
-// 2. light.frag  one random path of light a pixel, added to the last ones;
-// 3. smooth.frag takes the specks out, never across an edge;
-// 4. this file   paints the things, at full size, and puts the light on.
-// room.glsl says what is in the room. Change first: its things.
+/// A room lit by one lamp, and by what its walls throw back.
+///
+/// The red wall tints what stands beside it. Tilt to look around, drag the
+/// lamp.
+///
+/// 1. `eye.frag`: where the eye and the lamp are, now and a frame ago
+/// 2. `light.frag`: the light on everything, from the lamp and the walls
+/// 3. `smooth.frag`: takes the specks out, never across an edge
+/// 4. this file: paints the things, at full size, and puts the light on
+///
+/// `room.glsl` says what is in the room. Change first: its things.
+
 #pragma se input "eye.frag"
 uniform sampler2D eye;
 #pragma se input "smooth.frag"
@@ -23,7 +28,7 @@ out vec4 fragColor;
 
 void main() {
 	vec3 from = texelFetch(eye, ivec2(0, 0), 0).xyz, lamp = texelFetch(eye, ivec2(1, 0), 0).xyz;
-	Seen seen = look(from, rayAt(gl_FragCoord.xy, resolution, from), lamp);
+	Seen seen = look(from, rayAt(gl_FragCoord.xy, resolution, from), lamp, 5);
 
 	// The light is half as large. Of the four pixels around, those on the
 	// same thing count; the tiny number keeps the mean of all if none is.

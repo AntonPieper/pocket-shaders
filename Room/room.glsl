@@ -1,5 +1,6 @@
-// The room: what is in it, what a ray meets, and how one looks into it.
-// Change first: the things in meet(), their colours in paintOf().
+/// The room: what is in it, what a ray meets, and how one looks into it.
+///
+/// Change first: the things in `meet()`, their colours in `paintOf()`.
 
 const vec3 ROOM = vec3(1.0, 1.7, 2.2); // from its middle to its walls
 const vec4 BALL = vec4(-0.4, -1.32, -0.75, 0.38); // middle and radius
@@ -84,11 +85,11 @@ vec3 paintOf(float thing, vec3 at, vec3 normal) {
 }
 
 // What one sees along a ray: on through the mirror and the glass, up to
-// the first thing that is neither.
-Seen look(vec3 from, vec3 ray, vec3 lamp) {
+// the first thing that is neither, or to the last of `turns`.
+Seen look(vec3 from, vec3 ray, vec3 lamp, int turns) {
 	Seen seen = Seen(0.0, from, vec3(0.0), vec3(1.0), 0.0);
 	float through = 0.0, far;
-	for (int i = 0; i < 5; i++) {
+	for (int i = 0; i < turns; i++) {
 		seen.thing = meet(seen.at, ray, lamp, far, seen.normal);
 		seen.at += far * ray;
 		seen.far += far;
@@ -115,31 +116,22 @@ Seen look(vec3 from, vec3 ray, vec3 lamp) {
 	return seen;
 }
 
-// The light of one path that arrives at a surface: at every stop what
-// comes straight from the lamp, then on in a random direction, tinted by
-// what it meets there.
-vec3 path(Seen seen, vec3 lamp) {
-	vec3 light = vec3(0.0), tint = vec3(1.0);
-	for (int stop = 0; stop < 4; stop++) {
-		vec3 from = seen.at + 1e-3 * seen.normal, normal;
-		vec3 way = lamp + LAMP_RADIUS * onBall() - from;
-		vec3 ray = normalize(way);
-		float far, part = 1.0;
-		float thing = meet(from, ray, lamp, far, normal);
-		if (thing == CRYSTAL) { // its shadow is a pale one
-			part = 0.6;
-			from += (far - 2.0 * GLASS.w * dot(ray, normal) + 1e-3) * ray;
-			thing = meet(from, ray, lamp, far, normal);
-		}
-		if (thing == LAMP) {
-			light += tint * part * paintOf(LAMP, from, normal) * LAMP_RADIUS * LAMP_RADIUS
-				* max(dot(ray, seen.normal), 0.0) / dot(way, way);
-		}
-		seen = look(seen.at + 1e-3 * seen.normal, normalize(seen.normal + onBall()), lamp);
-		if (mod(seen.thing, 8.0) == LAMP) break; // counted above
-		tint *= seen.paint;
+// What comes straight from the lamp to a surface: a ray to a random
+// point on it, so that its shadows are soft.
+vec3 straight(Seen seen, vec3 lamp) {
+	vec3 from = seen.at + 1e-3 * seen.normal, normal;
+	vec3 way = lamp + LAMP_RADIUS * onBall() - from;
+	vec3 ray = normalize(way);
+	float far, part = 1.0;
+	float thing = meet(from, ray, lamp, far, normal);
+	if (thing == CRYSTAL) { // its shadow is a pale one
+		part = 0.6;
+		from += (far - 2.0 * GLASS.w * dot(ray, normal) + 1e-3) * ray;
+		thing = meet(from, ray, lamp, far, normal);
 	}
-	return light;
+	if (thing != LAMP) return vec3(0.0);
+	return part * paintOf(LAMP, from, normal) * LAMP_RADIUS * LAMP_RADIUS
+		* max(dot(ray, seen.normal), 0.0) / dot(way, way);
 }
 
 // Where things lie for an eye: to its right, above it, and behind it.

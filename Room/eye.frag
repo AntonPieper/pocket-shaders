@@ -1,9 +1,12 @@
 #version 300 es
 precision highp float;
 
-// Where the eye is (left pixel) and where the lamp hangs (right pixel,
-// with how far it has just moved). Both are passes' inputs rather than
-// uniforms so that light.frag can also ask for those of the last frame.
+/// Where the eye is (left pixel) and where the lamp hangs (right pixel).
+///
+/// The lamp's alpha is how far it has just moved. Both are passes' inputs
+/// rather than uniforms so that `light.frag` can also ask for those of the
+/// last frame.
+
 #pragma se pass size=2x1
 #pragma se input self frame=previous
 uniform sampler2D before;
