@@ -4,8 +4,10 @@ precision highp float;
 precision mediump float;
 #endif
 
-// Three mirrors and a handful of broken glass. Turn the tube with a
-// finger; the pieces tumble. Change SIDE first.
+/// Three mirrors and a handful of broken glass.
+///
+/// Turn the tube with a finger; the pieces tumble. Change SIDE first.
+
 #pragma se input "glass.frag" filter=linear
 uniform sampler2D glass; // the pieces, see there for their colours
 

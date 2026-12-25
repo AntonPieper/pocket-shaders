@@ -44,7 +44,7 @@ void main(void) {
 	// Each piece goes round its own circle and turns about itself, by
 	// whole numbers of turns, so that a full turn of the tube brings all
 	// of them back.
-	float turn = 6.2831853 * unpack(texture2D(turned, vec2(0.5)).rg);
+	float turn = 6.2831853 * unpack(texture2D(turned, vec2(0.25, 0.5)).rg);
 	vec3 color = vec3(0.006, 0.008, 0.016);
 	for (int i = 0; i < PIECES; ++i) {
 		float f = float(i);

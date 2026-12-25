@@ -4,9 +4,11 @@ precision highp float;
 precision mediump float;
 #endif
 
-// How fast the air moves after this step, before pressure had its say:
-// it carries its own speed along, warm smoke rises, and a finger drags
-// the air with it. An eighth of the screen is fine enough for air.
+/// How fast the air moves after this step, before pressure had its say.
+///
+/// It carries its own speed along, warm smoke rises, and a finger drags the
+/// air with it. An eighth of the screen is fine enough for air.
+
 #pragma se pass scale=0.125 fps=60
 #pragma se input "flow.frag" frame=previous filter=linear
 uniform sampler2D flow;
@@ -41,9 +43,13 @@ void main(void) {
 	v.x += 0.05 * warm * (valueNoise(vec2(0.35 * mod(time, 9000.0), 5.0 * at.y / unit)) - 0.5);
 
 	// The finger gives the air near it its own speed.
-	vec4 a = texture2D(finger, vec2(0.5));
-	vec4 b = texture2D(fingerNow, vec2(0.5));
-	if (dot(a, a) > 0.0 && dot(b, b) > 0.0) {
+	// Where a finger comes or goes, the first one may be another: it is
+	// just put down, and has not moved.
+	vec4 a = texture2D(finger, vec2(0.25, 0.5));
+	vec4 b = texture2D(fingerNow, vec2(0.25, 0.5));
+	float fingers = texture2D(finger, vec2(0.75, 0.5)).r;
+	float fingersNow = texture2D(fingerNow, vec2(0.75, 0.5)).r;
+	if (fingers > 0.0 && abs(fingers - fingersNow) < 0.002) {
 		vec2 from = unpackTwo(a) * resolution;
 		vec2 to = unpackTwo(b) * resolution;
 		vec2 way = to - from;

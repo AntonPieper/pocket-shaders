@@ -4,10 +4,13 @@ precision highp float;
 precision mediump float;
 #endif
 
-// Smoke one can stir: a real fluid in small pictures. In each frame
-// push.frag moves the air, pressure.frag and flow.frag make it flow
-// around itself, smoke.frag carries the smoke along, and this
-// file lights it. Change the two colours first.
+/// Smoke one can stir, from a glowing stick in a dark room.
+///
+/// It is a real fluid in small pictures: in each frame push.frag moves the
+/// air, pressure.frag and flow.frag make it flow around itself, smoke.frag
+/// carries the smoke along, and this file lights it. Change the two colours
+/// first.
+
 #pragma se input "smoke.frag" filter=linear
 uniform sampler2D smoke;
 
