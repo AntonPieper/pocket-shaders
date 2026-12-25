@@ -4,8 +4,11 @@ precision highp float;
 precision mediump float;
 #endif
 
-// The first fire, drawn at the start and when the screen turns: a few
-// tongues, which fire.frag takes up from here.
+/// The first fire: a few tongues.
+///
+/// Drawn at the start and when the screen turns; `fire.frag` goes on from
+/// here.
+
 #include "../lib/noise.glsl"
 
 uniform vec2 resolution; // size of this pass's picture in pixels

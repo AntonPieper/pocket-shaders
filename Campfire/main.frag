@@ -4,26 +4,31 @@ precision highp float;
 precision mediump float;
 #endif
 
-// A camp at night in pixels, nearly for free. Three passes, each a
-// tenth of the screen wide and high, so a hundredth of its pixels, 15
-// times a second:
-// 1. camp.frag, the place, which never changes;
-// 2. fire.frag, the heat, which rises, cools and breaks up;
-// 3. this file, the light of 2 on 1, and the sparks.
-// Poke the fire with a finger. Change first: scale= in all three files
-// (smaller, larger pixels) and FLAME.
+/// A campfire at night in large pixels, with smoke, embers and a tent in its light.
+///
+/// Poke the fire with a finger: the flames grow, embers fly and the camp
+/// gets brighter. Beside the fire a finger is a draught.
+///
+/// It costs next to nothing: each picture has a hundredth of the screen's
+/// pixels and is drawn 15 times a second.
+///
+/// 1. `camp.frag`: the place, which never changes
+/// 2. `fire.frag`: heat, smoke and embers, which rise, cool and break up
+/// 3. `glow.frag`: how much light that fire gives
+/// 4. this file: the light on the place, and the fire before it
+///
+/// Change first: `FLAME` in `fire.frag`, or `scale=` in the three large
+/// files (smaller, larger pixels).
+
 #pragma se pass scale=0.1 fps=15 present=nearest
 #pragma se input "camp.frag"
 uniform sampler2D camp;
 #pragma se input "fire.frag"
 uniform sampler2D fire;
-
-#include "../lib/noise.glsl"
+#pragma se input "glow.frag"
+uniform sampler2D glow;
 
 uniform vec2 resolution; // size of this picture in its large pixels
-uniform float time; // seconds since load
-
-#define SPARKS 9
 
 // The colours of the fire from cool to hot, few and flat.
 vec3 flame(float heat) {
@@ -48,31 +53,26 @@ void main(void) {
 	vec2 p = (cell - hearth) / unit;
 	vec2 uv = gl_FragCoord.xy / resolution;
 
-	// The light of the fire breathes slowly and flickers a little.
-	float glow = 0.82 + 0.12 * sin(2.0 * mod(time, 62.831853)) + 0.12 * hash21(vec2(floor(mod(time, 600.0) * 7.0), 3.0));
-	float near = glow / (1.0 + 13.0 * dot(p * vec2(0.9, 1.15), p * vec2(0.9, 1.15)));
+	// As bright as the fire burns, from as high as its flames stand.
+	float light = texture2D(glow, vec2(0.5)).r;
+	p.y -= 0.10 * light;
+	float near = 2.0 * light / (1.0 + 13.0 * dot(p * vec2(0.9, 1.15), p * vec2(0.9, 1.15)));
 	near = floor(near * 7.0 + dither(cell)) / 7.0;
 
 	// Alpha of the camp says how much of this light a thing takes.
 	vec4 place = texture2D(camp, uv);
 	vec3 color = place.rgb + place.a * near * vec3(0.95, 0.40, 0.14);
 
-	// Sparks rise, sway and go out, each on a way of its own.
-	for (int i = 0; i < SPARKS; ++i) {
-		float k = float(i);
-		float s = mod(time, 3600.0) * (720.0 + 60.0 * k) / 3600.0 + hash21(vec2(k, 1.0));
-		float life = fract(s);
-		float h = hash21(vec2(k, mod(floor(s), 720.0)));
-		vec2 at = vec2(0.16 * (h - 0.5) * (1.0 + 2.0 * life) + 0.03 * sin(9.0 * life + 6.0 * h), 0.12 + (0.4 + 0.5 * h) * life);
-		at = floor(hearth + at * unit);
-		if (at == cell && life < 0.5 + 0.5 * h) {
-			color = mix(vec3(1.0, 0.75, 0.35), vec3(0.6, 0.14, 0.06), life);
-		}
-	}
+	// Smoke hides the stars a little and takes the light from below.
+	vec3 burning = texture2D(fire, uv).rgb;
+	float smoke = floor(burning.g * 7.0 + dither(cell)) / 7.0;
+	color = mix(color, vec3(0.055, 0.060, 0.075) + near * vec3(0.55, 0.26, 0.12), min(1.2 * smoke, 0.75));
 
-	float heat = texture2D(fire, uv).r;
-	if (heat > 0.06) {
-		color = flame(heat);
+	if (burning.b > 0.04) {
+		color = mix(vec3(0.6, 0.14, 0.06), vec3(1.0, 0.75, 0.35), burning.b);
+	}
+	if (burning.r > 0.06) {
+		color = flame(burning.r);
 	}
 	gl_FragColor = vec4(color, 1.0);
 }
