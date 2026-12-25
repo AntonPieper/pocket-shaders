@@ -79,7 +79,8 @@ void main() {
 	float count = min(history.a, lamp.w > 1e-3 ? MOVING : LONGEST - 1.0) + 1.0;
 
 	vec3 light = straight(seen, lamp.xyz);
-	// One turn: for the light it throws back a mirror counts as a pale wall.
+	// One turn: for the light they throw back, the mirror and the glass ball
+	// count as walls.
 	Seen next = look(seen.at + 1e-3 * seen.normal, normalize(seen.normal + onBall()), lamp.xyz, 1);
 	if (mod(next.thing, 8.0) != LAMP) { // the lamp is counted above
 		vec3 there;
