@@ -15,6 +15,7 @@ precision mediump float;
 
 uniform vec2 resolution; // size of the surface in pixels
 uniform vec4 date; // year, month 0..11, day 1..31, seconds since midnight
+uniform int utcOffset; // seconds local time is ahead of UTC
 
 const float SIZE = 0.39; // radius, as a share of the shorter side
 const float TURN = 0.0; // degrees; 180 is how the southern half sees it
@@ -24,14 +25,15 @@ const float EARTHSHINE = 0.13; // light of the earth on the dark part
 // quarter, pi full. The mean angle plus the five largest swings of the
 // orbit (J. Meeus, Astronomical Algorithms, chapter 48): at most half a
 // degree off from 2020 to 2060. `date` is local time and the formula wants
-// UTC; a shader cannot know the difference, which adds up to 7 degrees.
+// UTC, which is `utcOffset` less.
 float elongation(void) {
 	// Days since 2000-01-01 12:00. January and February count as months
 	// 13 and 14 of the year before, so that the leap day comes last.
 	float y = date.x - (date.y < 2.0 ? 1.0 : 0.0);
 	float m = date.y + (date.y < 2.0 ? 13.0 : 1.0);
 	float days = floor(365.25 * (y - 2000.0)) + floor(30.6001 * (m + 1.0))
-		- floor(y / 100.0) + floor(y / 400.0) + date.z - 48.5 + date.w / 86400.0;
+		- floor(y / 100.0) + floor(y / 400.0) + date.z - 48.5
+		+ (date.w - float(utcOffset)) / 86400.0;
 	float mean = radians(mod(297.85 + 12.190749 * days, 360.0));
 	float moon = radians(mod(134.963 + 13.064993 * days, 360.0));
 	float sun = radians(mod(357.529 + 0.985600 * days, 360.0));
