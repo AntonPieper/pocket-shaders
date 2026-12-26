@@ -33,7 +33,7 @@ const float DRAG = 0.05; // how fast the water around takes speed away
 const float NEAR = 8.0; // neighbours at home are nearer than this, in ångström
 const float WELL = 2.0; // how wide a neighbour's pull is
 const float REACH = 0.5; // how strongly it still pulls from far away
-const float REACH_HELD = 0.07; // the same while a finger holds it: so it can be torn
+const float REACH_HELD = 0.07; // the same while two fingers hold it: so it can be torn
 
 #pragma se output format=rgba32f
 layout(location = 0) out vec4 place; // xyz, and the share of neighbours not found
@@ -56,8 +56,9 @@ void main() {
 	vec3 here = at(i), mine = homeOf(i), middle = vec3(0.0), force = vec3(0.0);
 	float neighbours = 0.0, missing = 0.0;
 
-	bool isHeld = texelFetch(hold, ivec2(0), 0).x >= 0.0;
-	float reach = isHeld ? REACH_HELD : REACH;
+	// One finger takes the protein along; only a second one makes it soft.
+	bool isTorn = texelFetch(hold, ivec2(1, 0), 0).x >= 0.0;
+	float reach = isTorn ? REACH_HELD : REACH;
 
 	for (int j = 0; j < BEADS; ++j) {
 		vec3 there = at(j);

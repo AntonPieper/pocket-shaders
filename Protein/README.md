@@ -1,6 +1,6 @@
 # Protein
 
-A protein that folds itself. Take it with two fingers and tear it to a string: its light goes out. Let go, and it finds its shape again and shines. Shake the phone to boil it.
+A protein that folds itself. With one finger you take it along. Take it with two and tear it to a string: its light goes out. Let go, and it finds its shape again and shines. Shake the phone to boil it.
 
 It is the green fluorescent protein of a jellyfish, 228 beads for its 228 amino acids.
 
