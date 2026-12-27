@@ -7,6 +7,8 @@
 
 #include "../lib/hud.glsl"
 
+uniform vec4 covered; // what lies over the picture, in the pass's pixels
+
 // Slot 0 is the library's (ST_SYSTEM).
 const int MODE = 1; // x: TITLE, PLAYING or OVER; y: seconds in it; w: seconds hail passes through
 const int SCORE = 2; // x: score, y: lives, z: best of this session
@@ -31,9 +33,10 @@ const float FLARE_WAIT = 4.0; // seconds until the next
 const float PLAY_LOW = 0.42; // the lantern stays above the controls
 const float PLAY_HIGH = 0.62; // and below this share of the height
 
-vec2 stickAt(vec2 screen) { return hudPlace(screen, vec2(0.0, 0.0), vec2(0.21, 0.2)); }
+// In what `safe` (the screen's pixels, hudCovered) leaves free.
+vec2 stickAt(vec2 screen, vec4 safe) { return safe.xy + hudPlace(hudFree(screen, safe), vec2(0.0, 0.0), vec2(0.21, 0.2)); }
 float stickRadius(vec2 screen) { return 0.12 * hudUnit(screen); }
-vec2 buttonAt(vec2 screen) { return hudPlace(screen, vec2(1.0, 0.0), vec2(0.2, 0.2)); }
+vec2 buttonAt(vec2 screen, vec4 safe) { return safe.xy + hudPlace(hudFree(screen, safe), vec2(1.0, 0.0), vec2(0.2, 0.2)); }
 float buttonRadius(vec2 screen) { return 0.1 * hudUnit(screen); }
 
 #endif
