@@ -7,7 +7,7 @@
 
 #include "../lib/hud.glsl"
 
-uniform vec4 covered; // what lies over the picture, in the pass's pixels
+uniform vec4 coveredEdges; // what lies over the picture, in the pass's pixels
 
 // Slot 0 is the library's (ST_SYSTEM).
 const int MODE = 1; // x: TITLE, PLAYING or OVER; y: seconds in it; w: seconds hail passes through

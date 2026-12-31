@@ -91,7 +91,7 @@ void main() {
 	gMode = fresh ? vec4(TITLE, 0.0, 0.0, 0.0) : stLoad(last, MODE);
 	gScore = fresh ? vec4(0.0, LIVES, 0.0, 0.0) : stLoad(last, SCORE);
 
-	vec4 safe = hudCovered(covered, resolution, gScreen);
+	vec4 safe = hudCovered(coveredEdges, resolution, gScreen);
 	gStick = hudStick(stLoad(last, STICK), stickAt(gScreen, safe), stickRadius(gScreen),
 		pointers, pointerCount, resolution, gScreen, timeDelta);
 	gButton = hudButton(stLoad(last, BUTTON), buttonAt(gScreen, safe), buttonRadius(gScreen),

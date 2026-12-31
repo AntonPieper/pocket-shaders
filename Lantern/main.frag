@@ -55,7 +55,7 @@ void main() {
 
 	// The controls, from their slots; they and the text keep clear of what
 	// lies over the picture.
-	vec4 safe = hudCovered(covered, resolution, resolution);
+	vec4 safe = hudCovered(coveredEdges, resolution, resolution);
 	vec2 free = hudFree(resolution, safe);
 	vec4 stick = hudStickLook(p, stickAt(resolution, safe), stickRadius(resolution),
 		stLoad(state, STICK), vec3(0.8, 0.85, 1.0));
