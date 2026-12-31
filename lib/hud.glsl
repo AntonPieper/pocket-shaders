@@ -27,12 +27,12 @@
 // at column 0:
 //   vec2 q = p - vec2(hudLeft(resolution.x * 0.5, 0.5, 7, 1.0, resolution), 0.0);
 // To stay clear of system bars, a cutout and the app's own bars and sheets,
-// declare `uniform vec4 covered;` and treat what it leaves free as the screen:
-//   vec4 safe = hudCovered(covered, resolution, screen); // the screen's pixels
+// declare `uniform vec4 coveredEdges;` and treat what it leaves free as the screen:
+//   vec4 safe = hudCovered(coveredEdges, resolution, screen); // the screen's pixels
 //   vec2 free = hudFree(screen, safe);                   // its size
 //   vec2 at = safe.xy + hudPlace(free, corner, inwards); // a place in it
 // and for text give hudCell, hudText and hudLeft `free` as the screen, and a
-// pixel moved by -safe.xy. An app without `covered` gives 0: it is the screen.
+// pixel moved by -safe.xy. An app without `coveredEdges` gives 0: it is the screen.
 // In Full screen the top left still belongs to the app, which keeps a line there.
 //
 // MIT licence. Needs #version 300 es and highp int.
@@ -115,7 +115,7 @@ float hudUnit(vec2 screen) {
 	return min(screen.x, screen.y);
 }
 
-// `uniform vec4 covered` (left, bottom, right, top) of a pass of `resolution`
+// `uniform vec4 coveredEdges` (left, bottom, right, top) of a pass of `resolution`
 // pixels, in the screen's pixels.
 vec4 hudCovered(vec4 covered, vec2 resolution, vec2 screen) {
 	return covered * (screen / resolution).xyxy;
