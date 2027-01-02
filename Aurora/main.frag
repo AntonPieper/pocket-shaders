@@ -7,7 +7,7 @@ precision mediump float;
 // Northern lights over a dark ridge and a still lake. The curtains are soft
 // and come from curtains.frag at a quarter of the size; scene.frag has what
 // must be sharp but never moves. Only the lake is made here.
-// Change first: GLOW, and SWAY in curtains.frag.
+// Change first: the sliders in Adjust.
 #pragma se pass fps=12
 #pragma se input "curtains.frag" filter=linear
 uniform sampler2D curtains;
@@ -19,7 +19,9 @@ uniform sampler2D scene;
 
 uniform vec2 resolution; // size of the surface in pixels
 
-const float GLOW = 1.0; // strength of the aurora
+// Strength of the aurora.
+#pragma se control "Glow" min=0.5 max=1.8
+const float GLOW = 1.0;
 
 void main(void) {
 	vec2 uv = gl_FragCoord.xy / resolution;

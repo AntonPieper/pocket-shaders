@@ -7,7 +7,7 @@ precision mediump float;
 // Falling signs, in two passes: columns.frag decides, once for each
 // sign, how bright it is and which; this file draws it with a few
 // strokes of its own, no font. A finger lights the signs around it.
-// Change first: COLOUR and ACROSS here, SPEED in columns.frag.
+// Change first: the sliders in Adjust.
 #pragma se pass fps=15
 // One pixel of this is one sign; read without blending.
 #pragma se input "columns.frag"
@@ -20,10 +20,12 @@ uniform float time; // seconds since load
 uniform int pointerCount; // fingers on the screen now, 0..10
 uniform vec3 pointers[10]; // x, y in pixels, and pressure
 
-const vec3 GREEN = vec3(0.16, 0.85, 0.42);
-const vec3 AMBER = vec3(1.00, 0.58, 0.14);
-#define COLOUR GREEN
-const float ACROSS = 21.0; // signs across the short side, 26 at most
+// Of the signs; the heads of the columns stay nearly white.
+#pragma se control "Colour"
+const vec3 COLOUR = vec3(0.16, 0.85, 0.42);
+// Signs across the short side, 26 at most.
+#pragma se control "Signs across" min=10.0 max=26.0
+const float ACROSS = 21.0;
 const float GRID = 64.0; // size= of columns.frag
 
 // How far p is from the line from a to b.

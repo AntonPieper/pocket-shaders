@@ -5,7 +5,7 @@ precision mediump float;
 #endif
 
 // The moon as it is tonight: its real phase from the date, and the seas and
-// craters where they are (map.glsl). Change first: SIZE and TURN.
+// craters where they are (map.glsl). Change first: the sliders in Adjust.
 // It changes by half a degree an hour, so one picture a second is plenty,
 // and the dear work on seas and craters costs next to nothing.
 #pragma se pass fps=1
@@ -17,8 +17,15 @@ uniform vec2 resolution; // size of the surface in pixels
 uniform vec4 date; // year, month 0..11, day 1..31, seconds since midnight
 uniform int utcOffset; // seconds local time is ahead of UTC
 
-const float SIZE = 0.39; // radius, as a share of the shorter side
-const float TURN = 0.0; // degrees; 180 is how the southern half sees it
+// The radius, as a share of the shorter side.
+#pragma se control "Size" min=0.2 max=0.44
+const float SIZE = 0.39;
+// Degrees; 180 is how the southern half of the earth sees it.
+#pragma se control "Turn" min=0.0 max=180.0
+const float TURN = 0.0;
+// Of the sunlit side.
+#pragma se control "Moonlight colour"
+const vec3 LIGHT = vec3(1.0, 0.97, 0.91);
 const float EARTHSHINE = 0.13; // light of the earth on the dark part
 
 // How far the moon has run from the sun, in radians: 0 new, pi/2 first
@@ -81,7 +88,7 @@ void main(void) {
 	vec3 toSun = vec3(sin(phase), 0.0, -cos(phase));
 	float lit = max(dot(bumpy, toSun), 0.0);
 	float sunlight = lit / (lit + max(n.z, 0.05)) * smoothstep(-0.02, 0.08, dot(n, toSun));
-	vec3 color = tone * vec3(1.0, 0.97, 0.91) * 1.6 * sunlight;
+	vec3 color = tone * LIGHT * 1.6 * sunlight;
 	// Seen from the moon, the earth is full when the moon is new.
 	color += tone * vec3(0.55, 0.75, 1.0) * EARTHSHINE * (1.0 - full) * (0.5 + 0.5 * n.z);
 

@@ -21,8 +21,12 @@ uniform float timeDelta; // seconds since this pass was drawn last
 uniform int pointerCount; // fingers on the screen now, 0..10
 uniform vec3 pointers[10]; // x, y in cells, and pressure
 
-const float CALM = 0.993; // what a wave keeps of its speed in a step
-const float EVERY = 5.0; // seconds from one drop to the next
+// What a wave keeps of its speed in a step.
+#pragma se control "How long rings last" min=0.96 max=0.997
+const float CALM = 0.993;
+// Seconds from one drop to the next.
+#pragma se control "Seconds between drops" min=1.0 max=12.0
+const float EVERY = 5.0;
 
 float at(float x, float y) {
 	// Past the edge the edge is read again: there the waves turn back.

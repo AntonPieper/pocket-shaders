@@ -15,15 +15,20 @@ precision mediump float;
 uniform vec2 resolution; // size of this pass's picture in pixels
 uniform float time; // seconds since load
 
+// The curtains near their hem, and high above it.
+#pragma se control "Colour at the hem"
 const vec3 GREEN = vec3(0.10, 0.95, 0.48);
+#pragma se control "Colour above"
 const vec3 VIOLET = vec3(0.42, 0.12, 0.80);
-const float SWAY = 1.0; // a whole number: 0 stands still, 2 is twice as fast
+// A whole number, so that it repeats: 0 stands still, 2 is twice as fast.
+#pragma se control "Swaying" min=0 max=3
+const int SWAY = 1;
 const float PERIOD = 1800.0; // seconds until everything repeats
 
 // An angle that turns `n` times, a whole number, in PERIOD. `time` grows for
 // days, and sin() of a large number is coarse on a phone.
 float turn(float n) {
-	return 6.2831853 * fract(n * SWAY * fract(time / PERIOD));
+	return 6.2831853 * fract(n * float(SWAY) * fract(time / PERIOD));
 }
 
 // How far away a sheet hangs in the direction `a`, in heights of its hem.
