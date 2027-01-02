@@ -9,7 +9,7 @@ precision mediump float;
 // 2. waves.frag   the height of the water, in cells of 12 pixels;
 // 3. slopes.frag  how steep it is there, for this file to read;
 // 4. this file    bends the ground by the slope and adds the light.
-// Touch the water. Change first: BEND here, CALM in waves.frag.
+// Touch the water. Change first: the sliders in Adjust.
 #pragma se pass fps=30
 #pragma se input "ground.frag" filter=linear
 uniform sampler2D pebbles;
@@ -22,7 +22,9 @@ uniform vec2 resolution; // size of the screen in pixels
 uniform float time; // seconds since load
 
 const float CELLS = 0.083333; // scale= of slopes.frag
-const float BEND = 0.10; // how far the slope moves the ground
+// How far the slope moves the ground.
+#pragma se control "Ripple strength" min=0.03 max=0.17
+const float BEND = 0.10;
 
 // The slopes between the cells, smooth also where one cell meets the
 // next: four linear reads make a quadratic blend of 3 x 3 cells.

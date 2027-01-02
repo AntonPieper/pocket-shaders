@@ -14,7 +14,9 @@ precision mediump float;
 
 uniform float time; // seconds since load
 
-const float SPEED = 8.0; // signs a second in the fastest column
+// Signs a second in the fastest column.
+#pragma se control "Fall speed" min=2.0 max=20.0
+const float SPEED = 8.0;
 const float LENGTH = 22.0; // signs in the longest trail
 const float ROUND = 125.0; // rows from one fall to the next: the dark
 
